@@ -974,11 +974,18 @@ function saveSettings() {
 let _fxRate = null;  // populated by loadFxRate(); EUR→USD conversion rate
 let _viewOnly = false; // true when user clicked "View only" or ?#view hash
 const eur = n => {
-  // View-only mode always shows USD when FX rate is available (shared viewers
-  // generally think in dollars). Otherwise honor the toggle.
+  // Takes an EUR-native number and formats it in the active display currency.
+  // View-only viewers always see USD when the rate is available.
   const useUsd = ((_viewOnly || (state && state.currency === 'USD')) && _fxRate);
   if (useUsd) return '$' + Math.round(n * _fxRate).toLocaleString('en-US');
   return '€' + Math.round(n).toLocaleString('en-US');
+};
+const usd = n => {
+  // Takes a USD-native number (vendor budgets) and formats it in the active
+  // display currency. View-only viewers always see USD.
+  const asEur = (state && state.currency === 'EUR') && !_viewOnly && _fxRate;
+  if (asEur) return '€' + Math.round(n / _fxRate).toLocaleString('en-US');
+  return '$' + Math.round(n).toLocaleString('en-US');
 };
 async function loadFxRate() {
   try {
@@ -1025,23 +1032,25 @@ const A_WELCOME={none:0,pizza:60,buffet:55,bbq:70,welcomedin:65,winedinner:70};c
 let A_ONSITE_BEDS=49; // total on-site beds
 let A_STAYING=48,A_EXTRA_BEDS=12; // staying guests & extra beds in use, synced from the Rooms tab
 let planHook=null; // lets the Plan tab refresh when the budget/date changes
+/* Vendor budget defaults are USD. Existing EUR values in an older state row
+   get converted once by the vendorBudgetsInUsd migration in hydrate(). */
 const VENDORS=[
-  {id:'photo',       label:'Photography',                    max:10000, def:5000},
-  {id:'video',       label:'Videography',                    max:8000,  def:4000},
-  {id:'engagement',  label:'Engagement session photography', max:2500,  def:800},
-  {id:'florist',     label:'Florist',                        max:12000, def:4000},
-  {id:'planner',     label:'Wedding planner',                max:15000, def:7500},
-  {id:'attire-c',    label:'Attire (Claudia)',               max:10000, def:3500},
-  {id:'attire-b',    label:'Attire (Brian)',                 max:3000,  def:1200},
-  {id:'music',       label:'Band and DJ',                    max:10000, def:4000},
-  {id:'transport',   label:'Transportation',                 max:5000,  def:1500},
-  {id:'hmu',         label:'Hair and makeup',                max:4000,  def:1500},
-  {id:'invitations', label:'Invitations',                    max:3000,  def:800},
-  {id:'gifts',       label:'Gifts & favors',                 max:3000,  def:700},
-  {id:'savethedates',label:'Save the dates',                 max:1500,  def:500}
+  {id:'photo',       label:'Photography',                    def:5500},
+  {id:'video',       label:'Videography',                    def:4500},
+  {id:'engagement',  label:'Engagement session photography', def:900},
+  {id:'florist',     label:'Florist',                        def:4500},
+  {id:'planner',     label:'Wedding planner',                def:8000},
+  {id:'attire-c',    label:'Attire (Claudia)',               def:4000},
+  {id:'attire-b',    label:'Attire (Brian)',                 def:1300},
+  {id:'music',       label:'Band and DJ',                    def:4500},
+  {id:'transport',   label:'Transportation',                 def:1700},
+  {id:'hmu',         label:'Hair and makeup',                def:1700},
+  {id:'invitations', label:'Invitations',                    def:900},
+  {id:'gifts',       label:'Gifts & favors',                 def:800},
+  {id:'savethedates',label:'Save the dates',                 def:550}
 ];
 
-let state={checkin:'2028-06-09',guests:60,menu:'ondarosa',abar:'ck4',ext:'2',welcome:'pizza',brunch:'on',ceremony:'symbolic',olive:'on',contrib:'100',cheese:'off',panzerotto:'off',spritz:'off',rawsea:'off',dessert:'off',icecream:'off',rum:'off',prosecco:'off',fireworks:'off',kids:0,currency:'EUR',customCategories:[],vendorBudgets:Object.fromEntries(VENDORS.map(v=>[v.id,v.def])),vendorLocked:{}};
+let state={checkin:'2028-06-09',guests:60,menu:'ondarosa',abar:'ck4',ext:'2',welcome:'pizza',brunch:'on',ceremony:'symbolic',olive:'on',contrib:'100',cheese:'off',panzerotto:'off',spritz:'off',rawsea:'off',dessert:'off',icecream:'off',rum:'off',prosecco:'off',fireworks:'off',kids:0,currency:'USD',customCategories:[],vendorBudgets:Object.fromEntries(VENDORS.map(v=>[v.id,v.def])),vendorLocked:{},vendorBudgetsInUsd:true};
 
 function roomCost(){
   const nights=[];let total=0,allAvail=true;
@@ -1096,7 +1105,7 @@ function compute(){
 }
 
 const vc=document.getElementById('vendors');
-VENDORS.forEach(v=>{const d=document.createElement('div');d.className='vrow';d.dataset.vid=v.id;d.innerHTML='<div class="flab"><span>'+v.label+'<span class="vpill">contracted</span></span><span class="vctrl"><button type="button" class="vlock" id="lock-'+v.id+'" title="Lock this amount" aria-pressed="false">🔒</button><span class="vccy">€</span><input type="number" class="vinput" id="v-'+v.id+'" min="0" step="50" value="'+v.def+'" inputmode="numeric"></span></div>';vc.appendChild(d);});
+VENDORS.forEach(v=>{const d=document.createElement('div');d.className='vrow';d.dataset.vid=v.id;d.innerHTML='<div class="flab"><span>'+v.label+'<span class="vpill">contracted</span></span><span class="vctrl"><button type="button" class="vlock" id="lock-'+v.id+'" title="Lock this amount" aria-pressed="false">🔒</button><span class="vccy">$</span><input type="number" class="vinput" id="v-'+v.id+'" min="0" step="50" value="'+v.def+'" inputmode="numeric"></span></div>';vc.appendChild(d);});
 function vendorSum(){return VENDORS.reduce((s,v)=>s+Number(document.getElementById('v-'+v.id).value),0);}
 
 function render(){
@@ -1135,10 +1144,11 @@ function render(){
     if(row)row.classList.toggle('locked',locked);
     if(btn)btn.setAttribute('aria-pressed',locked?'true':'false');
   });
-  const vs=vendorSum();
-  document.getElementById('vendortotal').textContent=eur(vs);
-  document.getElementById('grandtotal').textContent=eur(r.total+vs);
-  document.getElementById('g-venue').textContent=eur(r.total);document.getElementById('g-vend').textContent=eur(vs);document.getElementById('grandper').textContent=eur((r.total+vs)/state.guests);
+  const vs=vendorSum(); // USD-native
+  const vsEur=_fxRate?vs/_fxRate:vs; // folded into r.total (EUR) for mixed sums
+  document.getElementById('vendortotal').textContent=usd(vs);
+  document.getElementById('grandtotal').textContent=eur(r.total+vsEur);
+  document.getElementById('g-venue').textContent=eur(r.total);document.getElementById('g-vend').textContent=usd(vs);document.getElementById('grandper').textContent=eur((r.total+vsEur)/state.guests);
   document.getElementById('foot').innerHTML='Room rates are Amastuola\u2019s 2028 nightly exclusivity prices; everything else is VAT-included brochure pricing. Welcome-night, brunch and ceremony lines are estimates. Vendor budgets are typical Puglia ranges — swap in real quotes and lock 🔒 to mark them contracted. A planning baseline, not a quote.';
 
   document.querySelectorAll('[data-group]').forEach(grp=>{const k=grp.dataset.group;grp.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.value===String(state[k])));});
@@ -1181,8 +1191,9 @@ function renderHome(){
   const noteCount=notes.length;
   const lastNote=notes[0];
 
-  // vendor budgets
+  // vendor budgets (USD-native)
   const vs=vendorSum();
+  const vsEur=_fxRate?vs/_fxRate:vs;
 
   // actuals summary — always USD (line items converted from native currency)
   const _fx = _fxRate || 1.05;
@@ -1194,7 +1205,7 @@ function renderHome(){
   const _usd = n => (Math.abs(n - Math.round(n)) < 0.005 ? '$' + Math.round(n).toLocaleString('en-US') : '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
 
   const cards=[
-    {tab:'budget',label:'Budget',primary:eur(r.total+vs),meta:eur(r.total)+' venue &middot; '+eur(vs)+' outside'},
+    {tab:'budget',label:'Budget',primary:eur(r.total+vsEur),meta:eur(r.total)+' venue &middot; '+usd(vs)+' outside'},
     {tab:'actuals',label:'Actuals',primary:_usd(aTotalUsd)+' <em>spent</em>',meta:lineItems.length?'B '+_usd(aBrianUsd)+' &middot; C '+_usd(aClaudiaUsd)+(aOtherUsd?' &middot; Other '+_usd(aOtherUsd):''):'log your first expense'},
     {tab:'guests',label:'Guests',primary:gLikely+' <em>likely</em>',meta:guests.length+' total &middot; '+guests.filter(g=>g.rsvp_received).length+' RSVPs in &middot; '+guests.filter(g=>g.invite_sent).length+' invites sent'},
     {tab:'rooms',label:'Rooms',primary:gRoom+' / '+roomBeds+' <em>placed</em>',meta:rooms.length+' rooms &middot; '+Math.max(0,roomBeds-gRoom)+' beds open'},
@@ -1484,6 +1495,19 @@ async function hydrate(){
     }
   } catch (e) {
     console.warn('[db] hydrate error — keeping in-memory defaults', e);
+  }
+  // One-shot EUR→USD migration of vendor budgets for projects created before
+  // the dollars-first switch. Idempotent via the vendorBudgetsInUsd flag.
+  if (state.vendorBudgetsInUsd !== true) {
+    if (!_fxRate) await loadFxRate();
+    const rate = _fxRate || 1.08;
+    const converted = {};
+    const src = state.vendorBudgets || {};
+    Object.keys(src).forEach(k => { converted[k] = Math.round(Number(src[k]||0) * rate); });
+    state.vendorBudgets = converted;
+    state.vendorBudgetsInUsd = true;
+    state.currency = 'USD';
+    saveSettings();
   }
   syncSlidersFromState();
   updateFxLabel();
@@ -2407,8 +2431,8 @@ document.getElementById('pane-notes').addEventListener('click',e=>{
 /* ============ ACTUALS ============
    Line items are stored in their native currency (EUR for Italian vendor
    invoices, USD for US charges). The Actuals tab rolls everything up to USD
-   using the live FX rate for display + settlement math. Vendor sliders on
-   the Budget tab are EUR-native, so category budgets are shown in both. */
+   using the live FX rate for display + settlement math. Vendor budgets on
+   the Budget tab are USD-native (venue brochure stays EUR-native). */
 
 function usdFmt(n){
   if (Math.abs(n - Math.round(n)) < 0.005) return '$' + Math.round(n).toLocaleString('en-US');
@@ -2439,9 +2463,10 @@ function categoryLabel(id){
   const v = VENDORS.find(x => x.id === id);
   return v ? v.label : id;
 }
-function categoryBudget(id){
-  // Always EUR-native (venue is EUR, vendor sliders were designed EUR).
-  if (id === 'venue') { try { return compute().total; } catch(_) { return 0; } }
+function categoryBudgetUsd(id){
+  // Returns the category's budget already in USD. Venue is EUR-native (brochure)
+  // so convert; vendor budgets are USD-native since the dollars-first switch.
+  if (id === 'venue') { try { return toUsd(compute().total, 'EUR'); } catch(_) { return 0; } }
   if (id === 'other' || !id) return 0;
   return (state.vendorBudgets && state.vendorBudgets[id]) || 0;
 }
@@ -2534,16 +2559,15 @@ function renderActuals(){
   const orphanCats = Object.keys(byCat).filter(k => !knownIds.has(k));
   const displayCats = [...catsInOrder, ...orphanCats.map(k => ({id:k, label:k}))];
 
-  bookEl.innerHTML = displayCats.filter(c => (byCat[c.id] || []).length > 0 || categoryBudget(c.id) > 0).map(c => {
+  bookEl.innerHTML = displayCats.filter(c => (byCat[c.id] || []).length > 0 || categoryBudgetUsd(c.id) > 0).map(c => {
     const items = byCat[c.id] || [];
     const eurSpent = items.filter(i => i.currency !== 'USD').reduce((sum,i) => sum + Number(i.amount||0), 0);
     const usdSpentNative = items.filter(i => i.currency === 'USD').reduce((sum,i) => sum + Number(i.amount||0), 0);
     const spentUsdTotal = toUsd(eurSpent, 'EUR') + usdSpentNative;
 
-    const budgetEur = categoryBudget(c.id); // EUR-native
-    const budgetUsd = toUsd(budgetEur, 'EUR');
+    const budgetUsd = categoryBudgetUsd(c.id);
     const diff = budgetUsd - spentUsdTotal;
-    const overspent = budgetEur > 0 && diff < 0;
+    const overspent = budgetUsd > 0 && diff < 0;
 
     // Breakdown suffix: if both currencies present, show them
     let breakdown = '';
@@ -2567,9 +2591,7 @@ function renderActuals(){
       '</div>';
     }).join('') || '<div class="line-empty">No entries yet</div>';
 
-    const budgetLabel = budgetEur > 0
-      ? 'budget ' + eurNativeFmt(budgetEur) + ' <span class="acat-usd">≈ ' + usdFmt(budgetUsd) + '</span>'
-      : '';
+    const budgetLabel = budgetUsd > 0 ? 'budget ' + usdFmt(budgetUsd) : '';
 
     return '<div class="acat">' +
       '<div class="acat-head">' +
@@ -2577,7 +2599,7 @@ function renderActuals(){
         '<div class="acat-bud">' + budgetLabel + '</div>' +
       '</div>' +
       '<div class="acat-actual">Spent <b>' + usdFmt(spentUsdTotal) + '</b>' + breakdown +
-        (budgetEur > 0 ? ' &middot; ' + (overspent ? '<span class="owe">over by ' + usdFmt(-diff) + '</span>' : '<span class="ok">' + usdFmt(diff) + ' left</span>') : '') +
+        (budgetUsd > 0 ? ' &middot; ' + (overspent ? '<span class="owe">over by ' + usdFmt(-diff) + '</span>' : '<span class="ok">' + usdFmt(diff) + ' left</span>') : '') +
       '</div>' +
       itemsHtml +
       '</div>';

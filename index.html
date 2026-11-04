@@ -83,6 +83,19 @@
   .vrow{margin-bottom:13px}.vrow .flab .v{color:var(--ink)}
   .vtot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-family:var(--display);font-size:16px;font-weight:600}
   .vtot .amt{font-family:var(--mono);color:var(--brass)}
+  .ninput{font-family:var(--mono);color:var(--ink);font-weight:700;font-size:14px;width:88px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+  .ninput:focus{outline:none;border-color:var(--brass);background:#fff}
+  .vctrl{display:inline-flex;align-items:center;gap:6px}
+  .vctrl .vccy{font-family:var(--mono);color:var(--ink-soft);font-weight:700;font-size:13px}
+  .vinput{font-family:var(--mono);color:var(--ink);font-weight:700;font-size:14px;width:88px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+  .vinput:focus{outline:none;border-color:var(--brass);background:#fff}
+  .vlock{background:none;border:1px solid transparent;border-radius:7px;padding:3px 6px;cursor:pointer;font-size:13px;opacity:.35;line-height:1;transition:.12s}
+  .vlock:hover{opacity:1}
+  .vrow.locked .vlock{opacity:1;border-color:var(--brass);background:var(--brass-pale)}
+  .vrow.locked .vinput{color:var(--brass);background:transparent;border-color:transparent;font-weight:700}
+  .vrow.locked .vinput:focus{background:var(--surface);border-color:var(--brass)}
+  .vpill{display:none;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);background:var(--brass-pale);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .vrow.locked .vpill{display:inline-block}
 
   .grand{background:linear-gradient(135deg,#263948 0%,#35495A 100%);color:#F0EDE4;border-radius:18px;padding:24px 24px 22px;margin-top:20px;box-shadow:0 10px 32px rgba(38,59,72,.22);position:relative;overflow:hidden}
   .grand::before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,var(--brass) 30%,var(--brass) 70%,transparent);opacity:.6}
@@ -390,6 +403,7 @@
   body.view-only [data-lidel],
   body.view-only [data-unseat-gid],
   body.view-only .vpay summary,
+  body.view-only .vlock,
   body.view-only .cap button{display:none !important}
 
   /* Make still-visible interactive things non-interactive */
@@ -561,8 +575,7 @@
 
   <div class="glab">The essentials</div>
   <div class="field">
-    <div class="flab"><span>Guest count</span><span class="v" id="guestval">60</span></div>
-    <input type="range" id="guests" min="30" max="130" step="2" value="60">
+    <div class="flab"><span>Guest count</span><input type="number" class="ninput" id="guests" min="30" max="130" step="1" value="60" inputmode="numeric"></div>
   </div>
   <div class="field">
     <div class="flab"><span>Reception menu</span></div>
@@ -623,8 +636,7 @@
     <div class="chips" data-group="prosecco"><button class="chip" data-value="off">No</button><button class="chip" data-value="on">Add<span class="x">€300</span></button></div></div>
   <div class="field" id="field-fireworks"><div class="flab"><span>Fireworks show (1m30s)</span></div>
     <div class="chips" data-group="fireworks"><button class="chip" data-value="off">No</button><button class="chip" data-value="on">Add<span class="x">€400</span></button></div></div>
-  <div class="field"><div class="flab"><span>Children (kids menu)</span><span class="v" id="kidsval">0 kids</span></div>
-    <input type="range" id="kids" min="0" max="20" step="1" value="0"></div>
+  <div class="field"><div class="flab"><span>Children (kids menu)</span><input type="number" class="ninput" id="kids" min="0" max="20" step="1" value="0" inputmode="numeric"></div></div>
 
   <div class="glab">The weekend</div>
   <div class="field"><div class="flab"><span>Welcome night (night 1)</span></div>
@@ -1029,7 +1041,7 @@ const VENDORS=[
   {id:'savethedates',label:'Save the dates',                 max:1500,  def:500}
 ];
 
-let state={checkin:'2028-06-09',guests:60,menu:'ondarosa',abar:'ck4',ext:'2',welcome:'pizza',brunch:'on',ceremony:'symbolic',olive:'on',contrib:'100',cheese:'off',panzerotto:'off',spritz:'off',rawsea:'off',dessert:'off',icecream:'off',rum:'off',prosecco:'off',fireworks:'off',kids:0,currency:'EUR',customCategories:[],vendorBudgets:Object.fromEntries(VENDORS.map(v=>[v.id,v.def]))};
+let state={checkin:'2028-06-09',guests:60,menu:'ondarosa',abar:'ck4',ext:'2',welcome:'pizza',brunch:'on',ceremony:'symbolic',olive:'on',contrib:'100',cheese:'off',panzerotto:'off',spritz:'off',rawsea:'off',dessert:'off',icecream:'off',rum:'off',prosecco:'off',fireworks:'off',kids:0,currency:'EUR',customCategories:[],vendorBudgets:Object.fromEntries(VENDORS.map(v=>[v.id,v.def])),vendorLocked:{}};
 
 function roomCost(){
   const nights=[];let total=0,allAvail=true;
@@ -1084,13 +1096,11 @@ function compute(){
 }
 
 const vc=document.getElementById('vendors');
-VENDORS.forEach(v=>{const d=document.createElement('div');d.className='vrow';d.innerHTML='<div class="flab"><span>'+v.label+'</span><span class="v" id="lab-'+v.id+'"></span></div><input type="range" id="v-'+v.id+'" min="0" max="'+v.max+'" step="100" value="'+v.def+'">';vc.appendChild(d);});
+VENDORS.forEach(v=>{const d=document.createElement('div');d.className='vrow';d.dataset.vid=v.id;d.innerHTML='<div class="flab"><span>'+v.label+'<span class="vpill">contracted</span></span><span class="vctrl"><button type="button" class="vlock" id="lock-'+v.id+'" title="Lock this amount" aria-pressed="false">🔒</button><span class="vccy">€</span><input type="number" class="vinput" id="v-'+v.id+'" min="0" step="50" value="'+v.def+'" inputmode="numeric"></span></div>';vc.appendChild(d);});
 function vendorSum(){return VENDORS.reduce((s,v)=>s+Number(document.getElementById('v-'+v.id).value),0);}
 
 function render(){
   const r=compute();
-  document.getElementById('guestval').textContent=state.guests+' guests';
-  document.getElementById('kidsval').textContent=state.kids+' kids';
   document.getElementById('total').textContent=eur(r.total);
   document.getElementById('perguest').textContent=eur(r.total/state.guests)+' / guest venue-side';
   {const opt=state.contrib;let msg;if(opt==='0')msg='You cover the rooms — guests pay nothing.';else if(opt==='full')msg='Guests split the full room cost: '+eur(r.perPP)+' per guest ('+eur(r.perPP/3)+'/night) across '+r.paying+' staying guests · your room cost drops to €0.';else msg='Guests pay '+eur(r.perPP)+' each (€'+opt+'/night × 3) · covers '+eur(r.contrib)+' of the '+eur(r.roomTotal)+' room cost ('+r.paying+' staying).';document.getElementById('contribpp').textContent=msg;}
@@ -1112,14 +1122,31 @@ function render(){
   html+='<div class="bdtotal"><span>Venue-side total</span><span class="amt">'+eur(r.total)+'</span></div>';
   document.getElementById('breakdown').innerHTML=html;
 
-  const vs=vendorSum();VENDORS.forEach(v=>{document.getElementById('lab-'+v.id).textContent=eur(Number(document.getElementById('v-'+v.id).value));});
+  VENDORS.forEach(v=>{
+    const inp=document.getElementById('v-'+v.id);
+    const row=document.querySelector('.vrow[data-vid="'+v.id+'"]');
+    const btn=document.getElementById('lock-'+v.id);
+    const locked=!!(state.vendorLocked&&state.vendorLocked[v.id]);
+    if(inp&&document.activeElement!==inp){
+      const val=(state.vendorBudgets||{})[v.id];
+      if(val!=null)inp.value=val;
+    }
+    if(inp)inp.readOnly=locked;
+    if(row)row.classList.toggle('locked',locked);
+    if(btn)btn.setAttribute('aria-pressed',locked?'true':'false');
+  });
+  const vs=vendorSum();
   document.getElementById('vendortotal').textContent=eur(vs);
   document.getElementById('grandtotal').textContent=eur(r.total+vs);
   document.getElementById('g-venue').textContent=eur(r.total);document.getElementById('g-vend').textContent=eur(vs);document.getElementById('grandper').textContent=eur((r.total+vs)/state.guests);
-  document.getElementById('foot').innerHTML='Room rates are Amastuola\u2019s 2028 nightly exclusivity prices; everything else is VAT-included brochure pricing. Welcome-night, brunch and ceremony lines are estimates. Vendor sliders are typical Puglia ranges — swap in real quotes. A planning baseline, not a quote.';
+  document.getElementById('foot').innerHTML='Room rates are Amastuola\u2019s 2028 nightly exclusivity prices; everything else is VAT-included brochure pricing. Welcome-night, brunch and ceremony lines are estimates. Vendor budgets are typical Puglia ranges — swap in real quotes and lock 🔒 to mark them contracted. A planning baseline, not a quote.';
 
   document.querySelectorAll('[data-group]').forEach(grp=>{const k=grp.dataset.group;grp.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.value===String(state[k])));});
-  document.getElementById('checkin').value=state.checkin;document.getElementById('guests').value=state.guests;document.getElementById('kids').value=state.kids;document.getElementById('abar').value=state.abar;
+  document.getElementById('checkin').value=state.checkin;
+  const _gEl=document.getElementById('guests'),_kEl=document.getElementById('kids');
+  if(document.activeElement!==_gEl)_gEl.value=state.guests;
+  if(document.activeElement!==_kEl)_kEl.value=state.kids;
+  document.getElementById('abar').value=state.abar;
   if(planHook)planHook();
   renderCountdown();
 }
@@ -1236,11 +1263,41 @@ document.getElementById('fxtoggle').addEventListener('click',async ()=>{
 
 document.querySelectorAll('[data-group]').forEach(grp=>{const k=grp.dataset.group;grp.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{state[k]=c.dataset.value;render();saveSettings();}));});
 document.getElementById('checkin').addEventListener('change',e=>{state.checkin=e.target.value;render();saveSettings();});
-document.getElementById('guests').addEventListener('input',e=>{state.guests=Number(e.target.value);render();saveSettings();});
-document.getElementById('kids').addEventListener('input',e=>{state.kids=Number(e.target.value);render();saveSettings();});
+(function(){
+  const g=document.getElementById('guests');
+  g.addEventListener('input',e=>{if(e.target.value==='')return;const n=Number(e.target.value);if(!Number.isFinite(n))return;state.guests=n;render();saveSettings();});
+  g.addEventListener('change',e=>{const n=parseInt(e.target.value,10);state.guests=Number.isFinite(n)?Math.max(30,Math.min(130,n)):60;render();saveSettings();});
+  const k=document.getElementById('kids');
+  k.addEventListener('input',e=>{if(e.target.value==='')return;const n=Number(e.target.value);if(!Number.isFinite(n))return;state.kids=n;render();saveSettings();});
+  k.addEventListener('change',e=>{const n=parseInt(e.target.value,10);state.kids=Number.isFinite(n)?Math.max(0,Math.min(20,n)):0;render();saveSettings();});
+})();
 document.getElementById('abar').addEventListener('change',e=>{state.abar=e.target.value;render();saveSettings();});
-VENDORS.forEach(v=>document.getElementById('v-'+v.id).addEventListener('input',e=>{state.vendorBudgets=state.vendorBudgets||{};state.vendorBudgets[v.id]=Number(e.target.value);render();saveSettings();}));
-function syncSlidersFromState(){if(!state.vendorBudgets)return;VENDORS.forEach(v=>{const el=document.getElementById('v-'+v.id),val=state.vendorBudgets[v.id];if(el&&val!=null)el.value=val;});}
+VENDORS.forEach(v=>{
+  const inp=document.getElementById('v-'+v.id);
+  const btn=document.getElementById('lock-'+v.id);
+  inp.addEventListener('input',e=>{
+    if(state.vendorLocked&&state.vendorLocked[v.id])return;
+    if(e.target.value==='')return;
+    const n=Number(e.target.value);
+    if(!Number.isFinite(n))return;
+    state.vendorBudgets=state.vendorBudgets||{};
+    state.vendorBudgets[v.id]=n;
+    render();saveSettings();
+  });
+  inp.addEventListener('change',e=>{
+    if(state.vendorLocked&&state.vendorLocked[v.id])return;
+    const n=parseInt(e.target.value,10);
+    state.vendorBudgets=state.vendorBudgets||{};
+    state.vendorBudgets[v.id]=Number.isFinite(n)?Math.max(0,n):0;
+    render();saveSettings();
+  });
+  btn.addEventListener('click',()=>{
+    state.vendorLocked=state.vendorLocked||{};
+    state.vendorLocked[v.id]=!state.vendorLocked[v.id];
+    render();saveSettings();
+  });
+});
+function syncSlidersFromState(){if(!state.vendorBudgets)return;VENDORS.forEach(v=>{const el=document.getElementById('v-'+v.id),val=state.vendorBudgets[v.id];if(el&&val!=null&&document.activeElement!==el)el.value=val;});}
 
 render();
 

@@ -99,6 +99,18 @@ git push
 
 ---
 
+## Features v2 migration (deadlines, RSVPs, events, documents, day planner)
+
+Run `supabase-features-v2.sql` once in the Supabase SQL editor **before** deploying the matching `index.html`. It is idempotent and never overwrites values edited in the app. It:
+
+- turns checklist offsets into real due dates, adds owners, and seeds the known venue/photographer deadlines;
+- gives payments amounts, currencies, due and paid dates;
+- adds `events`, `rsvps`, `event_vendors`, `documents`, `day_plans`, `day_items` (with RLS, realtime and view-only read);
+- adds vendor budget / quote / quote history, and `vendor_id` + `event_id` on Actuals;
+- copies the old weekend timeline into `day_items` (the old `timeline_*` tables are left in place but no longer used).
+
+If the app loads before the migration has run, it shows a banner and keeps every existing tab working.
+
 ## How persistence works
 
 - **In-memory arrays** (`guests`, `rooms`, `vstate`, `tasks`, `timeline`, `payState`, `state`) are the working source of truth. The UI renders from them.

@@ -486,6 +486,191 @@
   .titem input:focus{outline:1px solid var(--brass)}
   .titem button{border:none;background:transparent;color:var(--ink-soft);font-size:16px;cursor:pointer;flex:0 0 auto}
   .tadd{font-family:var(--mono);font-size:11px;color:var(--brass);background:none;border:none;cursor:pointer;padding:5px 0;font-weight:700}
+
+  /* ─── v2: deadlines (urgency labels, coming-up strip) ─── */
+  .dl{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent;vertical-align:1px}
+  .dl-neutral{color:var(--ink-soft);background:var(--bg)}
+  .dl-subtle{color:var(--sky);background:var(--sky-pale)}
+  .dl-amber{color:#8a6224;background:var(--brass-pale);border-color:#e2cfa3}
+  .dl-strong{color:#fff;background:var(--brass);border-color:var(--brass)}
+  .dl-red{color:#fff;background:var(--clay);border-color:var(--clay)}
+  .dl-done{color:var(--olive);background:var(--olive-pale)}
+  .task.u-amber,.payline.u-amber{border-color:#e2cfa3}
+  .task.u-strong,.payline.u-strong{border-color:var(--brass)}
+  .task.u-red,.payline.u-red{border-color:var(--clay)}
+  .tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+  .tdate{font-family:var(--mono);font-size:11px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:auto;max-width:140px}
+  .tdate:focus{outline:1px solid var(--brass)}
+  .owner{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);cursor:pointer}
+  .owner.set{border-style:solid;border-color:var(--sky);color:var(--sky);background:var(--sky-pale)}
+  .evtag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);background:var(--brass-pale);padding:2px 6px;border-radius:4px;cursor:pointer;border:none}
+  .cu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+  .cu-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cu-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .12s}
+  .cu-item:hover{background:var(--bg)}
+  .cu-item .cu-l{flex:1;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cu-item .cu-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);flex:0 0 auto}
+  .cu-empty{font-family:var(--display);font-style:italic;font-size:13px;color:var(--ink-soft);padding:2px 8px}
+  .sortbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px}
+  .sortbar .sb-lab{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-right:2px}
+  .sortbar .sb-gap{flex:1}
+  .flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--brass)}100%{box-shadow:0 0 0 0 transparent}}
+  .payedit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+  .payedit .vpay-amt{max-width:110px}
+  .paynote{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+  .payusd{font-family:var(--mono);font-size:10px;color:var(--ink-soft);text-align:right;opacity:.8}
+  .payright{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+
+  /* ─── v2: money rows (budget / quoted / actual / variance) ─── */
+  .money{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin:2px 0 9px}
+  .money .m{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+  .money .m-l{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .money .m-v{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .money .m-s{font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);opacity:.8}
+  .money .m.under .m-v{color:var(--olive)}
+  .money .m.over .m-v{color:var(--clay)}
+  .money .m.under{background:var(--olive-pale);border-color:#cdd6b6}
+  .money .m.over{background:#f6e7e2;border-color:#e8c3b4}
+  .cmpcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+  .cmpcard .cmp-title{font-family:var(--display);font-weight:600;font-size:15px;margin-bottom:8px}
+  .cmpcard .cmp-foot{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.5}
+  .vsec{margin-top:10px;padding-top:8px;border-top:1px dotted rgba(46,59,72,.1)}
+  .vsec summary{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);cursor:pointer;padding:2px 0;list-style:none;display:flex;align-items:center;gap:6px}
+  .vsec summary::-webkit-details-marker{display:none}
+  .vsec summary::before{content:"+";font-weight:700;font-size:13px}
+  .vsec[open] summary::before{content:"−"}
+  .qrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:4px 0;font-size:12.5px;border-bottom:1px dotted rgba(46,59,72,.06)}
+  .qrow .q-a{font-family:var(--mono);font-weight:700}
+  .qrow .q-d{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+  .minirow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+  .minirow input,.minirow select{font-family:var(--body);font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+  .minirow input[type=number]{width:100px;font-family:var(--mono)}
+  .minirow input.grow{flex:1;min-width:110px}
+  .minirow select{width:auto;padding-right:26px;background-position:right 8px center}
+  .minirow input:focus,.minirow select:focus{outline:1px solid var(--brass)}
+  .linkbtn{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--brass);background:none;border:none;cursor:pointer;padding:3px 0;text-transform:uppercase}
+  .xbtn{border:none;background:transparent;color:var(--ink-soft);font-size:16px;cursor:pointer;padding:0 4px;line-height:1}
+  .xbtn:hover{color:var(--clay)}
+
+  /* ─── v2: documents ─── */
+  .docs{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+  .doc{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+  .doc a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--brass-pale);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc a:hover{border-color:var(--brass)}
+  .doc .d-nolink{font-weight:600;color:var(--ink-soft)}
+  .doc input.d-url{flex:1;min-width:90px;font-size:12px;padding:4px 7px;border:1px dashed var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  .dkind{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);background:#fff;flex:0 0 auto}
+  .dkind.contract{border-color:var(--olive);color:var(--olive)}
+  .dkind.signed{background:var(--olive);border-color:var(--olive);color:#fff}
+  .dsign{font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);background:none;border:1px dashed var(--line);border-radius:6px;padding:1px 6px;cursor:pointer;flex:0 0 auto}
+  .vdocflag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--olive);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:3px}
+
+  /* ─── v2: RSVP ─── */
+  .rsvprow{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:7px}
+  .rsvptop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rsvpname{flex:1 1 140px;min-width:0;font-size:14.5px;font-weight:600;background:none;border:none;text-align:left;color:var(--ink);cursor:pointer;padding:2px 0;font-family:var(--body)}
+  .rsvpchips{display:flex;flex-wrap:wrap;gap:5px}
+  .rchip{font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-soft);white-space:nowrap}
+  .rchip .rc-s{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;margin-left:4px;opacity:.85}
+  .rchip.st-attending{background:var(--olive);border-color:var(--olive);color:#fff}
+  .rchip.st-declined{background:#b0aa9a;border-color:#b0aa9a;color:#fff}
+  .rchip.st-no_reply{border-color:var(--brass);color:#8a6224;background:var(--brass-pale)}
+  .stay{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:var(--bg);padding:3px 7px;border-radius:6px;white-space:nowrap}
+  .stay.on{color:#6f5118;background:var(--brass-pale)}
+  .rsvpedit{margin-top:9px;padding-top:9px;border-top:1px dotted var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .rsvpedit label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .rsvpedit select,.rsvpedit input{font-family:var(--body);font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);letter-spacing:0;text-transform:none}
+  .rsvpedit select{background-position:right 9px center;padding-right:26px}
+  .rsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+  .rsum .rs{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+  .rsum .rs-n{font-family:var(--display);font-weight:600;font-size:14px;margin-bottom:2px}
+  .rsum .rs-m{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6}
+  .rsum .rs-m b{color:var(--olive)}
+  .venuenums{background:var(--ink);color:#F0EDE4;border-radius:14px;padding:13px 16px;margin-bottom:12px}
+  .venuenums .vn-lab{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#B7C1CC;margin-bottom:6px}
+  .venuenums .vn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .venuenums .vn-fig{font-family:var(--display);font-size:26px;font-weight:600;line-height:1}
+  .venuenums .vn-sub{font-family:var(--mono);font-size:10px;color:#B7C1CC;margin-top:3px;line-height:1.4}
+  .venuenums .vn-sub.warn{color:#f0b9a3}
+  .rfilters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .rfilters select,.rfilters input{flex:1 1 120px;width:auto;font-size:13px;padding:8px 10px;background-position:right 10px center}
+  .rfilters input{font-family:var(--body);border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+  .modebar{display:flex;gap:5px;margin-bottom:12px}
+
+  /* ─── v2: events ─── */
+  .evcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s ease}
+  .evcard:hover{border-color:var(--brass);box-shadow:0 4px 14px rgba(38,43,35,.06)}
+  .evhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .evname{font-family:var(--display);font-weight:600;font-size:17px}
+  .evmeta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:3px 0 8px;line-height:1.6}
+  .evback{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);background:none;border:none;cursor:pointer;padding:6px 0;margin-bottom:6px}
+  .evtitle{width:100%;font-family:var(--display);font-weight:600;font-size:24px;border:none;background:transparent;color:var(--ink);padding:2px 4px;border-radius:6px;margin-bottom:6px}
+  .evtitle:focus{outline:1px solid var(--brass);background:#fff}
+  .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+  .evgrid label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .evgrid input,.evgrid select{font-family:var(--body);font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);letter-spacing:0;text-transform:none}
+  .evdesc{width:100%;min-height:60px;font-family:var(--body);font-size:13.5px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);resize:vertical;line-height:1.5}
+  .minblock{background:var(--brass-pale);border:1px solid #e2cfa3;border-radius:12px;padding:11px 13px;margin:10px 0}
+  .minblock .mb-lab{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6f5118;margin-bottom:6px}
+  .minblock .mb-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:#4c3a16}
+  .minblock input{width:72px;font-family:var(--mono);font-size:12.5px;font-weight:700;padding:4px 6px;border:1px solid #e2cfa3;border-radius:6px;background:#fff;color:var(--ink)}
+  .minblock .mb-check{margin-top:7px;font-weight:700;font-size:13px}
+  .minblock .mb-check.ok{color:var(--olive)}
+  .minblock .mb-check.warn{color:var(--clay)}
+  .evlist{display:flex;flex-direction:column;gap:5px}
+  .evline{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13.5px}
+  .evline .el-name{flex:1;min-width:0;font-weight:600}
+  .evline .el-sub{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+
+  /* ─── v2: day planner ─── */
+  .dayhead{background:var(--ink);color:#F0EDE4;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .dayhead .dh-date{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#B7C1CC}
+  .dayhead .dh-title{width:100%;font-family:var(--display);font-size:22px;font-weight:600;background:transparent;border:none;color:#F5EDD6;padding:2px 0;margin:2px 0}
+  .dayhead .dh-title:focus{outline:1px solid var(--brass)}
+  .dayhead .dh-meta{font-family:var(--mono);font-size:11px;color:#B7C1CC;line-height:1.6}
+  .dayhead .dh-meta a{color:var(--brass-pale);cursor:pointer;text-decoration:underline}
+  .dsec{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 7px}
+  .ditem{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+  .ditem-top{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .ditem .di-t{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--brass);min-width:74px;flex:0 0 auto;padding-top:1px}
+  .ditem .di-b{flex:1;min-width:0}
+  .ditem .di-title{font-size:14px;font-weight:600}
+  .ditem .di-sub{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin-top:2px;line-height:1.5}
+  .ditem.done .di-title{text-decoration:line-through;opacity:.55}
+  .ditype{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);background:var(--sky-pale);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px}
+  .diedit{margin-top:9px;padding-top:9px;border-top:1px dotted var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+  .diedit label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .diedit label.wide{grid-column:1/-1}
+  .diedit input,.diedit select,.diedit textarea{font-family:var(--body);font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);letter-spacing:0;text-transform:none}
+  .diedit textarea{min-height:44px;resize:vertical}
+  .diedit .di-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;align-items:center}
+  .dpeople{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}
+  .dperson{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+  .dperson b{font-family:var(--display);font-size:14px;font-weight:600;display:block;margin-bottom:3px}
+  .dperson div{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6}
+  .dempty{font-family:var(--display);font-style:italic;font-size:13px;color:var(--ink-soft);padding:2px 2px 6px}
+  #printday{display:none}
+  .v2warn{background:#f6e7e2;border:1px solid var(--clay);color:#7a3d26;border-radius:11px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
+
+  body.view-only .wo{display:none !important}
+  body.view-only .owner,body.view-only .rchip,body.view-only .dsign,body.view-only .evtag{pointer-events:none}
+  body.view-only .rsvpname{pointer-events:none}
+
+  @media print{
+    body.printing{background:#fff;padding:0}
+    body.printing > *:not(#printday){display:none !important}
+    body.printing #printday{display:block}
+    #printday{font-family:var(--body);color:#111}
+    #printday .pd-k{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#666}
+    #printday h1{font-family:var(--display);font-size:28px;margin:4px 0 2px}
+    #printday .pd-sub{font-size:13px;color:#444;margin-bottom:16px}
+    #printday h2{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#555;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:4px}
+    #printday table{width:100%;border-collapse:collapse;font-size:12.5px}
+    #printday td{padding:5px 6px;border-bottom:1px solid #eee;vertical-align:top}
+    #printday td.t{font-family:var(--mono);white-space:nowrap;width:110px;font-weight:700}
+    #printday .pd-d{color:#555;font-size:11.5px}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -525,6 +710,8 @@
   </div>
 </div>
 
+<div id="printday"></div>
+
 <div class="wrap">
 
   <div class="whead">
@@ -537,6 +724,8 @@
   <h1>Our wedding at <em>Amastuola.</em></h1>
   <div id="countdown" class="cdn"></div>
 
+  <div class="v2warn" id="v2warn">This version of the planner needs the <b>supabase-features-v2.sql</b> migration. Run it in the Supabase SQL editor, then reload. Until then, deadlines, RSVPs, events, documents and the day planner won't save.</div>
+
   <div class="tabs">
     <button class="tab active" data-tab="home">Home</button>
     <button class="tab" data-tab="budget">Budget</button>
@@ -545,6 +734,7 @@
     <button class="tab" data-tab="rooms">Rooms</button>
     <button class="tab" data-tab="seating">Seating</button>
     <button class="tab" data-tab="vendors">Vendors</button>
+    <button class="tab" data-tab="events">Events</button>
     <button class="tab" data-tab="plan">Plan</button>
     <button class="tab" data-tab="travel">Travel</button>
     <button class="tab" data-tab="notes">Notes</button>
@@ -672,6 +862,7 @@
 
   <div class="glab">Where it goes</div>
   <div class="bd" id="breakdown"></div>
+  <div id="venuecmp"></div>
 
   <div class="glab">Outside vendor budgets · drag as quotes arrive</div>
   <div id="vendors"></div>
@@ -682,6 +873,7 @@
     <div class="fig" id="grandtotal">—</div>
     <div class="split"><span>Venue <b id="g-venue">—</b></span><span>Vendors <b id="g-vend">—</b></span><span><b id="grandper">—</b> / guest</span></div>
   </div>
+  <div id="allincmp"></div>
 
   <details class="info" style="border-top:none;margin-top:14px"><summary>booking &amp; payment terms</summary><div class="body"><b>&euro;5,000 deposit</b> at booking. <b>Room exclusivity</b> due 1 month before (payable by you or directly by your guests). <b>Reception &amp; events</b> due 2 weeks before. <b>Extras</b> settled at check-out. <b>Final guest numbers</b> due 15 days before. All prices VAT-included. SIAE music licence is mandatory on the wedding day; ceremony chairs are covered by the &euro;10pp ceremony package (wooden cross chairs + welcome flavored waters).</div></details>
 
@@ -700,6 +892,21 @@
 
   <div class="tabpane" id="pane-guests">
     <div class="glab" style="margin-top:8px">Guest list</div>
+    <div class="modebar" id="gmodebar"><button class="gchip active" data-gmode="list">List</button><button class="gchip" data-gmode="rsvp">RSVP</button></div>
+    <div id="g-rsvpmode" style="display:none">
+      <div id="venuenums"></div>
+      <div id="rsvpsum" class="rsum"></div>
+      <div class="rfilters" id="rfilters">
+        <input id="rsearch" placeholder="Search guests…" autocomplete="off">
+        <select id="rf-event"></select>
+        <select id="rf-status"><option value="">Any status</option><option value="invited">Invited</option><option value="no_reply">No reply yet</option><option value="attending">Attending</option><option value="declined">Declined</option></select>
+        <select id="rf-stay"><option value="">Any stay</option><option value="on_site">On site</option><option value="off_site">Off site</option><option value="not_staying">Not staying</option><option value="unset">Stay not set</option></select>
+      </div>
+      <div id="rsvplist"></div>
+      <div class="note" style="margin-top:10px">Tap a chip to cycle its status (invited → no reply yet → attending → declined). Tap a name to invite or uninvite, set the meal, dietary notes and stay. Everything saves automatically.</div>
+      <datalist id="mealopts"></datalist>
+    </div>
+    <div id="g-listmode">
     <div class="psum" id="gsum"></div>
     <button class="applybtn" id="applybtn">Use likely count in budget &rarr;</button>
     <div class="addrow"><input id="newguest" placeholder="Add a guest…"><button id="addguest">Add</button><button class="btn ghost" id="dlcsv" title="Download the guest list as CSV">CSV</button></div>
@@ -715,6 +922,7 @@
     </div>
     <div id="guestlist"></div>
     <div class="note" style="margin-top:10px">Tap a name to rename. Room numbers come from the Rooms tab. Everything here saves automatically.</div>
+    </div>
   </div>
 
   <div class="tabpane" id="pane-rooms">
@@ -735,6 +943,7 @@
   <div class="tabpane" id="pane-vendors">
     <div class="glab" style="margin-top:8px">Vendors</div>
     <div class="psum" id="vsum"></div>
+    <div id="vvariance"></div>
     <div class="note" style="margin-top:0;margin-bottom:12px">Amastuola's recommended suppliers are pre-loaded. Set a status, jot notes, and add your own vendors or categories as you go.</div>
     <div class="addrow">
       <button class="btn" id="vaddvendor">+ Add vendor</button>
@@ -744,18 +953,36 @@
     <div id="vendorbook"></div>
   </div>
 
+  <div class="tabpane" id="pane-events">
+    <div id="eventsview"></div>
+  </div>
+
   <div class="tabpane" id="pane-plan">
+    <div id="comingup" style="margin-top:8px"></div>
     <div class="glab" style="margin-top:8px">Countdown checklist</div>
     <div class="psum" id="cksum"></div>
     <div class="addrow"><input id="newtask" placeholder="Add a to-do…"><input type="date" id="newtaskdate" min="2026-01-01" max="2028-12-31" style="max-width:150px"><button class="btn" id="addtask">+ Add</button></div>
+    <div class="sortbar" id="cksort"></div>
     <div id="checklist"></div>
 
-    <div class="glab">Payments</div>
+    <div class="glab" id="payments-anchor">Payments</div>
+    <div class="sortbar" id="paysort"></div>
     <div id="payments"></div>
+    <div class="minirow wo" id="addpayrow" style="margin-bottom:6px">
+      <input id="np-label" class="grow" placeholder="Add a payment…">
+      <input id="np-amount" type="number" step="0.01" placeholder="amount">
+      <select id="np-cur"><option value="EUR">€</option><option value="USD">$</option></select>
+      <input id="np-due" type="date" class="tdate">
+      <button class="btn" id="np-add">+ Add</button>
+    </div>
 
     <div class="glab">Weekend timeline</div>
-    <div class="note" style="margin-top:0;margin-bottom:12px">Your three days at Amastuola. Edit times and details, add or remove items — it all saves.</div>
-    <div id="timeline"></div>
+    <div class="modebar" id="tlmodebar"><button class="gchip active" data-tlmode="weekend">Weekend</button><button class="gchip" data-tlmode="day">Day view</button></div>
+    <div id="tl-weekend">
+      <div class="note" style="margin-top:0;margin-bottom:12px">Your three days at Amastuola. Edit times and details, add or remove items — it all saves. The Day view shows the same items in full.</div>
+      <div id="timeline"></div>
+    </div>
+    <div id="tl-day" style="display:none"><div id="dayview"></div></div>
   </div>
 
   <div class="tabpane" id="pane-seating">
@@ -823,10 +1050,14 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
    handlers themselves. Errors log to console (RLS blocks writes when the user
    isn't signed in, which is expected behind the auth gate). */
 const _dbErr = op => ({error}) => { if (error) console.warn('[db]', op, error.message||error); };
+/* _schemaV2 flips to false when supabase-features-v2.sql hasn't been run yet:
+   saves then skip the new columns so the existing tabs keep working. */
+var _schemaV2 = true;
+const v2 = (row, extra) => _schemaV2 ? Object.assign(row, extra) : row;
 
 function saveGuest(g) {
   if (_viewOnly) return;
-  db.from('guests').upsert({
+  db.from('guests').upsert(v2({
     id: g.id, name: g.name, status: g.status,
     family: !!g.family, bridal: !!g.bridal,
     room_id: g.room ?? null,
@@ -835,7 +1066,7 @@ function saveGuest(g) {
     dietary: g.dietary || 'none', dietary_notes: g.dietary_notes || null,
     std_sent: !!g.std_sent, invite_sent: !!g.invite_sent, rsvp_received: !!g.rsvp_received,
     position: guests.indexOf(g)
-  }).then(_dbErr('saveGuest'));
+  }, { meal_choice: g.meal_choice || null, stay: g.stay || null })).then(_dbErr('saveGuest'));
 }
 function deleteGuest(id) {
   if (_viewOnly) return;
@@ -865,7 +1096,7 @@ function deleteDinnerTable(id) {
 }
 function saveVendor(v) {
   if (_viewOnly) return;
-  db.from('vendors').upsert({
+  db.from('vendors').upsert(v2({
     id: v.id, category: v.category ?? null, name: v.name ?? null, contact: v.contact ?? null,
     status: v.status || '', notes: v.notes || '',
     deposit_amount: v.deposit_amount ?? null,
@@ -876,7 +1107,11 @@ function saveVendor(v) {
     balance_currency: v.balance_currency || 'EUR',
     balance_due: v.balance_due || null,
     balance_paid: !!v.balance_paid
-  }).then(_dbErr('saveVendor'));
+  }, {
+    budgeted_amount: v.budgeted_amount ?? null, budget_currency: v.budget_currency || 'EUR',
+    quoted_amount: v.quoted_amount ?? null, quoted_currency: v.quoted_currency || 'EUR',
+    quotes: v.quotes || []
+  })).then(_dbErr('saveVendor'));
 }
 function deleteVendor(id) {
   if (_viewOnly) return;
@@ -884,12 +1119,12 @@ function deleteVendor(id) {
 }
 function saveTask(t) {
   if (_viewOnly) return;
-  db.from('tasks').upsert({
+  db.from('tasks').upsert(v2({
     id: t.id, label: t.text,
     before_days: t.before ?? null,
     due_date: t.date ?? null,
     done: !!t.done, position: tasks.indexOf(t)
-  }).then(_dbErr('saveTask'));
+  }, { owner: t.owner || null, event_id: t.event_id || null })).then(_dbErr('saveTask'));
 }
 function deleteTask(id) {
   if (_viewOnly) return;
@@ -918,15 +1153,25 @@ function deleteTimelineItem(row_id) {
   if (_viewOnly) return;
   db.from('timeline_items').delete().eq('id', row_id).then(_dbErr('deleteTimelineItem'));
 }
-function savePayment(key) {
+function savePayment(p) {
   if (_viewOnly) return;
-  db.from('payments').upsert({ key, paid: !!payState[key] }).then(_dbErr('savePayment'));
+  if (typeof p === 'string') p = payRecs.find(x => x.key === p);
+  if (!p) return;
+  db.from('payments').upsert(v2({ key: p.key, paid: !!p.paid }, {
+    label: p.label || null, amount: p.amount ?? null, currency: p.currency || 'EUR',
+    due_date: p.due_date || null, paid_date: p.paid_date || null, note: p.note || null,
+    vendor_id: p.vendor_id || null, position: payRecs.indexOf(p)
+  })).then(_dbErr('savePayment'));
 }
-async function saveNote(body) {
+function deletePayment(key) {
+  if (_viewOnly) return;
+  db.from('payments').delete().eq('key', key).then(_dbErr('deletePayment'));
+}
+async function saveNote(body, event_id) {
   if (_viewOnly) return null;
-  const { data, error } = await db.from('notes').insert({
+  const { data, error } = await db.from('notes').insert(v2({
     body, author_email: _me?.email ?? null, author_id: _me?.id ?? null
-  }).select().single();
+  }, { event_id: event_id || null })).select().single();
   if (error) { console.warn('[db] saveNote', error.message); return null; }
   return data;
 }
@@ -947,6 +1192,7 @@ async function saveLineItem(item) {
     spent_on: item.spent_on || null,
     notes: item.notes || null
   };
+  v2(payload, { vendor_id: item.vendor_id || null, event_id: item.event_id || null });
   if (item.id) {
     payload.position = lineItems.indexOf(item);
     const { error } = await db.from('line_items').update(payload).eq('id', item.id);
@@ -962,6 +1208,75 @@ function deleteLineItem(id) {
   if (_viewOnly) return;
   db.from('line_items').delete().eq('id', id).then(_dbErr('deleteLineItem'));
 }
+/* ---- v2 tables: events, rsvps, event_vendors, documents, day plans ---- */
+function saveEvent(e) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('events').upsert({
+    id: e.id, name: e.name || 'Untitled event', date: e.date || null,
+    start_time: e.start_time || null, end_time: e.end_time || null,
+    venue_note: e.venue_note || null, description: e.description || null,
+    budget_amount: e.budget_amount ?? null, budget_currency: e.budget_currency || 'EUR',
+    pp_price: e.pp_price ?? null, min_guests: e.min_guests ?? null, fb_minimum: e.fb_minimum ?? null,
+    minimums_currency: e.minimums_currency || 'EUR',
+    position: events.indexOf(e)
+  }).then(_dbErr('saveEvent'));
+}
+function deleteEvent(id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('events').delete().eq('id', id).then(_dbErr('deleteEvent'));
+}
+function saveRsvp(r) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('rsvps').upsert({ guest_id: r.guest_id, event_id: r.event_id, status: r.status, updated_at: new Date().toISOString() })
+    .then(_dbErr('saveRsvp'));
+}
+function deleteRsvp(guest_id, event_id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('rsvps').delete().eq('guest_id', guest_id).eq('event_id', event_id).then(_dbErr('deleteRsvp'));
+}
+function saveEventVendor(event_id, vendor_id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('event_vendors').upsert({ event_id, vendor_id }).then(_dbErr('saveEventVendor'));
+}
+function deleteEventVendor(event_id, vendor_id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('event_vendors').delete().eq('event_id', event_id).eq('vendor_id', vendor_id).then(_dbErr('deleteEventVendor'));
+}
+function saveDocument(d) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('documents').upsert({
+    id: d.id, vendor_id: d.vendor_id || null, event_id: d.event_id || null,
+    label: d.label || 'Document', url: d.url || null, kind: d.kind || 'other', signed: !!d.signed,
+    position: d.position ?? null
+  }).then(_dbErr('saveDocument'));
+}
+function deleteDocument(id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('documents').delete().eq('id', id).then(_dbErr('deleteDocument'));
+}
+async function saveDayPlan(p) {
+  if (_viewOnly || !_schemaV2) return;
+  const { error } = await db.from('day_plans').upsert({ id: p.id, date: p.date, title: p.title || null, position: p.position ?? null });
+  if (error) console.warn('[db] saveDayPlan', error.message);
+}
+function saveDayItem(it) {
+  if (_viewOnly || !_schemaV2) return;
+  const row = {
+    id: it.id, day_id: it.day_id, time: it.time || null, time_label: it.time_label || null,
+    end_time: it.end_time || null, title: it.title || null, detail: it.detail || null,
+    location: it.location || null, people: it.people || [], vendor_id: it.vendor_id || null,
+    type: it.type || 'timeline', done: !!it.done, task_id: it.task_id ?? null, position: it.position ?? null
+  };
+  // A brand-new day's plan row must exist before its first item lands.
+  const plan = dayPlans.find(p => p.id === it.day_id);
+  (plan && plan._pending ? plan._pending : Promise.resolve())
+    .then(() => db.from('day_items').upsert(row)).then(_dbErr('saveDayItem'));
+}
+function deleteDayItem(id) {
+  if (_viewOnly || !_schemaV2) return;
+  db.from('day_items').delete().eq('id', id).then(_dbErr('deleteDayItem'));
+}
+
 let _saveSettingsT = null;
 function saveSettings() {
   if (_viewOnly) return;
@@ -1159,6 +1474,7 @@ function render(){
   document.getElementById('abar').value=state.abar;
   if(planHook)planHook();
   renderCountdown();
+  renderBudgetCompare();
 }
 function renderHome(){
   const el=document.getElementById('homegrid');if(!el)return;
@@ -1171,17 +1487,17 @@ function renderHome(){
   const totalSeats=dinnerTables.reduce((s,t)=>s+t.seats,0);
   const roomBeds=rooms.reduce((s,rr)=>s+rr.cap,0);
 
-  // payments
-  let roomC=0,contrib=0,recep=0;
-  r.rows.forEach(x=>{if(x.l.indexOf('Room exclusivity')===0||x.l.indexOf('Extra beds')===0)roomC+=x.amt;else if(x.credit)contrib+=-x.amt;else recep+=x.amt;});
-  const excl=roomC-contrib, dep=5000, recRemain=recep-dep;
-  const payLines=[{k:'deposit',a:dep},{k:'exclusivity',a:excl},{k:'reception',a:recRemain}];
-  let paidAmt=0; payLines.forEach(l=>{if(payState[l.k])paidAmt+=l.a;});
+  // payments (USD at today's rate)
+  const _calc=calcPay();let paidUsd=0,schedUsd=0;
+  payRecs.forEach(p=>{const a=payAmount(p,_calc);if(!a)return;const u=toUsd(a.amt,a.cur);schedUsd+=u;if(p.paid)paidUsd+=u;});
+  const nextPay=payRecs.filter(p=>!p.paid&&p.due_date).sort(byDateThen(p=>p.due_date))[0];
 
   // tasks
   const doneCount=tasks.filter(t=>t.done).length;
-  const sortedT=tasks.slice().sort((a,b)=>ckDue(a)-ckDue(b));
-  const nextTask=sortedT.find(t=>!t.done);
+  const nextTask=tasks.filter(t=>!t.done&&taskDate(t)).sort(byDateThen(taskDate))[0]||tasks.find(t=>!t.done);
+  // events
+  const nextEv=events.filter(e=>e.date&&daysUntil(e.date)>=0).sort(evSort)[0];
+  const wAtt=attendingCount('wedding');
 
   // vendors
   let vTot=0,vBook=0;
@@ -1207,12 +1523,13 @@ function renderHome(){
   const cards=[
     {tab:'budget',label:'Budget',primary:eur(r.total+vsEur),meta:eur(r.total)+' venue &middot; '+usd(vs)+' outside'},
     {tab:'actuals',label:'Actuals',primary:_usd(aTotalUsd)+' <em>spent</em>',meta:lineItems.length?'B '+_usd(aBrianUsd)+' &middot; C '+_usd(aClaudiaUsd)+(aOtherUsd?' &middot; Other '+_usd(aOtherUsd):''):'log your first expense'},
-    {tab:'guests',label:'Guests',primary:gLikely+' <em>likely</em>',meta:guests.length+' total &middot; '+guests.filter(g=>g.rsvp_received).length+' RSVPs in &middot; '+guests.filter(g=>g.invite_sent).length+' invites sent'},
+    {tab:'guests',label:'Guests',primary:(wAtt?wAtt+' <em>attending</em>':gLikely+' <em>likely</em>'),meta:guests.length+' total &middot; '+(wAtt?gLikely+' likely &middot; ':'')+guests.filter(g=>g.rsvp_received).length+' RSVPs in &middot; '+guests.filter(g=>g.invite_sent).length+' invites sent'},
     {tab:'rooms',label:'Rooms',primary:gRoom+' / '+roomBeds+' <em>placed</em>',meta:rooms.length+' rooms &middot; '+Math.max(0,roomBeds-gRoom)+' beds open'},
     {tab:'seating',label:'Seating',primary:gSeat+' / '+totalSeats+' <em>seated</em>',meta:dinnerTables.length+' tables &middot; '+Math.max(0,totalSeats-gSeat)+' seats open'},
     {tab:'vendors',label:'Vendors',primary:vBook+' / '+vTot+' <em>booked</em>',meta:'across '+new Set(vendorsCatalog.map(v=>v.category)).size+' categories'},
-    {tab:'plan',label:'Payments',primary:eur(paidAmt),meta:eur(Math.max(0,r.total-paidAmt))+' remaining'},
-    {tab:'plan',label:'To-do',primary:doneCount+' / '+tasks.length+' <em>done</em>',meta:nextTask?'next: '+esc(nextTask.text):'all done ✓'},
+    ...(_schemaV2&&events.length?[{tab:'events',label:'Events',primary:events.length+' <em>events</em>',meta:nextEv?'next: '+esc(nextEv.name)+' &middot; '+relLabel(daysUntil(nextEv.date),'event'):'add the pre-wedding parties'}]:[]),
+    {tab:'plan',label:'Payments',primary:usdFmt(paidUsd)+' <em>paid</em>',meta:usdFmt(Math.max(0,schedUsd-paidUsd))+' still due'+(nextPay?' &middot; next '+relLabel(daysUntil(nextPay.due_date)):'')},
+    {tab:'plan',label:'To-do',primary:doneCount+' / '+tasks.length+' <em>done</em>',meta:nextTask?'next: '+esc(nextTask.text)+(taskDate(nextTask)?' &middot; '+relLabel(daysUntil(taskDate(nextTask))):''):'all done ✓'},
     {tab:'notes',label:'Notes',primary:noteCount+' <em>entr'+(noteCount===1?'y':'ies')+'</em>',meta:lastNote?'last: '+esc(lastNote.body.slice(0,54))+(lastNote.body.length>54?'…':''):'log a thought when it comes to you'}
   ];
 
@@ -1313,7 +1630,7 @@ function syncSlidersFromState(){if(!state.vendorBudgets)return;VENDORS.forEach(v
 render();
 
 /* ============ TABS ============ */
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{const v=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['home','budget','actuals','guests','rooms','seating','vendors','plan','travel','notes'].forEach(pp=>document.getElementById('pane-'+pp).classList.toggle('show',pp===v));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{const v=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['home','budget','actuals','guests','rooms','seating','vendors','events','plan','travel','notes'].forEach(pp=>document.getElementById('pane-'+pp).classList.toggle('show',pp===v));}));
 
 /* ============ PLANNER: guests + rooms ============ */
 function esc(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -1408,7 +1725,7 @@ let _me=null;
 function persist(){}
 async function hydrate(){
   try {
-    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir] = await Promise.all([
+    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir] = await Promise.all([
       db.from('guests').select('*').order('position'),
       db.from('rooms').select('*').order('position'),
       db.from('vendors').select('*'),
@@ -1419,8 +1736,18 @@ async function hydrate(){
       db.from('settings').select('*').eq('id',1).maybeSingle(),
       db.from('notes').select('*').order('created_at', {ascending:false}),
       db.from('dinner_tables').select('*').order('position'),
-      db.from('line_items').select('*').order('created_at', {ascending:false})
+      db.from('line_items').select('*').order('created_at', {ascending:false}),
+      db.from('events').select('*').order('position'),
+      db.from('rsvps').select('*'),
+      db.from('event_vendors').select('*'),
+      db.from('documents').select('*').order('position'),
+      db.from('day_plans').select('*').order('date'),
+      db.from('day_items').select('*').order('position')
     ]);
+    // events missing ⇒ v2 migration not run yet: fall back to the legacy model
+    _schemaV2 = !evr.error;
+    const _warn = document.getElementById('v2warn');
+    if (_warn) _warn.style.display = (_schemaV2 || _viewOnly) ? 'none' : 'block';
     if (rr.data && rr.data.length) {
       rooms = rr.data.map(r => ({id:r.id, name:r.name, cap:r.cap, cat:r.category, feat:r.features}));
     }
@@ -1435,7 +1762,9 @@ async function hydrate(){
         dietary_notes: g.dietary_notes || '',
         std_sent: !!g.std_sent,
         invite_sent: !!g.invite_sent,
-        rsvp_received: !!g.rsvp_received
+        rsvp_received: !!g.rsvp_received,
+        meal_choice: g.meal_choice || '',
+        stay: g.stay || null
       }));
     }
     if (dtr.data && dtr.data.length) {
@@ -1453,14 +1782,19 @@ async function hydrate(){
         balance_amount: v.balance_amount != null ? Number(v.balance_amount) : null,
         balance_currency: v.balance_currency || 'EUR',
         balance_due: v.balance_due || '',
-        balance_paid: !!v.balance_paid
+        balance_paid: !!v.balance_paid,
+        budgeted_amount: v.budgeted_amount != null ? Number(v.budgeted_amount) : null,
+        budget_currency: v.budget_currency || 'EUR',
+        quoted_amount: v.quoted_amount != null ? Number(v.quoted_amount) : null,
+        quoted_currency: v.quoted_currency || 'EUR',
+        quotes: Array.isArray(v.quotes) ? v.quotes : []
       }));
     }
     if (tr.data && tr.data.length) {
       tasks = tr.data.map(t => {
-        const o = {id:t.id, text:t.label, done:!!t.done};
+        const o = {id:t.id, text:t.label, done:!!t.done, owner:t.owner||null, event_id:t.event_id||null, pos:t.position};
         if (t.due_date) o.date = t.due_date;
-        else o.before = t.before_days ?? 0;
+        else if (t.before_days != null) o.before = t.before_days;
         return o;
       });
     }
@@ -1474,13 +1808,21 @@ async function hydrate(){
     if (pr.data && pr.data.length) {
       payState = {};
       pr.data.forEach(p => { payState[p.key] = !!p.paid; });
+      payRecs = _schemaV2
+        ? pr.data.map(p => ({
+            key: p.key, label: p.label || p.key, paid: !!p.paid,
+            amount: p.amount != null ? Number(p.amount) : null, currency: p.currency || 'EUR',
+            due_date: p.due_date || '', paid_date: p.paid_date || '', note: p.note || '',
+            vendor_id: p.vendor_id || null, position: p.position ?? 99
+          })).sort((a,b) => a.position - b.position)
+        : legacyPayRecs();
     }
     if (sr.data && sr.data.data) {
       Object.assign(state, sr.data.data);
     }
     if (nr.data) {
       notes = nr.data.map(n => ({
-        id:n.id, body:n.body,
+        id:n.id, body:n.body, event_id:n.event_id||null,
         author_email:n.author_email, created_at:n.created_at
       }));
     }
@@ -1490,7 +1832,26 @@ async function hydrate(){
         currency: x.currency || 'EUR',
         category:x.category, paid_by:x.paid_by, paid_by_name:x.paid_by_name,
         solo: !!x.solo,
-        spent_on:x.spent_on, notes:x.notes
+        spent_on:x.spent_on, notes:x.notes,
+        vendor_id:x.vendor_id||null, event_id:x.event_id||null
+      }));
+    }
+    if (_schemaV2) {
+      if (evr.data) events = evr.data.map(e => ({
+        id:e.id, name:e.name, date:e.date||'', start_time:(e.start_time||'').slice(0,5), end_time:(e.end_time||'').slice(0,5),
+        venue_note:e.venue_note||'', description:e.description||'',
+        budget_amount:e.budget_amount!=null?Number(e.budget_amount):null, budget_currency:e.budget_currency||'EUR',
+        pp_price:e.pp_price!=null?Number(e.pp_price):null, min_guests:e.min_guests, fb_minimum:e.fb_minimum!=null?Number(e.fb_minimum):null,
+        minimums_currency:e.minimums_currency||'EUR'
+      }));
+      if (rsr.data) rsvps = rsr.data.map(r => ({guest_id:r.guest_id, event_id:r.event_id, status:r.status}));
+      if (evvr.data) eventVendors = evvr.data.map(x => ({event_id:x.event_id, vendor_id:x.vendor_id}));
+      if (docr.data) documents = docr.data.map(d => ({id:d.id, vendor_id:d.vendor_id, event_id:d.event_id, label:d.label, url:d.url||'', kind:d.kind, signed:!!d.signed, position:d.position}));
+      if (dpr.data) dayPlans = dpr.data.map(d => ({id:d.id, date:d.date, title:d.title||'', position:d.position}));
+      if (dir.data) dayItems = dir.data.map(i => ({
+        id:i.id, day_id:i.day_id, time:(i.time||'').slice(0,5), time_label:i.time_label||'', end_time:(i.end_time||'').slice(0,5),
+        title:i.title||'', detail:i.detail||'', location:i.location||'', people:i.people||[],
+        vendor_id:i.vendor_id||null, type:i.type||'timeline', done:!!i.done, task_id:i.task_id, position:i.position
       }));
     }
   } catch (e) {
@@ -1519,6 +1880,7 @@ async function hydrate(){
   renderPlan();
   renderNotes();
   renderActuals();
+  renderEvents();
 }
 
 /* Realtime: any change to a subscribed table triggers a full re-hydrate.
@@ -1526,13 +1888,17 @@ async function hydrate(){
 let _channels = [];
 function subscribeRealtime() {
   unsubscribeRealtime();
-  ['guests','rooms','vendors','tasks','timeline_days','timeline_items','payments','settings','notes','dinner_tables','line_items'].forEach(t => {
+  ['guests','rooms','vendors','tasks','timeline_days','timeline_items','payments','settings','notes','dinner_tables','line_items',
+   'events','rsvps','event_vendors','documents','day_plans','day_items'].forEach(t => {
     const ch = db.channel('rt-'+t)
-      .on('postgres_changes', {event:'*', schema:'public', table:t}, () => hydrate())
+      .on('postgres_changes', {event:'*', schema:'public', table:t}, () => scheduleHydrate())
       .subscribe();
     _channels.push(ch);
   });
 }
+// Coalesce bursts (e.g. "invite all" writes many rows) into one re-hydrate.
+let _hydT = null;
+function scheduleHydrate() { clearTimeout(_hydT); _hydT = setTimeout(hydrate, 250); }
 function unsubscribeRealtime() {
   _channels.forEach(c => db.removeChannel(c));
   _channels = [];
@@ -1608,6 +1974,7 @@ document.getElementById('viewonly-signin').addEventListener('click', e => {
 });
 
 function renderGuests(){
+  renderRsvp();
   const c=s=>guests.filter(g=>g.status===s).length;
   const fam=guests.filter(g=>g.family).length,bri=guests.filter(g=>g.bridal).length,roomed=guests.filter(g=>g.room!=null).length;
   const stdCount=guests.filter(g=>g.std_sent).length;
@@ -1719,7 +2086,7 @@ document.getElementById('pane-guests').addEventListener('click',e=>{const b=e.ta
   if(a==='status'&&g){g.status=b.dataset.val;saveGuest(g);}
   else if(a==='family'&&g){g.family=!g.family;saveGuest(g);}
   else if(a==='bridal'&&g){g.bridal=!g.bridal;saveGuest(g);}
-  else if(a==='remove'){guests=guests.filter(x=>x.id!==id);deleteGuest(id);}
+  else if(a==='remove'){guests=guests.filter(x=>x.id!==id);rsvps=rsvps.filter(r=>r.guest_id!==id);deleteGuest(id);renderEvents();}
   else return;
   renderGuests();renderRooms();});
 document.getElementById('pane-guests').addEventListener('input',e=>{
@@ -2134,6 +2501,7 @@ function allCategories(){
   // visible even if no vendors are in them yet. Then any orphan DB
   // categories, then user-added custom categories.
   const budgetLabels = VENDORS.map(v => v.label);
+  if (vendorsCatalog.some(v => v.category === 'Venue')) budgetLabels.unshift('Venue');
   const used = new Set();
   vendorsCatalog.forEach(v => used.add(v.category));
   (state.customCategories || []).forEach(c => used.add(c));
@@ -2167,6 +2535,8 @@ function renderVendorPayments(v){
 }
 function renderVendors(){
   renderHome();
+  renderVendorVariance();
+  renderBudgetCompare();
   const total = vendorsCatalog.length;
   const booked = vendorsCatalog.filter(v => v.status === 'booked').length;
   const contacted = vendorsCatalog.filter(v => v.status === 'contacted').length;
@@ -2180,9 +2550,10 @@ function renderVendors(){
     const canDeleteCat = vends.length === 0;
     const cards = vends.map(v => {
       const cur = v.status || '';
-      return '<div class="vcard">' +
+      const papered = documents.some(d => d.vendor_id === v.id && d.kind === 'contract' && d.signed);
+      return '<div class="vcard" id="vc-' + esc(v.id) + '">' +
         '<button class="vcard-del" data-vdel="' + v.id + '" title="Remove vendor" aria-label="Remove">×</button>' +
-        '<div class="vname">' + esc(v.name) + '</div>' +
+        '<div class="vname">' + esc(v.name) + (papered ? '<span class="vdocflag">contract ✓</span>' : '') + '</div>' +
         '<div class="vcontact">' + esc(v.contact) + '</div>' +
         '<div class="vstatus">' +
           '<button class="mini' + (cur==='maybe'?' on-vmaybe':'') + '" data-vact="status" data-vid="' + v.id + '" data-val="maybe">Maybe</button>' +
@@ -2191,6 +2562,7 @@ function renderVendors(){
         '</div>' +
         '<textarea class="vnotes" data-vid="' + v.id + '" placeholder="Notes — quote, availability, vibe…">' + esc(v.notes||'') + '</textarea>' +
         renderVendorPayments(v) +
+        (_schemaV2 ? vendorCardExtras(v) : '') +
       '</div>';
     }).join('') || '<div class="vcat-empty">No vendors here yet. Use + Add vendor above.</div>';
     return '<div class="vgroup">' +
@@ -2352,31 +2724,1063 @@ let timeline=[
 ];
 let payState={deposit:true};
 
-function ckDue(t){if(t.date)return new Date(t.date+'T00:00:00');const a=state.checkin.split('-').map(Number);const dt=new Date(a[0],a[1]-1,a[2]);dt.setDate(dt.getDate()-t.before);return dt;}
+/* ============ V2 · shared state ============ */
+var events = [], rsvps = [], eventVendors = [], documents = [], dayPlans = [], dayItems = [];
+var _booted = false;
+const VENUE_ID = 'venue-masseria-amastuola';
+const COUPLE = 'Claudia Ondecker & Brian Piperato';
+const CORE_PAY = ['deposit','exclusivity','reception','extras'];
+const RSVP_CYCLE = ['invited','no_reply','attending','declined'];
+const RSVP_LABEL = {invited:'Invited', no_reply:'No reply yet', attending:'Attending', declined:'Declined'};
+const RSVP_SHORT = {invited:'invited', no_reply:'no reply', attending:'yes', declined:'no'};
+const STAY_LABEL = {on_site:'On site', off_site:'Off site', not_staying:'Not staying'};
+const DAY_TYPES = [['timeline','Timeline'],['vendor_call','Vendor call'],['task','Task'],['travel','Travel'],['note','Note']];
+const DOC_KINDS = ['contract','proposal','invoice','receipt','other'];
+const OWNERS = [null,'Claudia','Brian','Both'];
+const DIET_OPTS = ['none','vegetarian','vegan','gluten-free','pescatarian','other'];
+const MEAL_DEFAULTS = ['Meat','Fish','Vegetarian','Vegan','Kids menu'];
+var payRecs = legacyPayRecs();
+
+function uid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); });
+}
+function legacyPayRecs(){
+  const L = {deposit:['Deposit','At booking'], exclusivity:['Room exclusivity','1 month before · guests billed for their share'],
+             reception:['Reception & events','2 weeks before · deposit applied here'], extras:['Extras','At check-out · as incurred']};
+  return CORE_PAY.map((k,i) => ({key:k, label:L[k][0], note:L[k][1], paid:!!payState[k], amount:null, currency:'EUR',
+                                 due_date:'', paid_date:'', vendor_id:null, position:i}));
+}
+
+/* ============ V2 · dates + urgency ============ */
+function ymd(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+function parseYmd(s){ const a = String(s).split('-').map(Number); return new Date(a[0], a[1]-1, a[2]); }
+function todayStr(){ return ymd(new Date()); }
+function daysUntil(s){ const t = new Date(); t.setHours(0,0,0,0); return Math.round((parseYmd(s) - t) / 86400000); }
 function fmtD(dt){return WD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+' '+dt.getFullYear();}
+function fmtYmd(s){ return s ? fmtD(parseYmd(s)) : ''; }
+function shortDate(s){ const d = parseYmd(s); return WD[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]; }
+function relLabel(n, kind){
+  const dd = k => k+' day'+(k===1?'':'s');
+  if (kind === 'event') return n === 0 ? 'today' : n > 0 ? 'in '+dd(n) : dd(-n)+' ago';
+  return n === 0 ? 'due today' : n > 0 ? 'in '+dd(n) : dd(-n)+' overdue';
+}
+function urgency(n){ if (n < 0) return 'red'; if (n <= 7) return 'strong'; if (n <= 30) return 'amber'; if (n <= 90) return 'subtle'; return 'neutral'; }
+// Relative label chip. Completed / paid items never show as overdue.
+function dlChip(dateStr, done, kind){
+  if (!dateStr) return '';
+  if (done) return '<span class="dl dl-done">done</span>';
+  const n = daysUntil(dateStr);
+  const u = (kind === 'event' && n < 0) ? 'neutral' : urgency(n);
+  return '<span class="dl dl-'+u+'">'+relLabel(n, kind)+'</span>';
+}
+function rowUrg(dateStr, done){
+  if (!dateStr || done) return '';
+  const u = urgency(daysUntil(dateStr));
+  return (u === 'amber' || u === 'strong' || u === 'red') ? ' u-'+u : '';
+}
+const byDateThen = get => (a,b) => { const x = get(a) || '9999-99-99', y = get(b) || '9999-99-99'; return x < y ? -1 : x > y ? 1 : 0; };
+
+// "7:30 PM", "From 4 PM", "Morning" … → minutes after midnight (for ordering)
+function parseTimeLabel(s){
+  if (!s) return null;
+  const t = String(s).toLowerCase();
+  const m = t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+  if (m) {
+    let h = Number(m[1]); const mi = Number(m[2]||0); const ap = m[3];
+    if (ap === 'pm' && h < 12) h += 12; else if (ap === 'am' && h === 12) h = 0; else if (!ap && h <= 7) h += 12;
+    if (h < 24 && mi < 60) return h*60 + mi;
+  }
+  if (/late morning/.test(t)) return 660;
+  if (/morning|breakfast/.test(t)) return 540;
+  if (/noon|midday|lunch/.test(t)) return 720;
+  if (/afternoon/.test(t)) return 840;
+  if (/evening|sunset/.test(t)) return 1080;
+  if (/night|dinner/.test(t)) return 1230;
+  if (/late/.test(t)) return 1410;
+  return null;
+}
+function minToHHMM(m){ return m == null ? '' : String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function fmt12(hhmm){
+  if (!hhmm) return '';
+  const [h, m] = hhmm.split(':').map(Number);
+  const ap = h >= 12 ? 'PM' : 'AM'; const h12 = h % 12 || 12;
+  return h12 + (m ? ':'+String(m).padStart(2,'0') : '') + ' ' + ap;
+}
+
+/* ============ V2 · events helpers ============ */
+function evShort(e){ return (e && e.name || '').split(' · ')[0]; }
+function evSort(a, b){ const x = a.date || '9999', y = b.date || '9999'; if (x !== y) return x < y ? -1 : 1; return events.indexOf(a) - events.indexOf(b); }
+function weddingDate(){ const w = events.find(e => e.id === 'wedding'); return (w && w.date) || '2028-06-10'; }
+function rsvpFor(gid, eid){ return rsvps.find(r => r.guest_id === gid && r.event_id === eid); }
+function liveRsvps(eid){ return rsvps.filter(r => r.event_id === eid && guests.some(g => g.id === r.guest_id)); }
+function attendingCount(eid){ return liveRsvps(eid).filter(r => r.status === 'attending').length; }
+function invitedCount(eid){ return liveRsvps(eid).length; }
+function awaitingCount(eid){ return liveRsvps(eid).filter(r => r.status === 'invited' || r.status === 'no_reply').length; }
+function effStay(g){ return g.room != null ? 'on_site' : (g.stay || null); }
+function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'event'; }
+function eventActualItems(eid){
+  const vids = new Set(eventVendors.filter(x => x.event_id === eid).map(x => x.vendor_id));
+  return lineItems.filter(i => i.event_id === eid || (i.vendor_id && vids.has(i.vendor_id)));
+}
+const sumUsdItems = arr => arr.reduce((s,i) => s + toUsd(Number(i.amount||0), i.currency), 0);
+function headcountForPerGuest(){ const n = attendingCount('wedding'); return n > 0 ? {n, real:true} : {n:70, real:false}; }
+
+/* ============ V2 · money rows (Feature 3) ============ */
+function vendorBudgetNative(v){
+  if (v.budgeted_amount != null) return {amt:v.budgeted_amount, cur:v.budget_currency || 'EUR'};
+  if (v.id === VENUE_ID) return {amt:compute().total, cur:'EUR', calc:true};
+  return null;
+}
+function vendorQuoteNative(v){ return v.quoted_amount != null ? {amt:v.quoted_amount, cur:v.quoted_currency || 'EUR'} : null; }
+function vendorActualUsd(v){ return sumUsdItems(lineItems.filter(i => i.vendor_id === v.id)); }
+function usd0(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function moneyCell(label, main, sub, cls){
+  return '<div class="m'+(cls?' '+cls:'')+'"><div class="m-l">'+label+'</div><div class="m-v">'+main+'</div>'+(sub?'<div class="m-s">'+sub+'</div>':'')+'</div>';
+}
+function nativeCell(label, n, extraSub){
+  if (!n) return moneyCell(label, '—', extraSub || '');
+  const sub = [n.cur !== 'USD' ? '≈ '+usd0(toUsd(n.amt, n.cur)) : '', extraSub || ''].filter(Boolean).join(' · ');
+  return moneyCell(label, fmtNative(n.amt, n.cur), sub);
+}
+function varianceCell(actualUsd, planUsd, label){
+  if (planUsd == null) return '';
+  const d = actualUsd - planUsd;
+  const cls = d < -0.5 ? 'under' : d > 0.5 ? 'over' : '';
+  const main = Math.abs(d) < 0.5 ? usd0(0) : (d > 0 ? '+' : '−') + usd0(Math.abs(d));
+  return moneyCell(label || 'Variance', main, cls === 'under' ? 'under' : cls === 'over' ? 'over' : 'on plan', cls);
+}
+function moneyRowHtml(budget, quote, actualUsd, budgetSub){
+  return '<div class="money">' +
+    nativeCell('Budgeted', budget, budgetSub) +
+    (quote ? nativeCell('Quoted', quote) : '') +
+    moneyCell('Actual', usd0(actualUsd)) +
+    varianceCell(actualUsd, budget ? toUsd(budget.amt, budget.cur) : null) +
+  '</div>';
+}
+
+/* ============ PLAN · checklist ============ */
+function taskDate(t){
+  if (t.date) return t.date;
+  if (t.before != null) { const a = parseYmd(state.checkin); a.setDate(a.getDate() - t.before); return ymd(a); }
+  return '';
+}
+function ckDue(t){ const s = taskDate(t); return s ? parseYmd(s) : null; }
+var _ckSort = localStorage.getItem('pp_cksort') || 'due';
+var _paySort = localStorage.getItem('pp_paysort') || 'list';
+function sortbarHtml(which, cur){
+  return '<span class="sb-lab">Sort</span>' +
+    '<button class="gchip'+(cur==='due'?' active':'')+'" data-sort="'+which+'" data-val="due">By due date</button>' +
+    '<button class="gchip'+(cur==='list'?' active':'')+'" data-sort="'+which+'" data-val="list">List order</button>' +
+    '<span class="sb-gap"></span>' +
+    (which === 'ck' ? '<button class="gchip" data-ics="1" title="One calendar file with every dated item">Export deadlines (.ics)</button>' : '');
+}
+function taskRowHtml(t, inEvent){
+  const d = taskDate(t);
+  const ev = (!inEvent && t.event_id) ? events.find(e => e.id === t.event_id) : null;
+  return '<div class="task'+(t.done?' done':'')+rowUrg(d, t.done)+'" id="ck-'+t.id+'">' +
+    '<button class="tcheck" data-ck="toggle" data-id="'+t.id+'">'+(t.done?'\u2713':'')+'</button>' +
+    '<div class="tbody"><div class="ttext">'+esc(t.text)+'</div>' +
+      '<div class="tmeta">' +
+        '<input type="date" class="tdate" data-ck="date" data-id="'+t.id+'" value="'+esc(d)+'" title="Due date">' +
+        dlChip(d, t.done) +
+        '<button class="owner'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">'+(t.owner ? esc(t.owner) : '+ owner')+'</button>' +
+        (ev ? '<button class="evtag" data-goevent="'+esc(ev.id)+'" title="Open event">'+esc(evShort(ev))+'</button>' : '') +
+      '</div></div>' +
+    '<button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';
+}
 function renderChecklist(){
   renderHome();
-  const today=new Date();today.setHours(0,0,0,0);
-  const sorted=tasks.slice().sort((a,b)=>ckDue(a)-ckDue(b));
-  const done=tasks.filter(t=>t.done).length;const next=sorted.find(t=>!t.done);
-  document.getElementById('cksum').innerHTML='<b>'+done+'</b> of '+tasks.length+' done'+(next?' \u00b7 next: '+esc(next.text)+' ('+fmtD(ckDue(next))+')':' \u00b7 all done \u2713');
-  document.getElementById('checklist').innerHTML=sorted.map(t=>{const due=ckDue(t);const over=!t.done&&due<today;return '<div class="task'+(t.done?' done':'')+(over?' overdue':'')+'"><button class="tcheck" data-ck="toggle" data-id="'+t.id+'">'+(t.done?'\u2713':'')+'</button><div class="tbody"><div class="ttext">'+esc(t.text)+'</div><div class="tdue">'+fmtD(due)+(over?' \u00b7 overdue':'')+'</div></div><button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';}).join('');
+  renderComingUp();
+  document.getElementById('cksort').innerHTML = sortbarHtml('ck', _ckSort);
+  const list = _ckSort === 'due' ? tasks.slice().sort(byDateThen(taskDate)) : tasks.slice();
+  const done = tasks.filter(t => t.done).length;
+  const next = tasks.filter(t => !t.done && taskDate(t)).sort(byDateThen(taskDate))[0];
+  document.getElementById('cksum').innerHTML = '<b>'+done+'</b> of '+tasks.length+' done' +
+    (next ? ' \u00b7 next: '+esc(next.text)+' ('+fmtYmd(taskDate(next))+')' : (done === tasks.length ? ' \u00b7 all done \u2713' : ''));
+  document.getElementById('checklist').innerHTML = list.map(t => taskRowHtml(t, false)).join('');
+}
+
+/* ============ PLAN · payments ============ */
+function calcPay(){
+  const r = compute(); let roomC = 0, contrib = 0, recep = 0;
+  r.rows.forEach(x => { if (x.l.indexOf('Room exclusivity') === 0 || x.l.indexOf('Extra beds') === 0) roomC += x.amt; else if (x.credit) contrib += -x.amt; else recep += x.amt; });
+  return {exclusivity: roomC - contrib, deposit: 5000, reception: recep - 5000, total: r.total};
+}
+// Resolved amount for display/totals. Stored amounts win; the hotel-exclusivity
+// balance is computed from the calculator (room cost less guest room payments).
+function payAmount(p, calc){
+  if (p.amount != null) return {amt:p.amount, cur:p.currency || 'EUR', computed:false};
+  calc = calc || calcPay();
+  if (p.key === 'exclusivity') return {amt:calc.exclusivity, cur:'EUR', computed:true};
+  if (!_schemaV2 && (p.key === 'deposit' || p.key === 'reception')) return {amt:calc[p.key], cur:'EUR', computed:true};
+  return null;
 }
 function renderPayments(){
   renderHome();
-  const r=compute();let roomC=0,contrib=0,recep=0;
-  r.rows.forEach(x=>{if(x.l.indexOf('Room exclusivity')===0||x.l.indexOf('Extra beds')===0)roomC+=x.amt;else if(x.credit)contrib+=-x.amt;else recep+=x.amt;});
-  const excl=roomC-contrib,dep=5000,recRemain=recep-dep,T=r.total;
-  const lines=[{k:'deposit',n:'Deposit',w:'At booking',a:dep},{k:'exclusivity',n:'Room exclusivity',w:'1 month before \u00b7 guests billed for their share',a:excl},{k:'reception',n:'Reception & events',w:'2 weeks before \u00b7 deposit applied here',a:recRemain},{k:'extras',n:'Extras',w:'At check-out \u00b7 as incurred',a:null}];
-  let paid=0;lines.forEach(l=>{if(l.a!=null&&payState[l.k])paid+=l.a;});
-  document.getElementById('payments').innerHTML=lines.map(l=>'<div class="payline'+(payState[l.k]?' paid':'')+'">'+(l.a!=null?'<button class="paychk" data-pay="'+l.k+'">'+(payState[l.k]?'\u2713':'')+'</button>':'<span style="width:22px;flex:0 0 auto"></span>')+'<div class="payinfo"><div class="payname">'+l.n+'</div><div class="paywhen">'+l.w+'</div></div><div class="payamt">'+(l.a!=null?eur(l.a):'variable')+'</div></div>').join('')
-    +'<div class="paytot"><span>Venue-side total</span><span class="amt">'+eur(T)+'</span></div><div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Paid so far</span><span class="amt" style="color:var(--olive)">'+eur(paid)+'</span></div><div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Remaining</span><span class="amt">'+eur(Math.max(0,T-paid))+'</span></div>';
+  renderComingUp();
+  const calc = calcPay();
+  document.getElementById('paysort').innerHTML = _schemaV2 ? sortbarHtml('pay', _paySort) : '';
+  document.getElementById('addpayrow').style.display = _schemaV2 ? '' : 'none';
+  const list = _paySort === 'due' ? payRecs.slice().sort(byDateThen(p => p.due_date)) : payRecs.slice();
+  let sched = 0, paid = 0, variable = 0;
+  const rows = list.map(p => {
+    const a = payAmount(p, calc);
+    const usdv = a ? toUsd(a.amt, a.cur) : null;
+    if (usdv != null) { sched += usdv; if (p.paid) paid += usdv; } else variable++;
+    const vend = p.vendor_id ? vendorsCatalog.find(v => v.id === p.vendor_id) : null;
+    const k = esc(p.key);
+    const meta = [p.note, vend && vend.id !== VENUE_ID ? vend.name : ''].filter(Boolean).map(esc).join(' \u00b7 ') +
+      (p.paid && p.paid_date ? ' \u00b7 paid '+fmtYmd(p.paid_date) : '');
+    const edit = _schemaV2 ? '<div class="payedit">' +
+        '<input type="date" class="tdate" data-payf="due_date" data-key="'+k+'" value="'+esc(p.due_date||'')+'" title="Due date">' +
+        dlChip(p.due_date, p.paid) +
+        '<select class="vpay-curr" data-payf="currency" data-key="'+k+'"><option value="EUR"'+(p.currency!=='USD'?' selected':'')+'>\u20ac</option><option value="USD"'+(p.currency==='USD'?' selected':'')+'>$</option></select>' +
+        '<input type="number" step="0.01" class="vpay-amt" data-payf="amount" data-key="'+k+'" value="'+(p.amount!=null?p.amount:'')+'" placeholder="'+(a&&a.computed?'\u2248 '+Math.round(a.amt).toLocaleString('en-US'):'variable')+'" title="Amount (leave blank if variable)">' +
+        (CORE_PAY.includes(p.key) ? '' : '<button class="xbtn wo" data-paydel="'+k+'" title="Remove payment">\u00d7</button>') +
+      '</div>' : '';
+    return '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="pay-'+k+'">' +
+      '<button class="paychk" data-pay="'+k+'">'+(p.paid?'\u2713':'')+'</button>' +
+      '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'</div>' +
+      '<div class="payright"><div class="payamt">'+(a ? fmtNative(a.amt, a.cur) : 'variable')+'</div>' +
+        (a && a.cur !== 'USD' ? '<div class="payusd">\u2248 '+usd0(usdv)+'</div>' : '') + '</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('payments').innerHTML = rows +
+    '<div class="paytot"><span>Scheduled</span><span class="amt">'+usdFmt(sched)+'</span></div>' +
+    '<div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Paid so far</span><span class="amt" style="color:var(--olive)">'+usdFmt(paid)+'</span></div>' +
+    '<div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Still due</span><span class="amt">'+usdFmt(Math.max(0, sched - paid))+'</span></div>' +
+    '<div class="note" style="margin-top:6px">Totals in USD at today\u2019s rate'+(variable ? ' \u00b7 '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'. Venue-side estimate from the Budget tab: '+eur(calc.total)+'.</div>';
+}
+
+/* ============ PLAN · coming up + .ics ============ */
+function allDeadlines(){
+  const out = [];
+  tasks.forEach(t => { const d = taskDate(t); if (d) out.push({kind:'task', id:t.id, label:t.text, date:d, done:!!t.done}); });
+  payRecs.forEach(p => { if (p.due_date) out.push({kind:'pay', id:p.key, label:p.label, date:p.due_date, done:!!p.paid}); });
+  vendorsCatalog.forEach(v => ['deposit','balance'].forEach(k => {
+    if (v[k+'_due']) out.push({kind:'vpay', id:v.id, label:v.name+' \u00b7 '+k, date:v[k+'_due'], done:!!v[k+'_paid']});
+  }));
+  return out.sort(byDateThen(d => d.date));
+}
+function renderComingUp(){
+  const el = document.getElementById('comingup'); if (!el) return;
+  const next = allDeadlines().filter(d => !d.done).slice(0, 3);
+  const K = {task:'To-do', pay:'Payment', vpay:'Vendor'};
+  el.innerHTML = '<div class="cu"><div class="cu-head"><span>Coming up</span></div>' +
+    (next.length ? next.map(d => '<div class="cu-item" data-cu="'+d.kind+'" data-id="'+esc(d.id)+'">' +
+        '<span class="cu-k">'+K[d.kind]+'</span><span class="cu-l">'+esc(d.label)+'</span>'+dlChip(d.date, false)+'</div>').join('')
+      : '<div class="cu-empty">Nothing dated left to do \u2713</div>') + '</div>';
+}
+function flashEl(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function goTab(tab){ const b = document.querySelector('.tab[data-tab="'+tab+'"]'); if (b && !b.classList.contains('active')) b.click(); }
+function jumpTo(kind, id){
+  goTab(kind === 'vpay' ? 'vendors' : 'plan');
+  const elId = kind === 'task' ? 'ck-'+id : kind === 'pay' ? 'pay-'+id : 'vc-'+id;
+  setTimeout(() => {
+    const el = document.getElementById(elId); if (!el) return;
+    const det = el.querySelector('.vpay'); if (det) det.open = true;
+    flashEl(el);
+  }, 40);
+}
+function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function exportIcs(){
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planning Piperato//Deadlines//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Wedding deadlines'];
+  let n = 0;
+  const add = (date, summary, desc) => {
+    const end = parseYmd(date); end.setDate(end.getDate() + 1);
+    L.push('BEGIN:VEVENT', 'UID:pp-'+(n++)+'-'+date.replace(/-/g,'')+'@planning-piperato', 'DTSTAMP:'+stamp,
+           'DTSTART;VALUE=DATE:'+date.replace(/-/g,''), 'DTEND;VALUE=DATE:'+ymd(end).replace(/-/g,''), 'SUMMARY:'+icsEsc(summary));
+    if (desc) L.push('DESCRIPTION:'+icsEsc(desc));
+    L.push('END:VEVENT');
+  };
+  allDeadlines().forEach(d => add(d.date, (d.kind === 'task' ? 'To-do: ' : 'Due: ') + d.label, d.done ? 'Already done' : ''));
+  events.forEach(e => { if (e.date) add(e.date, e.name, [e.venue_note, e.start_time ? 'from '+fmt12(e.start_time) : ''].filter(Boolean).join(' \u00b7 ')); });
+  L.push('END:VCALENDAR');
+  const blob = new Blob([L.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = 'wedding-deadlines.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============ PLAN · weekend timeline + day planner (Feature 6) ============ */
+var _tlMode = localStorage.getItem('pp_tlmode') || 'weekend';
+var _dayDate = null, _dayEdit = null;
+function weekendDates(){ const a = parseYmd(state.checkin); return [0,1,2].map(i => { const d = new Date(a); d.setDate(a.getDate()+i); return ymd(d); }); }
+function defaultDayTitle(date){ const e = events.find(x => x.date === date); return e ? e.name : shortDate(date); }
+function planFor(date, create){
+  let p = dayPlans.find(x => x.date === date);
+  if (!p && create) {
+    p = {id:uid(), date, title:defaultDayTitle(date), position:dayPlans.length};
+    dayPlans.push(p);
+    p._pending = saveDayPlan(p);
+  }
+  return p || null;
+}
+function timeKey(it){ const m = it.time ? parseTimeLabel(it.time) : parseTimeLabel(it.time_label); return m == null ? 9999 : m; }
+function itemsFor(planId){ return dayItems.filter(i => i.day_id === planId).sort((a,b) => (timeKey(a) - timeKey(b)) || ((a.position??0) - (b.position??0))); }
+function itemTime(it){ return it.time_label || fmt12(it.time) || ''; }
+function itemDone(it){ if (it.task_id != null) { const t = tasks.find(x => x.id === it.task_id); if (t) return !!t.done; } return !!it.done; }
+function newDayItem(date, type){
+  const p = planFor(date, true);
+  const it = {id:uid(), day_id:p.id, time:'', time_label:'', end_time:'', title:'', detail:'', location:'', people:[],
+              vendor_id:null, type:type || 'timeline', done:false, task_id:null, position:dayItems.filter(i => i.day_id === p.id).length};
+  dayItems.push(it);
+  return it;
 }
 function renderTimeline(){
+  if (!_schemaV2) { renderTimelineLegacy(); renderDayView(); return; }
+  document.getElementById('timeline').innerHTML = weekendDates().map(date => {
+    const p = planFor(date, false);
+    const items = p ? itemsFor(p.id).filter(i => i.type === 'timeline') : [];
+    return '<div class="tday"><div class="tdayhead"><input data-wt="title" data-date="'+date+'" value="'+esc(p ? p.title : defaultDayTitle(date))+'"></div>' +
+      items.map(it => '<div class="titem"><input class="ttime" data-wt="time" data-iid="'+it.id+'" value="'+esc(itemTime(it))+'">' +
+        '<input class="tact" data-wt="act" data-iid="'+it.id+'" value="'+esc(it.title)+'">' +
+        '<button class="wo" data-wt="del" data-iid="'+it.id+'">\u00d7</button></div>').join('') +
+      '<button class="tadd wo" data-wt="add" data-date="'+date+'">+ add item</button></div>';
+  }).join('');
+  renderDayView();
+}
+function renderTimelineLegacy(){
   document.getElementById('timeline').innerHTML=timeline.map((d,di)=>{const items=d.items.map((it,ii)=>'<div class="titem"><input class="ttime" data-tl="time" data-d="'+di+'" data-i="'+ii+'" value="'+esc(it.time)+'"><input class="tact" data-tl="act" data-d="'+di+'" data-i="'+ii+'" value="'+esc(it.act)+'"><button data-tl="del" data-d="'+di+'" data-i="'+ii+'">\u00d7</button></div>').join('');return '<div class="tday"><div class="tdayhead"><input data-tl="day" data-d="'+di+'" value="'+esc(d.day)+'"></div>'+items+'<button class="tadd" data-tl="add" data-d="'+di+'">+ add item</button></div>';}).join('');
 }
-function renderPlan(){renderChecklist();renderPayments();renderTimeline();renderHome();}
-planHook=()=>{renderChecklist();renderPayments();renderHome();};
+function dayDates(){
+  const s = new Set(weekendDates());
+  dayPlans.forEach(p => s.add(p.date));
+  events.forEach(e => { if (e.date) s.add(e.date); });
+  return [...s].sort();
+}
+function vendorOptions(sel){
+  const vs = vendorsCatalog.slice().sort((a,b) => (b.status==='booked') - (a.status==='booked') || a.name.localeCompare(b.name));
+  return '<option value="">\u2014 none \u2014</option>' + vs.map(v => '<option value="'+esc(v.id)+'"'+(v.id===sel?' selected':'')+'>'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('');
+}
+function dayItemHtml(it){
+  const v = it.vendor_id ? vendorsCatalog.find(x => x.id === it.vendor_id) : null;
+  const done = itemDone(it);
+  const t = itemTime(it) + (it.end_time ? '\u2013'+fmt12(it.end_time) : '');
+  const title = it.type === 'vendor_call' && v ? esc(v.name) + (it.title ? ' \u2014 '+esc(it.title) : '') : (esc(it.title) || '<span style="color:var(--ink-soft)">Untitled</span>');
+  const typeTag = it.type !== 'timeline' && it.type !== 'vendor_call' && it.type !== 'task' ? '<span class="ditype">'+esc(it.type)+'</span>' : '';
+  const sub = [it.location ? '\ud83d\udccd '+esc(it.location) : '', it.people.length ? esc(it.people.join(', ')) : '',
+               it.type !== 'vendor_call' && v ? esc(v.name) : '', it.detail ? esc(it.detail) : ''].filter(Boolean).join(' \u00b7 ');
+  let h = '<div class="ditem'+(done?' done':'')+'" id="di-'+it.id+'">' +
+    '<div class="ditem-top" data-diopen="'+it.id+'">' +
+      (it.type === 'task' ? '<button class="tcheck" data-ditoggle="'+it.id+'" style="'+(done?'background:var(--olive);border-color:var(--olive)':'')+'">'+(done?'\u2713':'')+'</button>' : '') +
+      '<span class="di-t">'+esc(t || '\u2014')+'</span>' +
+      '<div class="di-b"><div class="di-title">'+title+typeTag+'</div>'+(sub?'<div class="di-sub">'+sub+'</div>':'') +
+        (it.type === 'task' && it.task_id != null ? '<div class="di-sub">\u2713 on the checklist</div>' : '') + '</div>' +
+    '</div>';
+  if (_dayEdit === it.id) {
+    const f = (lab, inner, wide) => '<label'+(wide?' class="wide"':'')+'>'+lab+inner+'</label>';
+    h += '<div class="diedit">' +
+      f('Type', '<select data-di="type" data-iid="'+it.id+'">'+DAY_TYPES.map(([k,l]) => '<option value="'+k+'"'+(it.type===k?' selected':'')+'>'+l+'</option>').join('')+'</select>') +
+      f('Time', '<input type="time" data-di="time" data-iid="'+it.id+'" value="'+esc(it.time)+'">') +
+      f('Ends', '<input type="time" data-di="end_time" data-iid="'+it.id+'" value="'+esc(it.end_time)+'">') +
+      f('Time label (optional)', '<input data-di="time_label" data-iid="'+it.id+'" value="'+esc(it.time_label)+'" placeholder="e.g. Morning">') +
+      f('Title', '<input data-di="title" data-iid="'+it.id+'" value="'+esc(it.title)+'" placeholder="'+(it.type==='vendor_call'?'What they\u2019re doing':'What happens')+'">', true) +
+      f('Location', '<input data-di="location" data-iid="'+it.id+'" value="'+esc(it.location)+'">') +
+      f('Vendor', '<select data-di="vendor_id" data-iid="'+it.id+'">'+vendorOptions(it.vendor_id)+'</select>') +
+      f('People (comma-separated)', '<input data-di="people" data-iid="'+it.id+'" value="'+esc(it.people.join(', '))+'" placeholder="Ava, Brian, the photographer">', true) +
+      f('Detail', '<textarea data-di="detail" data-iid="'+it.id+'">'+esc(it.detail)+'</textarea>', true) +
+      '<div class="di-actions">' +
+        (it.type === 'task' && it.task_id == null ? '<button class="linkbtn wo" data-dimirror="'+it.id+'">\u2192 Add to event checklist</button>' : '<span></span>') +
+        '<span><button class="linkbtn" data-diopen="'+it.id+'">Done editing</button> <button class="linkbtn wo" style="color:var(--clay)" data-didel="'+it.id+'">Delete</button></span>' +
+      '</div></div>';
+  }
+  return h + '</div>';
+}
+function renderDayView(){
+  const el = document.getElementById('dayview'); if (!el) return;
+  document.getElementById('tl-weekend').style.display = _tlMode === 'weekend' ? '' : 'none';
+  document.getElementById('tl-day').style.display = _tlMode === 'day' ? '' : 'none';
+  document.querySelectorAll('#tlmodebar .gchip').forEach(b => b.classList.toggle('active', b.dataset.tlmode === _tlMode));
+  if (_tlMode !== 'day') return;
+  if (!_schemaV2) { el.innerHTML = '<div class="line-empty">The day planner needs the v2 database migration.</div>'; return; }
+  const dates = dayDates();
+  if (!_dayDate || !dates.includes(_dayDate)) _dayDate = dates.includes(weddingDate()) ? weddingDate() : dates[0];
+  const p = planFor(_dayDate, false);
+  const items = p ? itemsFor(p.id) : [];
+  const evs = events.filter(e => e.date === _dayDate);
+  const sched = items.filter(i => i.type === 'timeline' || i.type === 'travel' || i.type === 'note');
+  const calls = items.filter(i => i.type === 'vendor_call');
+  const todo = items.filter(i => i.type === 'task');
+  const people = {};
+  items.forEach(i => i.people.forEach(n => { (people[n] = people[n] || []).push(i); }));
+  const sec = (label, arr, empty) => '<div class="dsec">'+label+'</div>' + (arr.length ? arr.map(dayItemHtml).join('') : '<div class="dempty">'+empty+'</div>');
+  el.innerHTML =
+    '<div class="gfilters">' + dates.map(d => '<button class="gchip'+(d===_dayDate?' active':'')+'" data-day="'+d+'">'+shortDate(d)+'</button>').join('') + '</div>' +
+    '<div class="dayhead">' +
+      '<div class="dh-date">'+fmtYmd(_dayDate)+' \u00b7 '+relLabel(daysUntil(_dayDate), 'event')+'</div>' +
+      '<input class="dh-title" data-dp="title" value="'+esc(p ? p.title : defaultDayTitle(_dayDate))+'">' +
+      (evs.length ? evs.map(e => '<div class="dh-meta">'+esc(e.name)+(e.venue_note?' \u00b7 '+esc(e.venue_note):'')+(e.start_time?' \u00b7 '+fmt12(e.start_time)+(e.end_time?'\u2013'+fmt12(e.end_time):''):'')+
+          ' \u00b7 '+attendingCount(e.id)+' attending \u00b7 <a data-goevent="'+esc(e.id)+'">open event \u2192</a></div>').join('')
+        : '<div class="dh-meta">No event on this date yet.</div>') +
+    '</div>' +
+    '<div class="addrow" style="flex-wrap:wrap">' +
+      '<button class="btn wo" data-dadd="timeline">+ Schedule item</button>' +
+      '<button class="btn ghost wo" data-dadd="vendor_call">+ Vendor call</button>' +
+      '<button class="btn ghost wo" data-dadd="task">+ Task</button>' +
+      '<button class="btn ghost" data-dprint="1">Print / share</button>' +
+    '</div>' +
+    sec('Schedule', sched, 'Nothing scheduled yet.') +
+    sec('Vendor calls', calls, 'No vendor arrivals or setups logged.') +
+    '<div class="dsec">People</div>' +
+    (Object.keys(people).length ? '<div class="dpeople">' + Object.keys(people).sort().map(n => '<div class="dperson"><b>'+esc(n)+'</b>' +
+        people[n].map(i => '<div>'+esc(itemTime(i) || '\u2014')+' \u00b7 '+esc(i.title || (i.vendor_id ? (vendorsCatalog.find(v => v.id === i.vendor_id)||{}).name || '' : ''))+(i.location?' \u00b7 '+esc(i.location):'')+'</div>').join('') + '</div>').join('') + '</div>'
+      : '<div class="dempty">Add names to items to see who needs to be where.</div>') +
+    sec('Tasks', todo, 'No day-of tasks.');
+}
+function printDay(){
+  const p = planFor(_dayDate, false);
+  const items = p ? itemsFor(p.id) : [];
+  const evs = events.filter(e => e.date === _dayDate);
+  const row = i => {
+    const v = i.vendor_id ? vendorsCatalog.find(x => x.id === i.vendor_id) : null;
+    const t = itemTime(i) + (i.end_time ? '\u2013'+fmt12(i.end_time) : '');
+    const title = i.type === 'vendor_call' && v ? v.name + (i.title ? ' \u2014 '+i.title : '') : i.title;
+    const sub = [i.location, i.people.join(', '), i.type !== 'vendor_call' && v ? v.name : '', i.detail].filter(Boolean).join(' \u00b7 ');
+    return '<tr><td class="t">'+esc(t || '\u2014')+'</td><td>'+esc(title || '')+(sub ? '<div class="pd-d">'+esc(sub)+'</div>' : '')+'</td></tr>';
+  };
+  const sched = items.filter(i => i.type !== 'vendor_call' && i.type !== 'task');
+  const calls = items.filter(i => i.type === 'vendor_call');
+  document.getElementById('printday').innerHTML =
+    '<div class="pd-k">'+esc(COUPLE)+'</div>' +
+    '<h1>'+esc(p ? p.title : defaultDayTitle(_dayDate))+'</h1>' +
+    '<div class="pd-sub">'+fmtYmd(_dayDate)+(evs.length ? ' \u00b7 '+evs.map(e => esc(e.name)+(e.venue_note?' at '+esc(e.venue_note):'')).join(' \u00b7 ') : '')+'</div>' +
+    '<h2>Schedule</h2>' + (sched.length ? '<table>'+sched.map(row).join('')+'</table>' : '<p>Nothing scheduled.</p>') +
+    (calls.length ? '<h2>Vendor calls</h2><table>'+calls.map(row).join('')+'</table>' : '');
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
+}
+
+function renderPlan(){ renderChecklist(); renderPayments(); renderTimeline(); renderHome(); }
+planHook = () => { renderChecklist(); renderPayments(); renderHome(); renderBudgetCompare(); };
+function refreshDeadlines(){ renderChecklist(); renderPayments(); if (_tlMode === 'day') renderDayView(); renderEvents(); }
+
+/* ---- plan handlers ---- */
+document.getElementById('addtask').addEventListener('click', () => {
+  const i = document.getElementById('newtask'), n = i.value.trim(); if (!n) return;
+  const d = document.getElementById('newtaskdate').value || null;
+  const id = tasks.reduce((m,t) => Math.max(m, t.id), 0) + 1;
+  const nt = {id, text:n, date:d || undefined, done:false, owner:null, event_id:null};
+  tasks.push(nt); i.value = ''; document.getElementById('newtaskdate').value = '';
+  saveTask(nt); renderChecklist();
+});
+document.getElementById('newtask').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addtask').click(); });
+document.getElementById('np-add').addEventListener('click', () => {
+  const label = document.getElementById('np-label').value.trim(); if (!label) return;
+  const amtRaw = document.getElementById('np-amount').value;
+  const p = {key:'p-'+Date.now().toString(36), label, paid:false, amount:amtRaw === '' ? null : Number(amtRaw),
+             currency:document.getElementById('np-cur').value, due_date:document.getElementById('np-due').value || '',
+             paid_date:'', note:'', vendor_id:null, position:payRecs.length};
+  payRecs.push(p); savePayment(p);
+  ['np-label','np-amount','np-due'].forEach(id => document.getElementById(id).value = '');
+  renderPayments();
+});
+
+// Delegated: works for the Plan tab and the event detail page alike.
+document.addEventListener('click', e => {
+  const ck = e.target.closest('[data-ck]');
+  if (ck && ck.tagName === 'BUTTON') {
+    const id = Number(ck.dataset.id), t = tasks.find(x => x.id === id);
+    if (ck.dataset.ck === 'toggle' && t) { t.done = !t.done; saveTask(t); }
+    else if (ck.dataset.ck === 'owner' && t) { t.owner = OWNERS[(OWNERS.indexOf(t.owner || null) + 1) % OWNERS.length]; saveTask(t); }
+    else if (ck.dataset.ck === 'del') {
+      tasks = tasks.filter(x => x.id !== id); deleteTask(id);
+      dayItems.forEach(i => { if (i.task_id === id) i.task_id = null; });
+    }
+    refreshDeadlines(); return;
+  }
+  const cu = e.target.closest('[data-cu]');
+  if (cu) { jumpTo(cu.dataset.cu, cu.dataset.cu === 'task' ? Number(cu.dataset.id) : cu.dataset.id); return; }
+  const so = e.target.closest('[data-sort]');
+  if (so) {
+    if (so.dataset.sort === 'ck') { _ckSort = so.dataset.val; localStorage.setItem('pp_cksort', _ckSort); renderChecklist(); }
+    else { _paySort = so.dataset.val; localStorage.setItem('pp_paysort', _paySort); renderPayments(); }
+    return;
+  }
+  if (e.target.closest('[data-ics]')) { exportIcs(); return; }
+  const ge = e.target.closest('[data-goevent]');
+  if (ge) { openEvent(ge.dataset.goevent); return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.ck === 'date') {
+    const task = tasks.find(x => x.id === Number(t.dataset.id)); if (!task) return;
+    task.date = t.value || undefined; delete task.before;
+    saveTask(task); refreshDeadlines();
+  }
+});
+
+document.getElementById('pane-plan').addEventListener('click', e => {
+  const pb = e.target.closest('[data-pay]');
+  if (pb) {
+    const p = payRecs.find(x => x.key === pb.dataset.pay); if (!p) return;
+    p.paid = !p.paid; p.paid_date = p.paid ? todayStr() : '';
+    payState[p.key] = p.paid; savePayment(p); renderPayments(); return;
+  }
+  const pd = e.target.closest('[data-paydel]');
+  if (pd) {
+    const p = payRecs.find(x => x.key === pd.dataset.paydel);
+    if (!p || !confirm('Remove the payment “'+p.label+'”?')) return;
+    payRecs = payRecs.filter(x => x !== p); deletePayment(p.key); renderPayments(); return;
+  }
+  const tm = e.target.closest('[data-tlmode]');
+  if (tm) { _tlMode = tm.dataset.tlmode; localStorage.setItem('pp_tlmode', _tlMode); renderDayView(); return; }
+  // weekend timeline (day_items)
+  const wt = e.target.closest('[data-wt]');
+  if (wt && wt.tagName === 'BUTTON') {
+    if (wt.dataset.wt === 'add') { const it = newDayItem(wt.dataset.date, 'timeline'); saveDayItem(it); }
+    else if (wt.dataset.wt === 'del') { const id = wt.dataset.iid; dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); }
+    renderTimeline(); return;
+  }
+  // day view
+  const dd = e.target.closest('[data-day]');
+  if (dd) { _dayDate = dd.dataset.day; _dayEdit = null; renderDayView(); return; }
+  const da = e.target.closest('[data-dadd]');
+  if (da) { const it = newDayItem(_dayDate, da.dataset.dadd); _dayEdit = it.id; saveDayItem(it); renderTimeline();
+            setTimeout(() => { const f = document.querySelector('#di-'+it.id+' [data-di="title"]'); if (f) f.focus(); }, 30); return; }
+  if (e.target.closest('[data-dprint]')) { printDay(); return; }
+  const dt = e.target.closest('[data-ditoggle]');
+  if (dt) {
+    e.stopPropagation();
+    const it = dayItems.find(i => i.id === dt.dataset.ditoggle); if (!it) return;
+    const t = it.task_id != null ? tasks.find(x => x.id === it.task_id) : null;
+    if (t) { t.done = !t.done; saveTask(t); it.done = t.done; } else it.done = !it.done;
+    saveDayItem(it); refreshDeadlines(); return;
+  }
+  const dm = e.target.closest('[data-dimirror]');
+  if (dm) {
+    const it = dayItems.find(i => i.id === dm.dataset.dimirror); if (!it) return;
+    const ev = events.find(x => x.date === _dayDate);
+    const id = tasks.reduce((m,t) => Math.max(m, t.id), 0) + 1;
+    const nt = {id, text:it.title || 'Day-of task', date:_dayDate, done:!!it.done, owner:null, event_id:ev ? ev.id : null};
+    tasks.push(nt); saveTask(nt); it.task_id = id; saveDayItem(it); refreshDeadlines(); return;
+  }
+  const del = e.target.closest('[data-didel]');
+  if (del) { const id = del.dataset.didel; dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); _dayEdit = null; renderTimeline(); return; }
+  const op = e.target.closest('[data-diopen]');
+  if (op && !e.target.closest('input,select,textarea')) { _dayEdit = _dayEdit === op.dataset.diopen ? null : op.dataset.diopen; renderDayView(); return; }
+  // legacy timeline (pre-migration only)
+  const tb = e.target.closest('[data-tl]');
+  if (tb && !_schemaV2) {
+    const di = Number(tb.dataset.d), a = tb.dataset.tl, day = timeline[di];
+    if (a === 'add') { const item = {time:'', act:''}; day.items.push(item); const pos = day.items.length-1; insertTimelineItem(day.day_id ?? di, item, pos).then(id => { if (id != null) item.row_id = id; }); }
+    else if (a === 'del') { const idx = Number(tb.dataset.i), removed = day.items.splice(idx,1)[0]; if (removed && removed.row_id != null) deleteTimelineItem(removed.row_id); }
+    else return;
+    renderTimeline();
+  }
+});
+document.getElementById('pane-plan').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.wt === 'act') { const it = dayItems.find(i => i.id === t.dataset.iid); if (it) it.title = t.value; return; }
+  if (t.dataset.di) {
+    const it = dayItems.find(i => i.id === t.dataset.iid); if (!it) return;
+    const f = t.dataset.di;
+    if (f === 'title' || f === 'location' || f === 'detail' || f === 'time_label') it[f] = t.value;
+    return;
+  }
+  const tb = t.closest('[data-tl]');
+  if (tb && !_schemaV2) { const di = Number(tb.dataset.d), a = tb.dataset.tl; if (a === 'day') timeline[di].day = t.value; else if (a === 'time') timeline[di].items[Number(tb.dataset.i)].time = t.value; else if (a === 'act') timeline[di].items[Number(tb.dataset.i)].act = t.value; }
+});
+document.getElementById('pane-plan').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.payf) {
+    const p = payRecs.find(x => x.key === t.dataset.key); if (!p) return;
+    const f = t.dataset.payf;
+    p[f] = f === 'amount' ? (t.value === '' ? null : Number(t.value)) : t.value;
+    savePayment(p); renderPayments(); return;
+  }
+  if (t.dataset.wt === 'title' || t.dataset.dp === 'title') {
+    const date = t.dataset.date || _dayDate;
+    const p = planFor(date, true); p.title = t.value; p._pending = saveDayPlan(p);
+    renderTimeline(); return;
+  }
+  if (t.dataset.wt === 'time' || t.dataset.wt === 'act') {
+    const it = dayItems.find(i => i.id === t.dataset.iid); if (!it) return;
+    if (t.dataset.wt === 'time') { it.time_label = t.value; it.time = minToHHMM(parseTimeLabel(t.value)); }
+    else it.title = t.value;
+    saveDayItem(it); if (_tlMode === 'day') renderDayView(); return;
+  }
+  if (t.dataset.di) {
+    const it = dayItems.find(i => i.id === t.dataset.iid); if (!it) return;
+    const f = t.dataset.di;
+    if (f === 'people') it.people = t.value.split(',').map(s => s.trim()).filter(Boolean);
+    else if (f === 'vendor_id') it.vendor_id = t.value || null;
+    else if (f === 'time') { it.time = t.value; it.time_label = ''; }
+    else it[f] = t.value;
+    if (it.task_id != null && f === 'title') { const tk = tasks.find(x => x.id === it.task_id); if (tk && t.value) { tk.text = t.value; saveTask(tk); } }
+    saveDayItem(it); renderTimeline(); return;
+  }
+  const tb = t.closest('[data-tl]');
+  if (tb && !_schemaV2) {
+    const di = Number(tb.dataset.d), a = tb.dataset.tl, day = timeline[di];
+    if (a === 'day') saveTimelineDay(day.day_id ?? di, day.day, di);
+    else if (a === 'time' || a === 'act') { const idx = Number(tb.dataset.i), item = day.items[idx]; if (item && item.row_id != null) saveTimelineItem(item, day.day_id ?? di, idx); }
+  }
+});
+
+/* ============ EVENTS (Feature 5) ============ */
+var _eventOpen = null, _evMinOpen = false, _evGuestsOpen = false;
+function openEvent(id){ _eventOpen = id; _evMinOpen = false; _evGuestsOpen = false; goTab('events'); renderEvents(); window.scrollTo({top:0, behavior:'smooth'}); }
+function eventMoneyHtml(e){
+  const budget = e.budget_amount != null ? {amt:e.budget_amount, cur:e.budget_currency || 'EUR'} : null;
+  return moneyRowHtml(budget, null, sumUsdItems(eventActualItems(e.id)));
+}
+function renderEvents(){
+  const el = document.getElementById('eventsview'); if (!el) return;
+  renderHome();
+  if (!_schemaV2) { el.innerHTML = '<div class="glab" style="margin-top:8px">Events</div><div class="line-empty">Events need the v2 database migration (supabase-features-v2.sql).</div>'; return; }
+  const e = _eventOpen && events.find(x => x.id === _eventOpen);
+  if (e) { el.innerHTML = eventDetailHtml(e); return; }
+  _eventOpen = null;
+  const list = events.slice().sort(evSort);
+  el.innerHTML = '<div class="glab" style="margin-top:8px">Events</div>' +
+    '<div class="psum">'+events.length+' event'+(events.length===1?'':'s')+' \u00b7 <b>'+events.filter(x => x.date).length+'</b> dated \u00b7 '+events.filter(x => !x.date).length+' date TBD</div>' +
+    '<div class="minirow wo" style="margin-bottom:14px"><input id="ne-name" class="grow" placeholder="Add an event\u2026"><input id="ne-date" type="date" class="tdate"><button class="btn" data-evadd="1">+ Add event</button></div>' +
+    list.map(x => {
+      const inv = invitedCount(x.id), att = attendingCount(x.id);
+      const hasMoney = x.budget_amount != null || eventActualItems(x.id).length;
+      return '<div class="evcard" data-goevent="'+esc(x.id)+'">' +
+        '<div class="evhead"><span class="evname">'+esc(x.name)+'</span>'+(x.date ? dlChip(x.date, false, 'event') : '<span class="dl dl-neutral">date TBD</span>')+'</div>' +
+        '<div class="evmeta">'+[x.date ? fmtYmd(x.date) : '', x.start_time ? fmt12(x.start_time)+(x.end_time?'\u2013'+fmt12(x.end_time):'') : '', x.venue_note ? esc(x.venue_note) : ''].filter(Boolean).join(' \u00b7 ') +
+          (x.date || x.venue_note ? '<br>' : '') + (inv ? '<b style="color:var(--olive)">'+att+'</b> attending of '+inv+' invited' : 'no guests invited yet') + '</div>' +
+        (hasMoney ? eventMoneyHtml(x) : '') +
+      '</div>';
+    }).join('');
+}
+function minimumsHtml(e){
+  const show = _evMinOpen || e.pp_price != null || e.min_guests != null || e.fb_minimum != null;
+  if (!show) return '<button class="linkbtn wo" data-evminopen="1">+ Venue minimums</button>';
+  const cur = e.minimums_currency === 'USD' ? '$' : '\u20ac';
+  const att = attendingCount(e.id);
+  const inp = (f, v) => '<input type="number" data-ev="'+f+'" value="'+(v != null ? v : '')+'">';
+  let checks = '';
+  if (e.min_guests != null) {
+    const ok = att >= e.min_guests;
+    checks += '<div class="mb-check '+(ok?'ok':'warn')+'">'+att+' attending \u2014 '+(ok ? 'meets the '+e.min_guests+' minimum' : 'below the '+e.min_guests+' minimum')+'</div>';
+  }
+  if (e.pp_price != null) {
+    const billed = Math.max(att, e.min_guests || 0);
+    const fb = billed * e.pp_price;
+    checks += '<div class="mb-check" style="font-weight:600;color:#4c3a16">Billed at '+billed+' \u00d7 '+cur+e.pp_price+' = '+cur+Math.round(fb).toLocaleString('en-US')+
+      (e.fb_minimum != null ? (fb >= e.fb_minimum ? ' \u00b7 clears the '+cur+Number(e.fb_minimum).toLocaleString('en-US')+' exclusivity minimum'
+        : ' \u00b7 '+cur+Math.round(e.fb_minimum - fb).toLocaleString('en-US')+' short of the '+cur+Number(e.fb_minimum).toLocaleString('en-US')+' exclusivity minimum') : '')+'</div>';
+  }
+  return '<div class="minblock"><div class="mb-lab">Venue minimums</div><div class="mb-row">' +
+    '<span>'+cur+' '+inp('pp_price', e.pp_price)+' per person</span>' +
+    '<span>min '+inp('min_guests', e.min_guests)+' guests</span>' +
+    '<span>exclusivity min '+cur+' '+inp('fb_minimum', e.fb_minimum)+'</span>' +
+  '</div>'+checks+'</div>';
+}
+function eventDetailHtml(e){
+  const eid = esc(e.id);
+  const evTasks = tasks.filter(t => t.event_id === e.id).sort(byDateThen(taskDate));
+  const linked = eventVendors.filter(x => x.event_id === e.id).map(x => vendorsCatalog.find(v => v.id === x.vendor_id)).filter(Boolean);
+  const unlinked = vendorsCatalog.filter(v => !linked.includes(v)).sort((a,b) => (b.status==='booked') - (a.status==='booked') || a.name.localeCompare(b.name));
+  const inv = liveRsvps(e.id).map(r => ({r, g:guests.find(g => g.id === r.guest_id)})).sort((a,b) => RSVP_CYCLE.indexOf(b.r.status) - RSVP_CYCLE.indexOf(a.r.status) || a.g.name.localeCompare(b.g.name));
+  const notInvited = guests.filter(g => !rsvpFor(g.id, e.id)).sort((a,b) => a.name.localeCompare(b.name));
+  const cnt = s => inv.filter(x => x.r.status === s).length;
+  const evNotes = notes.filter(n => n.event_id === e.id);
+  const f = (lab, inner) => '<label>'+lab+inner+'</label>';
+  return '<button class="evback" data-evback="1">\u2190 All events</button>' +
+    '<input class="evtitle" data-ev="name" value="'+esc(e.name)+'">' +
+    '<div style="margin:-2px 0 10px">'+(e.date ? dlChip(e.date, false, 'event')+' <span class="paynote">'+fmtYmd(e.date)+'</span>' : '<span class="dl dl-neutral">date TBD</span>') +
+      (e.date ? ' \u00b7 <button class="linkbtn" data-openday="'+esc(e.date)+'">open day plan \u2192</button>' : '') + '</div>' +
+    '<div class="evgrid">' +
+      f('Date', '<input type="date" data-ev="date" value="'+esc(e.date)+'">') +
+      f('Starts', '<input type="time" data-ev="start_time" value="'+esc(e.start_time)+'">') +
+      f('Ends', '<input type="time" data-ev="end_time" value="'+esc(e.end_time)+'">') +
+      f('Place', '<input data-ev="venue_note" value="'+esc(e.venue_note)+'" placeholder="Where">') +
+      f('Budget', '<input type="number" step="1" data-ev="budget_amount" value="'+(e.budget_amount != null ? e.budget_amount : '')+'" placeholder="amount">') +
+      f('Budget currency', '<select data-ev="budget_currency"><option value="EUR"'+(e.budget_currency!=='USD'?' selected':'')+'>\u20ac EUR</option><option value="USD"'+(e.budget_currency==='USD'?' selected':'')+'>$ USD</option></select>') +
+    '</div>' +
+    '<textarea class="evdesc" data-ev="description" placeholder="What\u2019s the plan?">'+esc(e.description)+'</textarea>' +
+    minimumsHtml(e) +
+    '<div class="glab">Budget vs actual</div>' + eventMoneyHtml(e) +
+    '<div class="note" style="margin-top:-4px">Actual = expenses tagged to this event, plus expenses tagged to its vendors. Tag expenses on the Actuals tab.</div>' +
+
+    '<div class="glab">Checklist</div>' +
+    (evTasks.length ? evTasks.map(t => taskRowHtml(t, true)).join('') : '<div class="dempty">No to-dos for this event yet.</div>') +
+    '<div class="minirow wo"><input id="et-text" class="grow" placeholder="Add a to-do for this event\u2026"><input id="et-date" type="date" class="tdate"><button class="btn" data-evtaskadd="1">+ Add</button></div>' +
+
+    '<div class="glab">Vendors</div>' +
+    '<div class="evlist">' + (linked.length ? linked.map(v => '<div class="evline"><span class="el-name">'+esc(v.name)+'</span><span class="el-sub">'+esc(v.category)+(v.status?' \u00b7 '+esc(v.status):'')+'</span><button class="xbtn wo" data-evvdel="'+esc(v.id)+'" title="Unlink">\u00d7</button></div>').join('') : '<div class="dempty">No vendors linked.</div>') + '</div>' +
+    '<div class="minirow wo"><select data-evvadd="1"><option value="">+ Link a vendor\u2026</option>'+unlinked.map(v => '<option value="'+esc(v.id)+'">'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('')+'</select></div>' +
+
+    '<div class="glab">Guests</div>' +
+    '<div class="psum">'+inv.length+' invited \u00b7 <b>'+cnt('attending')+'</b> attending \u00b7 '+cnt('declined')+' declined \u00b7 '+(cnt('invited')+cnt('no_reply'))+' awaiting</div>' +
+    (inv.length > 12 ? '<details class="vsec" data-evglist="1"'+(_evGuestsOpen?' open':'')+' style="margin-top:0;border-top:none"><summary>Show all '+inv.length+' guests</summary>' : '') +
+    '<div class="evlist">' + (inv.length ? inv.map(({r,g}) => '<div class="evline"><span class="el-name">'+esc(g.name)+'</span>' +
+        '<button class="rchip st-'+r.status+'" data-rsvp="'+g.id+'|'+eid+'">'+RSVP_LABEL[r.status]+'</button>' +
+        '<button class="xbtn wo" data-uninvite="'+g.id+'|'+eid+'" title="Uninvite">\u00d7</button></div>').join('') : '<div class="dempty">Nobody invited yet.</div>') + '</div>' + (inv.length > 12 ? '</details>' : '') +
+    '<div class="minirow wo"><select data-evginvite="'+eid+'"><option value="">+ Invite a guest\u2026</option>'+notInvited.map(g => '<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select>' +
+      (notInvited.some(g => g.status !== 'no') ? '<button class="btn ghost" data-evinviteall="'+eid+'">Invite all likely + maybe</button>' : '') + '</div>' +
+
+    '<div class="glab">Notes</div>' +
+    '<div class="ncompose wo"><textarea id="ev-note" rows="2" placeholder="Note for this event\u2026"></textarea><button data-evnoteadd="'+eid+'">Log note</button></div>' +
+    evNotes.map(n => '<div class="notecard"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button><div class="nbody">'+esc(n.body)+'</div><div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email))+'</div></div>').join('') +
+
+    '<div class="glab">Documents</div>' + docsHtml('event', e.id) +
+
+    '<div style="margin-top:26px"><button class="linkbtn wo" style="color:var(--clay)" data-evdelete="'+eid+'">Delete this event</button></div>';
+}
+document.getElementById('pane-events').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('[data-evback]')) { _eventOpen = null; renderEvents(); return; }
+  if (t.closest('[data-evadd]')) {
+    const name = document.getElementById('ne-name').value.trim(); if (!name) return;
+    let id = slugify(name), n = 1; while (events.some(x => x.id === id)) id = slugify(name) + '-' + (++n);
+    const ev = {id, name, date:document.getElementById('ne-date').value || '', start_time:'', end_time:'', venue_note:'', description:'',
+                budget_amount:null, budget_currency:'EUR', pp_price:null, min_guests:null, fb_minimum:null, minimums_currency:'EUR'};
+    events.push(ev); saveEvent(ev); renderEvents(); renderTimeline(); return;
+  }
+  if (t.closest('[data-evminopen]')) { _evMinOpen = true; renderEvents(); return; }
+  const od = t.closest('[data-openday]');
+  if (od) { _dayDate = od.dataset.openday; _tlMode = 'day'; localStorage.setItem('pp_tlmode', 'day'); goTab('plan'); renderTimeline();
+            setTimeout(() => { const el = document.getElementById('tl-day'); if (el) el.scrollIntoView({behavior:'smooth'}); }, 40); return; }
+  const ev = _eventOpen && events.find(x => x.id === _eventOpen);
+  if (!ev) return;
+  if (t.closest('[data-evtaskadd]')) {
+    const text = document.getElementById('et-text').value.trim(); if (!text) return;
+    const id = tasks.reduce((m,x) => Math.max(m, x.id), 0) + 1;
+    const nt = {id, text, date:document.getElementById('et-date').value || undefined, done:false, owner:null, event_id:ev.id};
+    tasks.push(nt); saveTask(nt); refreshDeadlines(); return;
+  }
+  const vd = t.closest('[data-evvdel]');
+  if (vd) { eventVendors = eventVendors.filter(x => !(x.event_id === ev.id && x.vendor_id === vd.dataset.evvdel)); deleteEventVendor(ev.id, vd.dataset.evvdel); renderEvents(); return; }
+  const ui = t.closest('[data-uninvite]');
+  if (ui) { const [gid, eid] = ui.dataset.uninvite.split('|'); rsvps = rsvps.filter(r => !(r.guest_id === Number(gid) && r.event_id === eid)); deleteRsvp(Number(gid), eid); afterRsvpChange(); return; }
+  const ia = t.closest('[data-evinviteall]');
+  if (ia) {
+    guests.filter(g => g.status !== 'no' && !rsvpFor(g.id, ev.id)).forEach(g => { const r = {guest_id:g.id, event_id:ev.id, status:'invited'}; rsvps.push(r); saveRsvp(r); });
+    afterRsvpChange(); return;
+  }
+  const na = t.closest('[data-evnoteadd]');
+  if (na) {
+    const ta = document.getElementById('ev-note'); const body = ta.value.trim(); if (!body) return;
+    na.disabled = true; const saved = await saveNote(body, ev.id); na.disabled = false;
+    if (saved) { notes.unshift({id:saved.id, body:saved.body, event_id:ev.id, author_email:saved.author_email, created_at:saved.created_at}); renderNotes(); renderEvents(); }
+    return;
+  }
+  const nd = t.closest('.ndel');
+  if (nd) { const id = Number(nd.dataset.nid); notes = notes.filter(n => n.id !== id); deleteNote(id); renderNotes(); renderEvents(); return; }
+  const dl = t.closest('[data-evdelete]');
+  if (dl) {
+    if (!confirm('Delete “'+ev.name+'”? Its invitations and vendor links go with it; its to-dos, notes and expenses stay but lose the event tag.')) return;
+    events = events.filter(x => x !== ev); deleteEvent(ev.id);
+    rsvps = rsvps.filter(r => r.event_id !== ev.id); eventVendors = eventVendors.filter(x => x.event_id !== ev.id);
+    documents = documents.filter(d => d.event_id !== ev.id);
+    tasks.forEach(x => { if (x.event_id === ev.id) x.event_id = null; }); notes.forEach(n => { if (n.event_id === ev.id) n.event_id = null; });
+    lineItems.forEach(i => { if (i.event_id === ev.id) i.event_id = null; });
+    _eventOpen = null; renderEvents(); renderPlan(); renderGuests(); renderActuals(); return;
+  }
+});
+document.getElementById('pane-events').addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.evglist) _evGuestsOpen = e.target.open; }, true);
+document.getElementById('pane-events').addEventListener('input', e => {
+  const ev = _eventOpen && events.find(x => x.id === _eventOpen);
+  if (ev && (e.target.dataset.ev === 'name' || e.target.dataset.ev === 'description' || e.target.dataset.ev === 'venue_note')) ev[e.target.dataset.ev] = e.target.value;
+});
+document.getElementById('pane-events').addEventListener('change', e => {
+  const t = e.target;
+  const ev = _eventOpen && events.find(x => x.id === _eventOpen);
+  if (!ev) return;
+  if (t.dataset.ev) {
+    const f = t.dataset.ev;
+    if (['budget_amount','pp_price','fb_minimum'].includes(f)) ev[f] = t.value === '' ? null : Number(t.value);
+    else if (f === 'min_guests') ev[f] = t.value === '' ? null : parseInt(t.value, 10);
+    else ev[f] = t.value;
+    if (f === 'name' && !ev.name.trim()) ev.name = 'Untitled event';
+    saveEvent(ev); renderEvents();
+    if (f === 'date' || f === 'name') { renderTimeline(); renderGuests(); }
+    return;
+  }
+  if (t.dataset.evvadd !== undefined && t.value) { eventVendors.push({event_id:ev.id, vendor_id:t.value}); saveEventVendor(ev.id, t.value); renderEvents(); return; }
+  if (t.dataset.evginvite && t.value) { const r = {guest_id:Number(t.value), event_id:ev.id, status:'invited'}; rsvps.push(r); saveRsvp(r); afterRsvpChange(); return; }
+});
+
+/* ============ RSVP (Feature 2) ============ */
+var _gMode = localStorage.getItem('pp_gmode') || 'list';
+var _rsvpEdit = null, _rf = {event:'', status:'', stay:'', q:''};
+function afterRsvpChange(){ renderRsvp(); renderEvents(); renderHome(); renderBudgetCompare(); if (_tlMode === 'day') renderDayView(); }
+function cycleRsvp(gid, eid){
+  const r = rsvpFor(gid, eid); if (!r) return;
+  r.status = RSVP_CYCLE[(RSVP_CYCLE.indexOf(r.status) + 1) % RSVP_CYCLE.length];
+  saveRsvp(r); afterRsvpChange();
+}
+function setGuestMode(m){
+  _gMode = m; localStorage.setItem('pp_gmode', m);
+  document.getElementById('g-listmode').style.display = m === 'list' ? '' : 'none';
+  document.getElementById('g-rsvpmode').style.display = m === 'rsvp' ? '' : 'none';
+  document.querySelectorAll('#gmodebar .gchip').forEach(b => b.classList.toggle('active', b.dataset.gmode === m));
+  if (m === 'rsvp') renderRsvp();
+}
+function renderRsvp(){
+  if (_gMode !== 'rsvp') return;
+  const list = document.getElementById('rsvplist');
+  if (!_schemaV2) { list.innerHTML = '<div class="line-empty">RSVPs need the v2 database migration.</div>'; return; }
+  const evs = events.slice().sort(evSort);
+  // venue numbers
+  const vn = ['wedding','day1','day3'].map(id => events.find(e => e.id === id)).filter(Boolean);
+  const wAtt = attendingCount('wedding');
+  document.getElementById('venuenums').innerHTML = vn.length ? '<div class="venuenums"><div class="vn-lab">Venue numbers</div><div class="vn-grid">' +
+    vn.map(e => { const a = attendingCount(e.id), below = e.min_guests != null && a < e.min_guests;
+      return '<div><div class="vn-fig">'+a+'</div><div class="vn-sub'+(below?' warn':'')+'">'+esc(evShort(e))+' attending'+(e.min_guests != null ? '<br>'+(below ? 'below' : 'meets')+' the '+e.min_guests+' minimum' : '')+'<br>'+awaitingCount(e.id)+' awaiting</div></div>'; }).join('') +
+    '</div></div>' + (wAtt > 0 ? '<button class="applybtn wo" id="rsvpapply">Use '+wAtt+' attending as the Budget guest count \u2192</button>' : '') : '';
+  // roll-ups
+  const meals = {}, mealSet = new Set(MEAL_DEFAULTS);
+  let diet = 0;
+  liveRsvps('wedding').filter(r => r.status === 'attending').forEach(r => {
+    const g = guests.find(x => x.id === r.guest_id);
+    const m = (g.meal_choice || '').trim() || 'not chosen'; meals[m] = (meals[m] || 0) + 1;
+    if ((g.dietary && g.dietary !== 'none') || (g.dietary_notes || '').trim()) diet++;
+  });
+  guests.forEach(g => { if ((g.meal_choice || '').trim()) mealSet.add(g.meal_choice.trim()); });
+  document.getElementById('mealopts').innerHTML = [...mealSet].map(m => '<option value="'+esc(m)+'">').join('');
+  document.getElementById('rsvpsum').innerHTML = evs.filter(e => invitedCount(e.id)).map(e => {
+    const L = liveRsvps(e.id), c = s => L.filter(r => r.status === s).length;
+    return '<div class="rs"><div class="rs-n">'+esc(evShort(e))+'</div><div class="rs-m"><b>'+c('attending')+'</b> attending \u00b7 '+(c('invited')+c('no_reply'))+' no reply \u00b7 '+c('declined')+' declined' +
+      (e.id === 'wedding' ? '<br>Meals: '+(Object.keys(meals).length ? Object.entries(meals).map(([k,v]) => esc(k)+' '+v).join(' \u00b7 ') : '\u2014')+'<br>Dietary needs: '+diet : '') + '</div></div>';
+  }).join('') || '<div class="dempty">No one is invited to anything yet. Open an event to invite guests.</div>';
+  // filters
+  const sel = document.getElementById('rf-event');
+  sel.innerHTML = '<option value="">Any event</option>' + evs.map(e => '<option value="'+esc(e.id)+'"'+(_rf.event===e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('');
+  document.getElementById('rf-status').value = _rf.status;
+  document.getElementById('rf-stay').value = _rf.stay;
+  const q = _rf.q.trim().toLowerCase();
+  const visible = guests.filter(g => {
+    if (q && !g.name.toLowerCase().includes(q)) return false;
+    const mine = rsvps.filter(r => r.guest_id === g.id);
+    if (_rf.event) { const r = mine.find(x => x.event_id === _rf.event); if (!r) return false; if (_rf.status && r.status !== _rf.status) return false; }
+    else if (_rf.status && !mine.some(r => r.status === _rf.status)) return false;
+    if (_rf.stay) { const s = effStay(g); if (_rf.stay === 'unset' ? s : s !== _rf.stay) return false; }
+    return true;
+  });
+  list.innerHTML = visible.map(g => {
+    const st = effStay(g);
+    const chips = evs.map(e => { const r = rsvpFor(g.id, e.id); return r ? '<button class="rchip st-'+r.status+'" data-rsvp="'+g.id+'|'+esc(e.id)+'" title="'+esc(e.name)+': '+RSVP_LABEL[r.status]+'">'+esc(evShort(e))+'<span class="rc-s">'+RSVP_SHORT[r.status]+'</span></button>' : ''; }).join('');
+    let h = '<div class="rsvprow"><div class="rsvptop"><button class="rsvpname" data-redit="'+g.id+'">'+esc(g.name)+'</button>' +
+      (st ? '<span class="stay'+(st==='on_site'?' on':'')+'">'+STAY_LABEL[st]+'</span>' : '') +
+      '<div class="rsvpchips">'+(chips || '<span class="empty">not invited to anything</span>')+'</div></div>';
+    if (_rsvpEdit === g.id) {
+      const room = g.room != null ? rooms.find(r => r.id === g.room) : null;
+      h += '<div class="rsvpedit">' + evs.map(e => { const r = rsvpFor(g.id, e.id);
+          return '<label>'+esc(evShort(e))+'<select data-rinv="'+esc(e.id)+'" data-gid="'+g.id+'"><option value="">Not invited</option>' +
+            RSVP_CYCLE.map(s => '<option value="'+s+'"'+(r && r.status===s?' selected':'')+'>'+RSVP_LABEL[s]+'</option>').join('')+'</select></label>'; }).join('') +
+        '<label>Meal (wedding)<input data-rg="meal_choice" data-gid="'+g.id+'" list="mealopts" value="'+esc(g.meal_choice||'')+'" placeholder="e.g. Fish"></label>' +
+        '<label>Dietary<select data-rg="dietary" data-gid="'+g.id+'">'+DIET_OPTS.map(d => '<option value="'+d+'"'+(g.dietary===d?' selected':'')+'>'+d+'</option>').join('')+'</select></label>' +
+        '<label>Dietary notes<input data-rg="dietary_notes" data-gid="'+g.id+'" value="'+esc(g.dietary_notes||'')+'" placeholder="allergies\u2026"></label>' +
+        '<label>Stay<select data-rg="stay" data-gid="'+g.id+'"'+(room?' disabled':'')+'>' +
+          (room ? '<option>On site \u00b7 '+esc(room.name.split(' ')[0])+'</option>' :
+            '<option value="">Not set</option>' + Object.entries(STAY_LABEL).map(([k,l]) => '<option value="'+k+'"'+(g.stay===k?' selected':'')+'>'+l+'</option>').join('')) +
+        '</select></label></div>';
+    }
+    return h + '</div>';
+  }).join('') || '<div class="line-empty" style="text-align:center;padding:20px">No guests match these filters.</div>';
+}
+document.getElementById('gmodebar').addEventListener('click', e => { const b = e.target.closest('[data-gmode]'); if (b) setGuestMode(b.dataset.gmode); });
+document.getElementById('g-rsvpmode').addEventListener('click', e => {
+  const c = e.target.closest('[data-rsvp]');
+  if (c) { const [gid, eid] = c.dataset.rsvp.split('|'); cycleRsvp(Number(gid), eid); return; }
+  const n = e.target.closest('[data-redit]');
+  if (n) { const id = Number(n.dataset.redit); _rsvpEdit = _rsvpEdit === id ? null : id; renderRsvp(); return; }
+  if (e.target.id === 'rsvpapply') {
+    state.guests = Math.max(30, Math.min(130, attendingCount('wedding'))); render(); saveSettings();
+    goTab('budget'); window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+document.getElementById('pane-events').addEventListener('click', e => {
+  const c = e.target.closest('[data-rsvp]');
+  if (c) { const [gid, eid] = c.dataset.rsvp.split('|'); cycleRsvp(Number(gid), eid); }
+});
+document.getElementById('g-rsvpmode').addEventListener('input', e => {
+  if (e.target.id === 'rsearch') { _rf.q = e.target.value; renderRsvp(); const s = document.getElementById('rsearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+});
+document.getElementById('g-rsvpmode').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'rf-event') { _rf.event = t.value; renderRsvp(); return; }
+  if (t.id === 'rf-status') { _rf.status = t.value; renderRsvp(); return; }
+  if (t.id === 'rf-stay') { _rf.stay = t.value; renderRsvp(); return; }
+  const gid = Number(t.dataset.gid), g = guests.find(x => x.id === gid);
+  if (!g) return;
+  if (t.dataset.rinv) {
+    const eid = t.dataset.rinv, r = rsvpFor(gid, eid);
+    if (!t.value) { if (r) { rsvps = rsvps.filter(x => x !== r); deleteRsvp(gid, eid); } }
+    else if (r) { r.status = t.value; saveRsvp(r); }
+    else { const nr = {guest_id:gid, event_id:eid, status:t.value}; rsvps.push(nr); saveRsvp(nr); }
+    afterRsvpChange(); return;
+  }
+  if (t.dataset.rg) { g[t.dataset.rg] = t.value || (t.dataset.rg === 'dietary' ? 'none' : (t.dataset.rg === 'stay' ? null : '')); saveGuest(g); renderRsvp(); renderGuestsListOnly(); }
+});
+function renderGuestsListOnly(){ const m = _gMode; _gMode = 'list'; renderGuests(); _gMode = m; }
+
+/* ============ DOCUMENTS (Feature 4) ============ */
+var _docForm = null;
+function safeUrl(u){ try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (_) { return false; } }
+function normUrl(u){ u = String(u || '').trim(); if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return safeUrl(u) ? u : null; }
+function docLineHtml(d){
+  const signed = d.kind === 'contract' && d.signed;
+  const chip = '<span class="dkind '+esc(d.kind)+(signed?' signed':'')+'">'+(signed?'\u2713 signed ':'')+esc(d.kind)+'</span>';
+  const link = safeUrl(d.url)
+    ? '<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.label)+' \u2197</a>'
+    : '<span class="d-nolink">'+esc(d.label)+'</span><input class="d-url wo" data-docurl="'+esc(d.id)+'" placeholder="paste link\u2026">';
+  return '<div class="doc">'+chip+link+(d.kind === 'contract' ? '<button class="dsign wo" data-docsign="'+esc(d.id)+'">'+(d.signed?'mark unsigned':'mark signed')+'</button>' : '') +
+    '<button class="xbtn wo" data-docdel="'+esc(d.id)+'" title="Remove link">\u00d7</button></div>';
+}
+function docsHtml(ownerType, ownerId){
+  const key = ownerType + ':' + ownerId;
+  const list = documents.filter(d => ownerType === 'vendor' ? d.vendor_id === ownerId : d.event_id === ownerId).sort((a,b) => (a.position??0) - (b.position??0));
+  let h = list.length ? '<div class="docs">' + list.map(docLineHtml).join('') + '</div>' : '';
+  if (_docForm === key) {
+    h += '<div class="minirow"><input id="docf-label" class="grow" placeholder="Label, e.g. Contract"><input id="docf-url" class="grow" placeholder="https://\u2026">' +
+      '<select id="docf-kind">'+DOC_KINDS.map(k => '<option value="'+k+'">'+k+'</option>').join('')+'</select>' +
+      '<button class="btn" data-docsave="'+esc(key)+'">Add</button><button class="btn ghost" data-doccancel="1">Cancel</button></div>';
+  } else if (_schemaV2) {
+    h += '<button class="linkbtn wo" data-docadd="'+esc(key)+'">+ Add document</button>';
+  }
+  return h;
+}
+function rerenderDocs(){ renderVendors(); renderEvents(); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-docadd]');
+  if (a) { _docForm = a.dataset.docadd; rerenderDocs(); setTimeout(() => { const i = document.getElementById('docf-label'); if (i) i.focus(); }, 30); return; }
+  if (e.target.closest('[data-doccancel]')) { _docForm = null; rerenderDocs(); return; }
+  const s = e.target.closest('[data-docsave]');
+  if (s) {
+    const [type, ...rest] = s.dataset.docsave.split(':'); const ownerId = rest.join(':');
+    const label = document.getElementById('docf-label').value.trim();
+    const rawUrl = document.getElementById('docf-url').value.trim();
+    const url = rawUrl ? normUrl(rawUrl) : '';
+    if (!label) { alert('Give the document a label.'); return; }
+    if (rawUrl && !url) { alert('That doesn\u2019t look like a web link (http or https).'); return; }
+    const d = {id:uid(), vendor_id:type === 'vendor' ? ownerId : null, event_id:type === 'event' ? ownerId : null, label, url:url || '',
+               kind:document.getElementById('docf-kind').value, signed:false,
+               position:documents.filter(x => type === 'vendor' ? x.vendor_id === ownerId : x.event_id === ownerId).length};
+    documents.push(d); saveDocument(d); _docForm = null; rerenderDocs(); return;
+  }
+  const sg = e.target.closest('[data-docsign]');
+  if (sg) { const d = documents.find(x => x.id === sg.dataset.docsign); if (d) { d.signed = !d.signed; saveDocument(d); rerenderDocs(); } return; }
+  const dl = e.target.closest('[data-docdel]');
+  if (dl) { const d = documents.find(x => x.id === dl.dataset.docdel); if (d && confirm('Remove the link “'+d.label+'”?')) { documents = documents.filter(x => x !== d); deleteDocument(d.id); rerenderDocs(); } return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.docurl) {
+    const d = documents.find(x => x.id === t.dataset.docurl); if (!d) return;
+    const url = normUrl(t.value);
+    if (!url) { alert('That doesn\u2019t look like a web link (http or https).'); return; }
+    d.url = url; saveDocument(d); rerenderDocs();
+  }
+});
+
+/* ============ VENDORS · money + quotes (Feature 3) ============ */
+var _vOpen = new Set();
+function vendorCardExtras(v){
+  // money row (only once there is something to show), budget & quotes, documents
+  const b = vendorBudgetNative(v), q = vendorQuoteNative(v), act = vendorActualUsd(v);
+  const showMoney = b && !b.calc || q || lineItems.some(i => i.vendor_id === v.id) || v.status === 'booked' || v.budgeted_amount != null;
+  const quotes = (v.quotes || []);
+  const id = esc(v.id);
+  const bq = '<details class="vsec" data-vopen="bq:'+id+'"'+(_vOpen.has('bq:'+v.id)?' open':'')+'><summary>Budget &amp; quotes</summary>' +
+    '<div class="minirow"><span class="paynote">Budget</span>' +
+      '<select data-vb="budget_currency" data-vid="'+id+'"><option value="EUR"'+(v.budget_currency!=='USD'?' selected':'')+'>\u20ac</option><option value="USD"'+(v.budget_currency==='USD'?' selected':'')+'>$</option></select>' +
+      '<input type="number" step="1" data-vb="budgeted_amount" data-vid="'+id+'" value="'+(v.budgeted_amount != null ? v.budgeted_amount : '')+'" placeholder="'+(v.id === VENUE_ID ? 'calculator' : 'amount')+'"></div>' +
+    (quotes.length ? '<div style="margin-top:8px">' + quotes.map((qq, i) => '<div class="qrow"><span class="q-d">'+(qq.date ? fmtYmd(qq.date) : 'undated')+(qq.note ? ' \u00b7 '+esc(qq.note) : '')+'</span>' +
+        '<span class="q-a">'+fmtNative(Number(qq.amount||0), qq.currency || 'EUR')+'</span><button class="xbtn wo" data-qdel="'+i+'" data-vid="'+id+'">\u00d7</button></div>').join('') + '</div>' : '') +
+    '<div class="minirow wo"><span class="paynote">New quote</span>' +
+      '<select data-qf="currency" data-vid="'+id+'"><option value="EUR">\u20ac</option><option value="USD">$</option></select>' +
+      '<input type="number" step="1" data-qf="amount" data-vid="'+id+'" placeholder="amount">' +
+      '<input type="date" class="tdate" data-qf="date" data-vid="'+id+'" value="'+todayStr()+'">' +
+      '<input class="grow" data-qf="note" data-vid="'+id+'" placeholder="note">' +
+      '<button class="btn ghost" data-qadd="'+id+'">+ Quote</button></div>' +
+  '</details>';
+  return (showMoney ? moneyRowHtml(b, q, act, b && b.calc ? 'calculator' : '') : '') +
+    bq +
+    '<div class="vsec" style="border-top:1px dotted rgba(46,59,72,.1)">' +
+      (documents.some(d => d.vendor_id === v.id) ? '<div class="vpay" style="border:none;margin:0;padding:0"><span class="paynote" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brass)">Documents</span></div>' : '') +
+      docsHtml('vendor', v.id) +
+    '</div>';
+}
+function latestQuote(v){
+  const q = (v.quotes || []).slice().sort((a,b) => (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : 0);
+  const last = q[q.length - 1];
+  v.quoted_amount = last ? Number(last.amount) : null; v.quoted_currency = last ? (last.currency || 'EUR') : (v.quoted_currency || 'EUR');
+}
+function renderVendorVariance(){
+  const el = document.getElementById('vvariance'); if (!el) return;
+  if (!_schemaV2) { el.innerHTML = ''; return; }
+  let bud = 0, quo = 0, act = 0, varSum = 0, nb = 0;
+  vendorsCatalog.forEach(v => {
+    const b = vendorBudgetNative(v), q = vendorQuoteNative(v), a = vendorActualUsd(v);
+    act += a;
+    if (q) quo += toUsd(q.amt, q.cur);
+    if (b) { const bu = toUsd(b.amt, b.cur); bud += bu; varSum += a - bu; nb++; }
+  });
+  const untagged = sumUsdItems(lineItems.filter(i => !i.vendor_id));
+  el.innerHTML = '<div class="cmpcard" style="margin:0 0 12px"><div class="cmp-title">Vendors \u00b7 budget vs actuals</div><div class="money">' +
+    moneyCell('Budgeted', usd0(bud), nb+' vendor'+(nb===1?'':'s')) + moneyCell('Quoted', usd0(quo)) + moneyCell('Actual', usd0(act)) +
+    varianceCell(act, act - varSum, 'Variance') + '</div>' +
+    '<div class="cmp-foot">All in USD at today\u2019s rate. Variance compares actual spend with budget for vendors that have one'+(untagged > 0 ? ' \u00b7 '+usdFmt(untagged)+' of expenses not tagged to a vendor' : '')+'.</div></div>';
+}
+document.getElementById('pane-vendors').addEventListener('toggle', e => {
+  const k = e.target.dataset && e.target.dataset.vopen; if (!k) return;
+  if (e.target.open) _vOpen.add(k); else _vOpen.delete(k);
+}, true);
+document.getElementById('pane-vendors').addEventListener('change', e => {
+  const t = e.target; if (!t.dataset.vb) return;
+  const v = vendorsCatalog.find(x => x.id === t.dataset.vid); if (!v) return;
+  v[t.dataset.vb] = t.dataset.vb === 'budgeted_amount' ? (t.value === '' ? null : Number(t.value)) : t.value;
+  saveVendor(v); renderVendors(); renderEvents();
+});
+document.getElementById('pane-vendors').addEventListener('click', e => {
+  const qa = e.target.closest('[data-qadd]');
+  if (qa) {
+    const v = vendorsCatalog.find(x => x.id === qa.dataset.qadd); if (!v) return;
+    const box = qa.closest('.minirow'); const g = f => box.querySelector('[data-qf="'+f+'"]').value;
+    const amt = Number(g('amount')); if (!amt) { alert('Enter the quote amount.'); return; }
+    v.quotes = (v.quotes || []).concat([{amount:amt, currency:g('currency'), date:g('date') || null, note:g('note').trim()}]);
+    latestQuote(v); _vOpen.add('bq:'+v.id); saveVendor(v); renderVendors(); return;
+  }
+  const qd = e.target.closest('[data-qdel]');
+  if (qd) {
+    const v = vendorsCatalog.find(x => x.id === qd.dataset.vid); if (!v) return;
+    v.quotes = (v.quotes || []).filter((_, i) => i !== Number(qd.dataset.qdel));
+    latestQuote(v); saveVendor(v); renderVendors(); return;
+  }
+});
+
+/* ============ BUDGET · plan vs contract vs actual (Feature 3) ============ */
+function renderBudgetCompare(){
+  if (!_booted) return;
+  const vEl = document.getElementById('venuecmp'), aEl = document.getElementById('allincmp');
+  if (!vEl || !aEl) return;
+  const est = compute().total;
+  const venue = vendorsCatalog.find(v => v.id === VENUE_ID);
+  const contract = venue ? vendorQuoteNative(venue) : null;
+  const venueAct = venue ? vendorActualUsd(venue) : sumUsdItems(lineItems.filter(i => i.category === 'venue'));
+  const estUsd = toUsd(est, 'EUR');
+  vEl.innerHTML = '<div class="cmpcard"><div class="cmp-title">Venue \u00b7 estimate vs contract vs actual</div><div class="money">' +
+    nativeCell('Calculator', {amt:est, cur:'EUR'}) +
+    (contract ? nativeCell('Contracted', contract) : moneyCell('Contracted', '\u2014')) +
+    moneyCell('Actual', usd0(venueAct), 'spent so far') +
+    varianceCell(venueAct, contract ? toUsd(contract.amt, contract.cur) : estUsd, contract ? 'vs contract' : 'vs estimate') +
+  '</div><div class="cmp-foot">' +
+    (contract ? 'Contract is '+(contract.amt >= est ? fmtNative(contract.amt - est, contract.cur)+' above' : fmtNative(est - contract.amt, contract.cur)+' below')+' the calculator estimate \u00b7 ' +
+      usdFmt(Math.max(0, toUsd(contract.amt, contract.cur) - venueAct))+' left to pay on the contract' : 'Add the contracted total as a quote on the Amastuola vendor card.') +
+    ' \u00b7 Actual = expenses tagged to Amastuola.</div></div>';
+  if (!_schemaV2) { aEl.innerHTML = ''; return; }
+  const plannedUsd = estUsd + vendorSum();
+  const actualUsd = sumUsdItems(lineItems);
+  const hc = headcountForPerGuest();
+  aEl.innerHTML = '<div class="cmpcard"><div class="cmp-title">All-in \u00b7 planned vs actual</div><div class="money">' +
+    moneyCell('Planned', usd0(plannedUsd), 'venue + vendors') + moneyCell('Actual', usd0(actualUsd), 'all expenses') +
+    varianceCell(actualUsd, plannedUsd) +
+    moneyCell('Per guest', usd0(actualUsd / hc.n), hc.real ? hc.n+' attending' : '70 until RSVPs') +
+  '</div><div class="cmp-foot">USD at today\u2019s rate. Per-guest uses the wedding-day attending count from RSVPs.</div></div>';
+}
 
 /* ============ NOTES ============ */
 function fmtNoteWhen(iso){
@@ -2398,7 +3802,8 @@ function renderNotes(){
   document.getElementById('notelist').innerHTML=notes.map(n=>
     '<div class="notecard"><button class="ndel" data-nid="'+n.id+'" title="Delete">×</button>'+
     '<div class="nbody">'+esc(n.body)+'</div>'+
-    '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' · '+esc(noteAuthor(n.author_email))+'</div>'+
+    '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' · '+esc(noteAuthor(n.author_email))+
+      (n.event_id&&events.find(e=>e.id===n.event_id)?' · <button class="evtag" data-goevent="'+esc(n.event_id)+'">'+esc(evShort(events.find(e=>e.id===n.event_id)))+'</button>':'')+'</div>'+
     '</div>'
   ).join('');
 }
@@ -2502,6 +3907,7 @@ function renderActuals(){
   const bookEl = document.getElementById('actualsbook');
   if (!bookEl) return;
   if (typeof renderHome === 'function') renderHome();
+  renderBudgetCompare();
 
   const s = actualsSettlement();
   document.getElementById('asum').innerHTML = lineItems.length + ' expense' + (lineItems.length===1?'':'s') + ' &middot; <b>' + usdFmt(s.allTotalUsd) + '</b> spent (USD)';
@@ -2583,12 +3989,21 @@ function renderActuals(){
         ? '<div class="line-usd">≈ ' + usdFmt(toUsd(Number(i.amount||0), 'EUR')) + '</div>'
         : '';
       const soloTag = i.solo ? '<span class="line-solo">Personal</span>' : '';
+      const tv = i.vendor_id ? vendorsCatalog.find(v => v.id === i.vendor_id) : null;
+      const te = i.event_id ? events.find(e => e.id === i.event_id) : null;
+      const tags = _schemaV2 ? '<div class="line-notes" style="margin:2px 0 0">' +
+          (tv ? esc(tv.name) : '') + (tv && te ? ' · ' : '') + (te ? esc(evShort(te)) : '') +
+          ' <button class="linkbtn wo" data-litag="' + i.id + '">' + (tv || te ? 'edit tags' : '+ tag vendor / event') + '</button></div>' : '';
+      const tagEd = (_schemaV2 && _liTagOpen === i.id) ? '<div class="minirow" style="grid-column:1/-1;margin:0 0 6px">' +
+          '<select data-lif="vendor_id" data-lid="' + i.id + '">' + vendorOptions(i.vendor_id) + '</select>' +
+          '<select data-lif="event_id" data-lid="' + i.id + '"><option value="">— no event —</option>' + events.slice().sort(evSort).map(e => '<option value="' + esc(e.id) + '"' + (e.id === i.event_id ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select>' +
+          '<button class="linkbtn" data-litag="' + i.id + '">done</button></div>' : '';
       return '<div class="line-row' + (i.solo ? ' solo' : '') + '">' +
-        '<div class="line-name">' + esc(i.label) + soloTag + '</div>' +
+        '<div class="line-name">' + esc(i.label) + soloTag + tags + '</div>' +
         '<div class="line-meta">' + esc(paidByLabel(i)) + '</div>' +
         '<div class="line-amt-wrap"><div class="line-amt">' + native + '</div>' + usdEquiv + '</div>' +
         '<button class="line-del" data-lidel="' + i.id + '" aria-label="Delete">×</button>' +
-      '</div>';
+      '</div>' + tagEd;
     }).join('') || '<div class="line-empty">No entries yet</div>';
 
     const budgetLabel = budgetUsd > 0 ? 'budget ' + usdFmt(budgetUsd) : '';
@@ -2606,6 +4021,7 @@ function renderActuals(){
   }).join('') || '<div class="line-empty" style="text-align:center;padding:20px">No expenses logged yet. Use + Add expense to start.</div>';
 }
 
+var _liTagOpen = null;
 function openAddExpenseForm(){
   const catOpts = actualsCategories().map(c => '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>').join('');
   document.getElementById('aform-slot').innerHTML =
@@ -2620,6 +4036,8 @@ function openAddExpenseForm(){
         '<input id="af-amount" type="number" step="0.01" placeholder="Amount" autocomplete="off">' +
       '</div>' +
       '<select id="af-cat">' + catOpts + '</select>' +
+      (_schemaV2 ? '<select id="af-vendor">' + vendorOptions(null).replace('— none —', '— no vendor —') + '</select>' +
+        '<select id="af-event"><option value="">— no event —</option>' + events.slice().sort(evSort).map(e => '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>').join('') + '</select>' : '') +
       '<div class="af-paidby">' +
         '<label class="af-pb"><input type="radio" name="af-paidby" value="brian"> Brian paid</label>' +
         '<label class="af-pb"><input type="radio" name="af-paidby" value="claudia"> Claudia paid</label>' +
@@ -2646,24 +4064,33 @@ document.getElementById('aform-slot').addEventListener('click', async e => {
     const paid_by = paidByEl ? paidByEl.value : null;
     const paid_by_name = document.getElementById('af-othername').value.trim() || null;
     const solo = document.getElementById('af-solo').checked;
+    const vendor_id = (document.getElementById('af-vendor') || {}).value || null;
+    const event_id = (document.getElementById('af-event') || {}).value || null;
     if (!label) { alert('Description required'); return; }
     if (!amount || amount <= 0) { alert('Amount required'); return; }
     if (paid_by === 'other' && !paid_by_name) { alert('Name required for "Other" contributors'); return; }
-    const saved = await saveLineItem({label, amount, currency, category, paid_by, paid_by_name, solo});
+    const saved = await saveLineItem({label, amount, currency, category, paid_by, paid_by_name, solo, vendor_id, event_id});
     if (saved) {
       lineItems.unshift({
         id: saved.id, label: saved.label, amount: Number(saved.amount||0),
         currency: saved.currency || 'EUR',
         category: saved.category, paid_by: saved.paid_by, paid_by_name: saved.paid_by_name,
         solo: !!saved.solo,
-        spent_on: saved.spent_on, notes: saved.notes
+        spent_on: saved.spent_on, notes: saved.notes,
+        vendor_id: saved.vendor_id || null, event_id: saved.event_id || null
       });
       document.getElementById('aform-slot').innerHTML = '';
-      renderActuals();
+      renderActuals(); renderVendors(); renderEvents();
     }
   }
 });
 document.getElementById('aform-slot').addEventListener('change', e => {
+  if (e.target.id === 'af-vendor' && e.target.value) {
+    // Pre-pick the matching budget category for the chosen vendor
+    const v = vendorsCatalog.find(x => x.id === e.target.value);
+    const cat = v && (v.id === VENUE_ID ? {id:'venue'} : VENDORS.find(b => b.label === v.category));
+    if (cat) document.getElementById('af-cat').value = cat.id;
+  }
   if (e.target.name === 'af-paidby') {
     const on = document.getElementById('af-othername');
     on.style.display = e.target.value === 'other' ? 'block' : 'none';
@@ -2676,7 +4103,16 @@ document.getElementById('aform-slot').addEventListener('keydown', e => {
     document.getElementById('af-save').click();
   }
 });
+document.getElementById('pane-actuals').addEventListener('change', e => {
+  const f = e.target.dataset.lif; if (!f) return;
+  const item = lineItems.find(i => i.id === Number(e.target.dataset.lid)); if (!item) return;
+  item[f] = e.target.value || null;
+  saveLineItem(item);
+  renderActuals(); renderVendors(); renderEvents();
+});
 document.getElementById('pane-actuals').addEventListener('click', e => {
+  const tg = e.target.closest('[data-litag]');
+  if (tg) { const id = Number(tg.dataset.litag); _liTagOpen = _liTagOpen === id ? null : id; renderActuals(); return; }
   const del = e.target.closest('[data-lidel]');
   if (del) {
     const id = Number(del.dataset.lidel);
@@ -2687,27 +4123,8 @@ document.getElementById('pane-actuals').addEventListener('click', e => {
 });
 
 
-document.getElementById('pane-plan').addEventListener('click',e=>{
-  const cb=e.target.closest('[data-ck]');if(cb){const id=Number(cb.dataset.id),t=tasks.find(x=>x.id===id);
-    if(cb.dataset.ck==='toggle'&&t){t.done=!t.done;saveTask(t);}
-    else if(cb.dataset.ck==='del'){tasks=tasks.filter(x=>x.id!==id);deleteTask(id);}
-    renderChecklist();return;}
-  const pb=e.target.closest('[data-pay]');if(pb){const k=pb.dataset.pay;payState[k]=!payState[k];savePayment(k);renderPayments();return;}
-  const tb=e.target.closest('[data-tl]');if(tb){const di=Number(tb.dataset.d),a=tb.dataset.tl,day=timeline[di];
-    if(a==='add'){const item={time:'',act:''};day.items.push(item);const pos=day.items.length-1;insertTimelineItem(day.day_id??di,item,pos).then(id=>{if(id!=null)item.row_id=id;});}
-    else if(a==='del'){const idx=Number(tb.dataset.i),removed=day.items.splice(idx,1)[0];if(removed&&removed.row_id!=null)deleteTimelineItem(removed.row_id);}
-    else return;
-    renderTimeline();return;}});
-document.getElementById('addtask').addEventListener('click',()=>{const i=document.getElementById('newtask'),n=i.value.trim();if(!n)return;const d=document.getElementById('newtaskdate').value||state.checkin;const id=tasks.reduce((m,t)=>Math.max(m,t.id),0)+1;const nt={id,text:n,date:d,done:false};tasks.push(nt);i.value='';document.getElementById('newtaskdate').value='';saveTask(nt);renderChecklist();});
-document.getElementById('pane-plan').addEventListener('input',e=>{const tb=e.target.closest('[data-tl]');if(!tb)return;const di=Number(tb.dataset.d),a=tb.dataset.tl;if(a==='day')timeline[di].day=e.target.value;else if(a==='time')timeline[di].items[Number(tb.dataset.i)].time=e.target.value;else if(a==='act')timeline[di].items[Number(tb.dataset.i)].act=e.target.value;});
-document.getElementById('pane-plan').addEventListener('change',e=>{
-  const tb=e.target.closest('[data-tl]');if(!tb)return;
-  const di=Number(tb.dataset.d),a=tb.dataset.tl,day=timeline[di];
-  if(a==='day')saveTimelineDay(day.day_id??di,day.day,di);
-  else if(a==='time'||a==='act'){const idx=Number(tb.dataset.i),item=day.items[idx];if(item&&item.row_id!=null)saveTimelineItem(item,day.day_id??di,idx);}
-});
-
-renderGuests();renderRooms();renderSeating();renderVendors();renderPlan();renderNotes();renderActuals();
+_booted=true;
+renderGuests();renderRooms();renderSeating();renderVendors();renderPlan();renderNotes();renderActuals();renderEvents();setGuestMode(_gMode);render();
 updateFxLabel();
 loadFxRate().then(()=>{ if(state.currency==='USD'){render();renderRooms();renderPlan();} });
 initAuth();

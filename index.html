@@ -368,6 +368,13 @@
   .notecard .nmeta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px;letter-spacing:.02em}
   .notecard .ndel{position:absolute;top:6px;right:6px;border:none;background:transparent;color:var(--ink-soft);font-size:17px;cursor:pointer;line-height:1;padding:4px 8px;border-radius:6px}
   .notecard .ndel:hover{color:var(--clay)}
+  .notecard.arming{border-color:var(--clay)}
+  .ndelconfirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dotted rgba(46,59,72,.15);font-size:12.5px;color:#7a3d26}
+  .ndelconfirm span{flex:1}
+  .ndelconfirm button{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:8px;padding:6px 11px;cursor:pointer}
+  .ndelyes{background:var(--clay);color:#fff;border:1px solid var(--clay)}
+  .ndelno{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+  body.view-only .ndelconfirm{display:none}
 
   /* ─── View-only mode ─── */
   .auth-divider{display:flex;align-items:center;gap:8px;margin:14px 0 2px;color:var(--ink-soft);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
@@ -1076,10 +1083,10 @@ function newTaskId(){ return Math.max(tasks.reduce((m,t) => Math.max(m, t.id), 0
 // A date input is only "real" once the year is fully typed.
 function okDate(v){ return v === '' || /^(19|20)\d\d-\d\d-\d\d$/.test(v); }
 // Background refreshes wait while someone is typing, so a re-render never wipes a field mid-edit.
-var _hydDeferred = false;
+var _hydDeferred = false, _hydratedOnce = false;
 function _editing(){
   const a = document.activeElement;
-  return !!a && a !== document.body && a.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])');
+  return _hydratedOnce && !!a && a !== document.body && a.offsetParent !== null && !a.closest('#authgate') && a.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])');
 }
 /* _schemaV2 flips to false when supabase-features-v2.sql hasn't been run yet:
    saves then skip the new columns so the existing tabs keep working. */
@@ -1210,7 +1217,7 @@ async function saveNote(body, event_id) {
 }
 function deleteNote(id) {
   if (_viewOnly) return;
-  db.from('notes').delete().eq('id', id).then(_dbErr('deleteNote'));
+  db.from('notes').delete().eq('id', id).select('id').then(r => { if (_dbErr('deleteNote')(r) && Array.isArray(r.data) && !r.data.length) { dbToast('deleteNote', 'the database did not remove it'); scheduleHydrate(); } });
 }
 async function saveLineItem(item) {
   if (_viewOnly) return null;
@@ -1779,6 +1786,7 @@ async function hydrate(){
       db.from('day_items').select('*').order('position')
     ]);
     if (_booted && _editing()) { _hydDeferred = true; return; }
+    _hydratedOnce = true;
     // events missing ⇒ v2 migration not run yet: fall back to the legacy model
     _schemaV2 = !evr.error;
     _schemaTags = _schemaV2 && !!(tr.data && tr.data.length && 'vendor_id' in tr.data[0]);
@@ -3537,7 +3545,7 @@ function eventDetailHtml(e){
 
     '<div class="glab">Notes</div>' +
     '<div class="ncompose wo"><textarea id="ev-note" rows="2" placeholder="Note for this event\u2026"></textarea><button data-evnoteadd="'+eid+'">Log note</button></div>' +
-    evNotes.map(n => '<div class="notecard"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button><div class="nbody">'+esc(n.body)+'</div><div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email))+'</div></div>').join('') +
+    evNotes.map(n => '<div class="notecard'+(_noteArm===n.id?' arming':'')+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button><div class="nbody">'+esc(n.body)+'</div><div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email))+'</div>'+noteConfirmHtml(n)+'</div>').join('') +
 
     '<div class="glab">Documents</div>' + docsHtml('event', e.id) +
 
@@ -3584,7 +3592,9 @@ document.getElementById('pane-events').addEventListener('click', async e => {
     return;
   }
   const nd = t.closest('.ndel');
-  if (nd) { removeNote(Number(nd.dataset.nid)); renderEvents(); return; }
+  if (nd) { removeNote(Number(nd.dataset.nid)); return; }
+  const ny = t.closest('[data-ndelyes]'); if (ny) { confirmNoteDelete(Number(ny.dataset.ndelyes)); return; }
+  if (t.closest('[data-ndelno]')) { removeNote(null); return; }
   const dl = t.closest('[data-evdelete]');
   if (dl) {
     if (!confirm('Delete “'+ev.name+'”? Its invitations and vendor links go with it; its to-dos, notes and expenses stay but lose the event tag.')) return;
@@ -3766,7 +3776,7 @@ function docsHtml(ownerType, ownerId){
 function rerenderDocs(){ renderVendors(); renderEvents(); }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-docadd]');
-  if (a) { _docForm = a.dataset.docadd; rerenderDocs(); setTimeout(() => { const i = document.getElementById('docf-label'); if (i) i.focus(); }, 30); return; }
+  if (a) { _docForm = a.dataset.docadd; rerenderDocs(); setTimeout(() => { const i = document.getElementById('docf-label'); if (i && !(document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('docf-'))) i.focus(); }, 30); return; }
   if (e.target.closest('[data-doccancel]')) { _docForm = null; rerenderDocs(); return; }
   const s = e.target.closest('[data-docsave]');
   if (s) {
@@ -3920,11 +3930,11 @@ function renderNotes(){
   const c=notes.length;
   document.getElementById('nsum').innerHTML='<b>'+c+'</b> note'+(c===1?'':'s');
   document.getElementById('notelist').innerHTML=notes.map(n=>
-    '<div class="notecard"><button class="ndel" data-nid="'+n.id+'" title="Delete">×</button>'+
+    '<div class="notecard'+(_noteArm===n.id?' arming':'')+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">×</button>'+
     '<div class="nbody">'+esc(n.body)+'</div>'+
     '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' · '+esc(noteAuthor(n.author_email))+
       (n.event_id&&events.find(e=>e.id===n.event_id)?' · <button class="evtag" data-goevent="'+esc(n.event_id)+'">'+esc(evShort(events.find(e=>e.id===n.event_id)))+'</button>':'')+'</div>'+
-    '</div>'
+    noteConfirmHtml(n)+'</div>'
   ).join('');
 }
 async function submitNote(){
@@ -3945,15 +3955,26 @@ document.getElementById('newnote').addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();submitNote();}
 });
 document.getElementById('pane-notes').addEventListener('click',e=>{
-  const b=e.target.closest('.ndel');if(!b)return;
-  removeNote(Number(b.dataset.nid));
+  const b=e.target.closest('.ndel'); if(b){ removeNote(Number(b.dataset.nid)); return; }
+  const y=e.target.closest('[data-ndelyes]'); if(y){ confirmNoteDelete(Number(y.dataset.ndelyes)); return; }
+  if(e.target.closest('[data-ndelno]')) removeNote(null);
 });
-// Deletes by id only, after showing exactly which note it is.
+/* Note delete is two steps, both in the page: × arms the card, "Delete note" on that
+   same card removes it by id. No native confirm() — some browsers suppress it. */
+var _noteArm = null;
+function noteConfirmHtml(n){
+  if (_noteArm !== n.id) return '';
+  return '<div class="ndelconfirm"><span>Delete this note?</span>' +
+    '<button class="ndelyes" data-ndelyes="'+n.id+'">Delete note</button><button class="ndelno" data-ndelno="1">Cancel</button></div>';
+}
 function removeNote(id){
-  const n = notes.find(x => x.id === id); if (!n) return;
-  const snip = n.body.length > 140 ? n.body.slice(0, 140) + '\u2026' : n.body;
-  if (!confirm('Delete this note?\n\n\u201c' + snip + '\u201d')) return;
-  notes = notes.filter(x => x.id !== id); deleteNote(id); renderNotes();
+  _noteArm = (id != null && _noteArm !== id && notes.some(x => x.id === id)) ? id : null;
+  renderNotes(); renderEvents();
+}
+function confirmNoteDelete(id){
+  _noteArm = null;
+  if (notes.some(x => x.id === id)) { notes = notes.filter(x => x.id !== id); deleteNote(id); }
+  renderNotes(); renderEvents();
 }
 
 

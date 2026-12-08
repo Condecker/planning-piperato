@@ -504,6 +504,9 @@
   .owner{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);cursor:pointer}
   .owner.set{border-style:solid;border-color:var(--sky);color:var(--sky);background:var(--sky-pale)}
   .evtag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);background:var(--brass-pale);padding:2px 6px;border-radius:4px;cursor:pointer;border:none}
+  .evtag.vtag{color:var(--sky);background:var(--sky-pale)}
+  .tagfilter{width:auto;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 28px 6px 10px;border-radius:8px;background-position:right 9px center;color:var(--ink-soft)}
+  body.view-only .tagfilter{pointer-events:auto;background-color:var(--surface);border-color:var(--line)}
   .cu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
   .cu-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .cu-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .12s}
@@ -651,6 +654,13 @@
   .dperson div{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6}
   .dempty{font-family:var(--display);font-style:italic;font-size:13px;color:var(--ink-soft);padding:2px 2px 6px}
   #printday{display:none}
+  .dbtoast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);max-width:min(560px,92vw);background:#7a3d26;color:#fff;border-radius:11px;padding:11px 15px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.25s;z-index:200;cursor:pointer}
+  .dbtoast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .vsave{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);min-height:13px;margin-top:3px;text-align:right}
+  .vsave.ok{color:var(--olive)}
+  .vsave.bad{color:var(--clay)}
+  #addpayrow{flex-wrap:wrap}
+  #np-vendor{max-width:190px}
   .v2warn{background:#f6e7e2;border:1px solid var(--clay);color:#7a3d26;border-radius:11px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
 
   body.view-only .wo{display:none !important}
@@ -973,6 +983,8 @@
       <input id="np-amount" type="number" step="0.01" placeholder="amount">
       <select id="np-cur"><option value="EUR">€</option><option value="USD">$</option></select>
       <input id="np-due" type="date" class="tdate">
+      <select id="np-vendor" title="Vendor this payment is for"></select>
+      <input id="np-note" class="grow" placeholder="note (optional)">
       <button class="btn" id="np-add">+ Add</button>
     </div>
 
@@ -1049,10 +1061,30 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
    in-memory arrays are the working source of truth and stay updated by the
    handlers themselves. Errors log to console (RLS blocks writes when the user
    isn't signed in, which is expected behind the auth gate). */
-const _dbErr = op => ({error}) => { if (error) console.warn('[db]', op, error.message||error); };
+const _dbErr = op => ({error}) => { if (error) { console.warn('[db]', op, error.message||error); dbToast(op, error.message||String(error)); } return !error; };
+// Every failed write is shown on screen: nothing fails silently.
+var _toastT = null;
+function dbToast(op, msg){
+  let el = document.getElementById('dbtoast');
+  if (!el) { el = document.createElement('div'); el.id = 'dbtoast'; el.className = 'dbtoast'; el.setAttribute('role','alert'); document.body.appendChild(el); el.addEventListener('click', () => el.classList.remove('show')); }
+  const what = op.replace(/^save/, 'save ').replace(/^delete/, 'delete ').replace(/([A-Z])/g, ' $1').replace(/\s+/g, ' ').trim().toLowerCase();
+  el.textContent = "Couldn\u2019t " + what + ' \u2014 ' + msg + '. That change is not stored; try again.';
+  el.classList.add('show'); clearTimeout(_toastT); _toastT = setTimeout(() => el.classList.remove('show'), 9000);
+}
+// Unique across devices (bigint column): two people adding at once can't collide.
+function newTaskId(){ return Math.max(tasks.reduce((m,t) => Math.max(m, t.id), 0) + 1, Date.now()); }
+// A date input is only "real" once the year is fully typed.
+function okDate(v){ return v === '' || /^(19|20)\d\d-\d\d-\d\d$/.test(v); }
+// Background refreshes wait while someone is typing, so a re-render never wipes a field mid-edit.
+var _hydDeferred = false;
+function _editing(){
+  const a = document.activeElement;
+  return !!a && a !== document.body && a.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])');
+}
 /* _schemaV2 flips to false when supabase-features-v2.sql hasn't been run yet:
    saves then skip the new columns so the existing tabs keep working. */
 var _schemaV2 = true;
+var _schemaTags = true; // supabase-plan-tags.sql: tasks.vendor_id + payments.event_id
 const v2 = (row, extra) => _schemaV2 ? Object.assign(row, extra) : row;
 
 function saveGuest(g) {
@@ -1095,8 +1127,8 @@ function deleteDinnerTable(id) {
   db.from('dinner_tables').delete().eq('id', id).then(_dbErr('deleteDinnerTable'));
 }
 function saveVendor(v) {
-  if (_viewOnly) return;
-  db.from('vendors').upsert(v2({
+  if (_viewOnly) return Promise.resolve(true);
+  return db.from('vendors').upsert(v2({
     id: v.id, category: v.category ?? null, name: v.name ?? null, contact: v.contact ?? null,
     status: v.status || '', notes: v.notes || '',
     deposit_amount: v.deposit_amount ?? null,
@@ -1124,7 +1156,7 @@ function saveTask(t) {
     before_days: t.before ?? null,
     due_date: t.date ?? null,
     done: !!t.done, position: tasks.indexOf(t)
-  }, { owner: t.owner || null, event_id: t.event_id || null })).then(_dbErr('saveTask'));
+  }, Object.assign({ owner: t.owner || null, event_id: t.event_id || null }, _schemaTags ? { vendor_id: t.vendor_id || null } : {}))).then(_dbErr('saveTask'));
 }
 function deleteTask(id) {
   if (_viewOnly) return;
@@ -1160,7 +1192,8 @@ function savePayment(p) {
   db.from('payments').upsert(v2({ key: p.key, paid: !!p.paid }, {
     label: p.label || null, amount: p.amount ?? null, currency: p.currency || 'EUR',
     due_date: p.due_date || null, paid_date: p.paid_date || null, note: p.note || null,
-    vendor_id: p.vendor_id || null, position: payRecs.indexOf(p)
+    vendor_id: p.vendor_id || null, position: payRecs.indexOf(p),
+    ...(_schemaTags ? { event_id: p.event_id || null } : {})
   })).then(_dbErr('savePayment'));
 }
 function deletePayment(key) {
@@ -1172,7 +1205,7 @@ async function saveNote(body, event_id) {
   const { data, error } = await db.from('notes').insert(v2({
     body, author_email: _me?.email ?? null, author_id: _me?.id ?? null
   }, { event_id: event_id || null })).select().single();
-  if (error) { console.warn('[db] saveNote', error.message); return null; }
+  if (error) { console.warn('[db] saveNote', error.message); dbToast('saveNote', error.message); return null; }
   return data;
 }
 function deleteNote(id) {
@@ -1724,6 +1757,7 @@ let _me=null;
    at the top of the script. Kept so any stray reference doesn't throw. */
 function persist(){}
 async function hydrate(){
+  if (_booted && _editing()) { _hydDeferred = true; return; }
   try {
     const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir] = await Promise.all([
       db.from('guests').select('*').order('position'),
@@ -1744,8 +1778,10 @@ async function hydrate(){
       db.from('day_plans').select('*').order('date'),
       db.from('day_items').select('*').order('position')
     ]);
+    if (_booted && _editing()) { _hydDeferred = true; return; }
     // events missing ⇒ v2 migration not run yet: fall back to the legacy model
     _schemaV2 = !evr.error;
+    _schemaTags = _schemaV2 && !!(tr.data && tr.data.length && 'vendor_id' in tr.data[0]);
     const _warn = document.getElementById('v2warn');
     if (_warn) _warn.style.display = (_schemaV2 || _viewOnly) ? 'none' : 'block';
     if (rr.data && rr.data.length) {
@@ -1792,7 +1828,7 @@ async function hydrate(){
     }
     if (tr.data && tr.data.length) {
       tasks = tr.data.map(t => {
-        const o = {id:t.id, text:t.label, done:!!t.done, owner:t.owner||null, event_id:t.event_id||null, pos:t.position};
+        const o = {id:t.id, text:t.label, done:!!t.done, owner:t.owner||null, event_id:t.event_id||null, vendor_id:t.vendor_id||null, pos:t.position};
         if (t.due_date) o.date = t.due_date;
         else if (t.before_days != null) o.before = t.before_days;
         return o;
@@ -1813,7 +1849,7 @@ async function hydrate(){
             key: p.key, label: p.label || p.key, paid: !!p.paid,
             amount: p.amount != null ? Number(p.amount) : null, currency: p.currency || 'EUR',
             due_date: p.due_date || '', paid_date: p.paid_date || '', note: p.note || '',
-            vendor_id: p.vendor_id || null, position: p.position ?? 99
+            vendor_id: p.vendor_id || null, event_id: p.event_id || null, position: p.position ?? 99
           })).sort((a,b) => a.position - b.position)
         : legacyPayRecs();
     }
@@ -1899,6 +1935,10 @@ function subscribeRealtime() {
 // Coalesce bursts (e.g. "invite all" writes many rows) into one re-hydrate.
 let _hydT = null;
 function scheduleHydrate() { clearTimeout(_hydT); _hydT = setTimeout(hydrate, 250); }
+document.addEventListener('focusout', () => setTimeout(() => { if (_hydDeferred && !_editing()) { _hydDeferred = false; scheduleHydrate(); } }, 60));
+// Half-typed dates (year 0020 while typing 2028) never reach a save handler.
+document.addEventListener('change', e => { const t = e.target; if (t.type === 'date' && !okDate(t.value)) e.stopImmediatePropagation(); }, true);
+document.addEventListener('input',  e => { const t = e.target; if (t.type === 'date' && !okDate(t.value)) e.stopImmediatePropagation(); }, true);
 function unsubscribeRealtime() {
   _channels.forEach(c => db.removeChannel(c));
   _channels = [];
@@ -2561,6 +2601,7 @@ function renderVendors(){
           '<button class="mini' + (cur==='booked'?' on-vbook':'') + '" data-vact="status" data-vid="' + v.id + '" data-val="booked">Booked</button>' +
         '</div>' +
         '<textarea class="vnotes" data-vid="' + v.id + '" placeholder="Notes — quote, availability, vibe…">' + esc(v.notes||'') + '</textarea>' +
+        '<div class="vsave wo" id="vsave-' + esc(v.id) + '">' + (_vnPending && _vnPending[v.id] ? 'Unsaved\u2026' : '') + '</div>' +
         renderVendorPayments(v) +
         (_schemaV2 ? vendorCardExtras(v) : '') +
       '</div>';
@@ -2673,7 +2714,7 @@ document.getElementById('pane-vendors').addEventListener('click', e => {
 document.getElementById('pane-vendors').addEventListener('input', e => {
   if (e.target.classList.contains('vnotes')) {
     const v = vendorsCatalog.find(x => x.id === e.target.dataset.vid);
-    if (v) v.notes = e.target.value;
+    if (v) { v.notes = e.target.value; queueVendorNote(v); }
     return;
   }
   const pf = e.target.dataset.vpayfield;
@@ -2684,10 +2725,26 @@ document.getElementById('pane-vendors').addEventListener('input', e => {
     else v[pf] = e.target.value;
   }
 });
+/* Vendor notes autosave ~0.8s after typing stops, show their state, and are flushed before leaving. */
+var _vnPending = {};   // vendor id -> timer
+function vnStatus(id, txt, cls){ const el = document.getElementById('vsave-'+id); if (el) { el.textContent = txt; el.className = 'vsave wo' + (cls ? ' '+cls : ''); } }
+function queueVendorNote(v){
+  clearTimeout(_vnPending[v.id]); vnStatus(v.id, 'Unsaved\u2026');
+  _vnPending[v.id] = setTimeout(() => flushVendorNote(v.id), 800);
+}
+function flushVendorNote(id){
+  const v = vendorsCatalog.find(x => x.id === id); clearTimeout(_vnPending[id]); delete _vnPending[id];
+  if (!v) return;
+  vnStatus(id, 'Saving\u2026');
+  saveVendor(v).then(ok => { if (_vnPending[id]) return; vnStatus(id, ok ? 'Saved \u2713' : 'Not saved \u2014 edit to retry', ok ? 'ok' : 'bad'); });
+}
+window.addEventListener('pagehide', () => Object.keys(_vnPending).forEach(flushVendorNote));
+document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(_vnPending).forEach(flushVendorNote); });
+window.addEventListener('beforeunload', e => { if (Object.keys(_vnPending).length) { Object.keys(_vnPending).forEach(flushVendorNote); e.preventDefault(); e.returnValue = ''; } });
 document.getElementById('pane-vendors').addEventListener('change', e => {
   const v = vendorsCatalog.find(x => x.id === e.target.dataset.vid);
   if (!v) return;
-  if (e.target.classList.contains('vnotes')) { saveVendor(v); return; }
+  if (e.target.classList.contains('vnotes')) { flushVendorNote(v.id); return; }
   if (e.target.dataset.vpayp) {
     v[e.target.dataset.vpayp+'_paid'] = e.target.checked;
     saveVendor(v);
@@ -2873,11 +2930,63 @@ function sortbarHtml(which, cur){
     '<button class="gchip'+(cur==='due'?' active':'')+'" data-sort="'+which+'" data-val="due">By due date</button>' +
     '<button class="gchip'+(cur==='list'?' active':'')+'" data-sort="'+which+'" data-val="list">List order</button>' +
     '<span class="sb-gap"></span>' +
+    (which === 'ck' && _schemaV2 ? planTagFilterHtml() : '') +
     (which === 'ck' ? '<button class="gchip" data-ics="1" title="One calendar file with every dated item">Export deadlines (.ics)</button>' : '');
 }
+/* ---- Plan tags: to-dos + payments can carry an event and/or a vendor ---- */
+var _tagOpen = null;                                   // 'task:12' | 'pay:deposit'
+var _planTag = localStorage.getItem('pp_plantag') || ''; // '' | 'e:<event id>' | 'v:<vendor id>'
+function planTagMatch(x){
+  if (!_planTag) return true;
+  const id = _planTag.slice(2);
+  return _planTag[0] === 'e' ? x.event_id === id : x.vendor_id === id;
+}
+function planTagFilterHtml(){
+  const used = new Set(); tasks.concat(payRecs).forEach(x => { if (x.event_id) used.add('e:'+x.event_id); if (x.vendor_id) used.add('v:'+x.vendor_id); });
+  if (_planTag && !used.has(_planTag)) _planTag = '';
+  const evOpts = events.slice().sort(evSort).filter(e => used.has('e:'+e.id)).map(e => '<option value="e:'+esc(e.id)+'"'+(_planTag==='e:'+e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('');
+  const vOpts = vendorsCatalog.filter(v => used.has('v:'+v.id)).map(v => '<option value="v:'+esc(v.id)+'"'+(_planTag==='v:'+v.id?' selected':'')+'>'+esc(v.name)+'</option>').join('');
+  if (!evOpts && !vOpts) return '';
+  return '<select class="tagfilter" data-plantag="1"><option value="">All tags</option>' +
+    (evOpts ? '<optgroup label="Events">'+evOpts+'</optgroup>' : '') + (vOpts ? '<optgroup label="Vendors">'+vOpts+'</optgroup>' : '') + '</select>';
+}
+function tagChipsHtml(key, eventId, vendorId){
+  const ev = eventId ? events.find(e => e.id === eventId) : null;
+  const v = vendorId ? vendorsCatalog.find(x => x.id === vendorId) : null;
+  return (ev ? '<button class="evtag" data-goevent="'+esc(ev.id)+'" title="Open event">'+esc(evShort(ev))+'</button>' : '') +
+    (v ? '<button class="evtag vtag" data-govendor="'+esc(v.id)+'" title="Open vendor">'+esc(v.name)+'</button>' : '') +
+    (_schemaTags ? '<button class="owner wo" data-tagopen="'+esc(key)+'" title="Tag with an event or vendor">'+(ev || v ? 'edit tags' : '+ tag')+'</button>' : '');
+}
+function tagEditorHtml(key, eventId, vendorId){
+  if (!_schemaTags || _tagOpen !== key) return '';
+  return '<div class="minirow">' +
+    '<select data-tagf="event_id" data-tagkey="'+esc(key)+'"><option value="">\u2014 no event \u2014</option>' +
+      events.slice().sort(evSort).map(e => '<option value="'+esc(e.id)+'"'+(e.id===eventId?' selected':'')+'>'+esc(e.name)+'</option>').join('') + '</select>' +
+    '<select data-tagf="vendor_id" data-tagkey="'+esc(key)+'">'+vendorOptions(vendorId).replace('\u2014 none \u2014', '\u2014 no vendor \u2014')+'</select>' +
+    '<button class="linkbtn" data-tagopen="'+esc(key)+'">done</button></div>';
+}
+function tagTarget(key){
+  const i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
+  return kind === 'task' ? {kind, item: tasks.find(t => t.id === Number(id))} : {kind, item: payRecs.find(p => p.key === id)};
+}
+document.addEventListener('click', e => {
+  const to = e.target.closest('[data-tagopen]');
+  if (to) { _tagOpen = _tagOpen === to.dataset.tagopen ? null : to.dataset.tagopen; refreshDeadlines(); return; }
+  const gv = e.target.closest('[data-govendor]');
+  if (gv) { goTab('vendors'); setTimeout(() => { const el = document.getElementById('vc-'+gv.dataset.govendor); if (el) flashEl(el); }, 40); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.plantag) { _planTag = t.value; localStorage.setItem('pp_plantag', _planTag); renderChecklist(); renderPayments(); return; }
+  if (!t.dataset.tagf) return;
+  const {kind, item} = tagTarget(t.dataset.tagkey); if (!item) return;
+  item[t.dataset.tagf] = t.value || null;
+  if (kind === 'task') saveTask(item); else savePayment(item);
+  refreshDeadlines();
+});
+
 function taskRowHtml(t, inEvent){
   const d = taskDate(t);
-  const ev = (!inEvent && t.event_id) ? events.find(e => e.id === t.event_id) : null;
   return '<div class="task'+(t.done?' done':'')+rowUrg(d, t.done)+'" id="ck-'+t.id+'">' +
     '<button class="tcheck" data-ck="toggle" data-id="'+t.id+'">'+(t.done?'\u2713':'')+'</button>' +
     '<div class="tbody"><div class="ttext">'+esc(t.text)+'</div>' +
@@ -2885,20 +2994,20 @@ function taskRowHtml(t, inEvent){
         '<input type="date" class="tdate" data-ck="date" data-id="'+t.id+'" value="'+esc(d)+'" title="Due date">' +
         dlChip(d, t.done) +
         '<button class="owner'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">'+(t.owner ? esc(t.owner) : '+ owner')+'</button>' +
-        (ev ? '<button class="evtag" data-goevent="'+esc(ev.id)+'" title="Open event">'+esc(evShort(ev))+'</button>' : '') +
-      '</div></div>' +
+        tagChipsHtml('task:'+t.id, inEvent ? null : t.event_id, t.vendor_id) +
+      '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id) + '</div>' +
     '<button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';
 }
 function renderChecklist(){
   renderHome();
   renderComingUp();
   document.getElementById('cksort').innerHTML = sortbarHtml('ck', _ckSort);
-  const list = _ckSort === 'due' ? tasks.slice().sort(byDateThen(taskDate)) : tasks.slice();
+  const list = (_ckSort === 'due' ? tasks.slice().sort(byDateThen(taskDate)) : tasks.slice()).filter(planTagMatch);
   const done = tasks.filter(t => t.done).length;
   const next = tasks.filter(t => !t.done && taskDate(t)).sort(byDateThen(taskDate))[0];
   document.getElementById('cksum').innerHTML = '<b>'+done+'</b> of '+tasks.length+' done' +
     (next ? ' \u00b7 next: '+esc(next.text)+' ('+fmtYmd(taskDate(next))+')' : (done === tasks.length ? ' \u00b7 all done \u2713' : ''));
-  document.getElementById('checklist').innerHTML = list.map(t => taskRowHtml(t, false)).join('');
+  document.getElementById('checklist').innerHTML = list.map(t => taskRowHtml(t, false)).join('') || (_planTag ? '<div class="dempty">No to-dos with this tag.</div>' : '');
 }
 
 /* ============ PLAN · payments ============ */
@@ -2918,11 +3027,12 @@ function payAmount(p, calc){
 }
 function renderPayments(){
   renderHome();
+  fillPayVendorSelect();
   renderComingUp();
   const calc = calcPay();
   document.getElementById('paysort').innerHTML = _schemaV2 ? sortbarHtml('pay', _paySort) : '';
   document.getElementById('addpayrow').style.display = _schemaV2 ? '' : 'none';
-  const list = _paySort === 'due' ? payRecs.slice().sort(byDateThen(p => p.due_date)) : payRecs.slice();
+  const list = (_paySort === 'due' ? payRecs.slice().sort(byDateThen(p => p.due_date)) : payRecs.slice()).filter(planTagMatch);
   let sched = 0, paid = 0, variable = 0;
   const rows = list.map(p => {
     const a = payAmount(p, calc);
@@ -2930,7 +3040,7 @@ function renderPayments(){
     if (usdv != null) { sched += usdv; if (p.paid) paid += usdv; } else variable++;
     const vend = p.vendor_id ? vendorsCatalog.find(v => v.id === p.vendor_id) : null;
     const k = esc(p.key);
-    const meta = [p.note, vend && vend.id !== VENUE_ID ? vend.name : ''].filter(Boolean).map(esc).join(' \u00b7 ') +
+    const meta = [p.note].filter(Boolean).map(esc).join(' \u00b7 ') +
       (p.paid && p.paid_date ? ' \u00b7 paid '+fmtYmd(p.paid_date) : '');
     const edit = _schemaV2 ? '<div class="payedit">' +
         '<input type="date" class="tdate" data-payf="due_date" data-key="'+k+'" value="'+esc(p.due_date||'')+'" title="Due date">' +
@@ -2941,7 +3051,7 @@ function renderPayments(){
       '</div>' : '';
     return '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="pay-'+k+'">' +
       '<button class="paychk" data-pay="'+k+'">'+(p.paid?'\u2713':'')+'</button>' +
-      '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'</div>' +
+      '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'<div class="tmeta">'+tagChipsHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>'+tagEditorHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>' +
       '<div class="payright"><div class="payamt">'+(a ? fmtNative(a.amt, a.cur) : 'variable')+'</div>' +
         (a && a.cur !== 'USD' ? '<div class="payusd">\u2248 '+usd0(usdv)+'</div>' : '') + '</div>' +
     '</div>';
@@ -3164,20 +3274,25 @@ function refreshDeadlines(){ renderChecklist(); renderPayments(); if (_tlMode ==
 document.getElementById('addtask').addEventListener('click', () => {
   const i = document.getElementById('newtask'), n = i.value.trim(); if (!n) return;
   const d = document.getElementById('newtaskdate').value || null;
-  const id = tasks.reduce((m,t) => Math.max(m, t.id), 0) + 1;
+  const id = newTaskId();
   const nt = {id, text:n, date:d || undefined, done:false, owner:null, event_id:null};
   tasks.push(nt); i.value = ''; document.getElementById('newtaskdate').value = '';
   saveTask(nt); renderChecklist();
 });
 document.getElementById('newtask').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addtask').click(); });
+function fillPayVendorSelect(){
+  const s = document.getElementById('np-vendor'); if (!s || s === document.activeElement) return;
+  const cur = s.value; s.innerHTML = vendorOptions(cur).replace('\u2014 none \u2014', 'vendor (optional)'); s.value = cur;
+}
 document.getElementById('np-add').addEventListener('click', () => {
   const label = document.getElementById('np-label').value.trim(); if (!label) return;
   const amtRaw = document.getElementById('np-amount').value;
   const p = {key:'p-'+Date.now().toString(36), label, paid:false, amount:amtRaw === '' ? null : Number(amtRaw),
              currency:document.getElementById('np-cur').value, due_date:document.getElementById('np-due').value || '',
-             paid_date:'', note:'', vendor_id:null, position:payRecs.length};
+             paid_date:'', note:document.getElementById('np-note').value.trim(), vendor_id:document.getElementById('np-vendor').value || null,
+             position:payRecs.length};
   payRecs.push(p); savePayment(p);
-  ['np-label','np-amount','np-due'].forEach(id => document.getElementById(id).value = '');
+  ['np-label','np-amount','np-due','np-note','np-vendor'].forEach(id => document.getElementById(id).value = '');
   renderPayments();
 });
 
@@ -3256,7 +3371,7 @@ document.getElementById('pane-plan').addEventListener('click', e => {
   if (dm) {
     const it = dayItems.find(i => i.id === dm.dataset.dimirror); if (!it) return;
     const ev = events.find(x => x.date === _dayDate);
-    const id = tasks.reduce((m,t) => Math.max(m, t.id), 0) + 1;
+    const id = newTaskId();
     const nt = {id, text:it.title || 'Day-of task', date:_dayDate, done:!!it.done, owner:null, event_id:ev ? ev.id : null};
     tasks.push(nt); saveTask(nt); it.task_id = id; saveDayItem(it); refreshDeadlines(); return;
   }
@@ -3445,10 +3560,12 @@ document.getElementById('pane-events').addEventListener('click', async e => {
   const ev = _eventOpen && events.find(x => x.id === _eventOpen);
   if (!ev) return;
   if (t.closest('[data-evtaskadd]')) {
-    const text = document.getElementById('et-text').value.trim(); if (!text) return;
-    const id = tasks.reduce((m,x) => Math.max(m, x.id), 0) + 1;
-    const nt = {id, text, date:document.getElementById('et-date').value || undefined, done:false, owner:null, event_id:ev.id};
-    tasks.push(nt); saveTask(nt); refreshDeadlines(); return;
+    const ti = document.getElementById('et-text'), text = ti.value.trim();
+    if (!text) { ti.focus(); return; }
+    const nt = {id:newTaskId(), text, date:document.getElementById('et-date').value || undefined, done:false, owner:null, event_id:ev.id};
+    tasks.push(nt); saveTask(nt); refreshDeadlines();
+    const ti2 = document.getElementById('et-text'); if (ti2) { ti2.value = ''; ti2.focus(); }
+    return;
   }
   const vd = t.closest('[data-evvdel]');
   if (vd) { eventVendors = eventVendors.filter(x => !(x.event_id === ev.id && x.vendor_id === vd.dataset.evvdel)); deleteEventVendor(ev.id, vd.dataset.evvdel); renderEvents(); return; }
@@ -3467,7 +3584,7 @@ document.getElementById('pane-events').addEventListener('click', async e => {
     return;
   }
   const nd = t.closest('.ndel');
-  if (nd) { const id = Number(nd.dataset.nid); notes = notes.filter(n => n.id !== id); deleteNote(id); renderNotes(); renderEvents(); return; }
+  if (nd) { removeNote(Number(nd.dataset.nid)); renderEvents(); return; }
   const dl = t.closest('[data-evdelete]');
   if (dl) {
     if (!confirm('Delete “'+ev.name+'”? Its invitations and vendor links go with it; its to-dos, notes and expenses stay but lose the event tag.')) return;
@@ -3483,6 +3600,9 @@ document.getElementById('pane-events').addEventListener('toggle', e => { if (e.t
 document.getElementById('pane-events').addEventListener('input', e => {
   const ev = _eventOpen && events.find(x => x.id === _eventOpen);
   if (ev && (e.target.dataset.ev === 'name' || e.target.dataset.ev === 'description' || e.target.dataset.ev === 'venue_note')) ev[e.target.dataset.ev] = e.target.value;
+});
+document.getElementById('pane-events').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'et-text') { e.preventDefault(); const b = document.querySelector('#pane-events [data-evtaskadd]'); if (b) b.click(); }
 });
 document.getElementById('pane-events').addEventListener('change', e => {
   const t = e.target;
@@ -3826,11 +3946,15 @@ document.getElementById('newnote').addEventListener('keydown',e=>{
 });
 document.getElementById('pane-notes').addEventListener('click',e=>{
   const b=e.target.closest('.ndel');if(!b)return;
-  const id=Number(b.dataset.nid);
-  notes=notes.filter(n=>n.id!==id);
-  deleteNote(id);
-  renderNotes();
+  removeNote(Number(b.dataset.nid));
 });
+// Deletes by id only, after showing exactly which note it is.
+function removeNote(id){
+  const n = notes.find(x => x.id === id); if (!n) return;
+  const snip = n.body.length > 140 ? n.body.slice(0, 140) + '\u2026' : n.body;
+  if (!confirm('Delete this note?\n\n\u201c' + snip + '\u201d')) return;
+  notes = notes.filter(x => x.id !== id); deleteNote(id); renderNotes();
+}
 
 
 /* ============ ACTUALS ============

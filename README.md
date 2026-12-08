@@ -130,3 +130,7 @@ If the app loads before the migration has run, it shows a banner and keeps every
 
 1. Supabase dashboard → **Authentication → Users → Add user → Create new user**.
 2. Share the URL + email + password. That's it. RLS lets any authenticated user read/write; no other config needed.
+
+### Plan tags migration
+
+Run `supabase-plan-tags.sql` once in the Supabase SQL editor. It adds `tasks.vendor_id` and `payments.event_id` so Plan to-dos and payments can be tagged with an event and/or a vendor. Until it is run, the tag buttons stay hidden and everything else keeps working.

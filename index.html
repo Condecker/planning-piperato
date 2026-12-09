@@ -1537,7 +1537,7 @@ function compute(){
   if(cer>0)rows.push({l:'Ceremony',d:state.ceremony==='catholic'?'off-site church + transport (est.)':(state.ceremony==='civil'?'on-site + town-hall fee (est.)':'on-site package'+(state.olive==='on'?' + olive grove':'')),amt:cer});
   if(bar>0)rows.push({l:ab.label,d:(ab.extra&&g>80)?('incl. '+(g-80)+' over 80'):'',amt:bar});
   if(wel>0)rows.push({l:'Welcome · '+A_WLABEL[state.welcome],d:'estimate',amt:wel});
-  if(bru>0)rows.push({l:'Farewell BBQ brunch',d:'estimate',amt:bru});
+  if(bru>0)rows.push({l:'Farewell · Pool brunch',d:'estimate',amt:bru});
   if(ext>0)rows.push({l:'Late-party extension',d:'+'+state.ext+'h @ €500/h',amt:ext});
   ex.forEach(x=>rows.push(x));
   rows.push({l:'Vendor meals',d:'~4 @ 50% of menu',amt:ven});

@@ -36,6 +36,15 @@ create index if not exists photos_event_idx  on photos(event_id);
 create index if not exists photos_vendor_idx on photos(vendor_id);
 
 -- ─────────────────────────────────────────────
+-- 2b · category tags: tag a to-do / payment / expense / day item with a vendor
+--      category ("Florist") before anyone in that category is booked.
+-- ─────────────────────────────────────────────
+alter table tasks      add column if not exists vendor_category text;
+alter table payments   add column if not exists vendor_category text;
+alter table line_items add column if not exists vendor_category text;
+alter table day_items  add column if not exists vendor_category text;
+
+-- ─────────────────────────────────────────────
 -- 3 · RLS (anon can view, signed-in can do everything) + realtime
 -- ─────────────────────────────────────────────
 do $$

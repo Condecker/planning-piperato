@@ -514,6 +514,7 @@
   body.view-only select.ownersel{background-image:none;padding-right:7px}
   .evtag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);background:var(--brass-pale);padding:2px 6px;border-radius:4px;cursor:pointer;border:none}
   .evtag.vtag{color:var(--sky);background:var(--sky-pale)}
+  .evtag.catag{background:transparent;border:1px dashed var(--sky);cursor:default}
   .tagfilter{width:auto;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 28px 6px 10px;border-radius:8px;background-position:right 9px center;color:var(--ink-soft)}
   body.view-only .tagfilter{pointer-events:auto;background-color:var(--surface);border-color:var(--line)}
   /* ---- hub pages ---- */
@@ -1246,7 +1247,7 @@ function saveTask(t) {
     before_days: t.before ?? null,
     due_date: t.date ?? null,
     done: !!t.done, position: tasks.indexOf(t)
-  }, Object.assign({ owner: t.owner || null, event_id: t.event_id || null }, _schemaTags ? { vendor_id: t.vendor_id || null } : {}))).then(_dbErr('saveTask'));
+  }, Object.assign({ owner: t.owner || null, event_id: t.event_id || null }, _schemaTags ? { vendor_id: t.vendor_id || null } : {}, _schemaVcat ? { vendor_category: t.vendor_category || null } : {}))).then(_dbErr('saveTask'));
 }
 function deleteTask(id) {
   if (_viewOnly) return;
@@ -1283,6 +1284,7 @@ function savePayment(p) {
     label: p.label || null, amount: p.amount ?? null, currency: p.currency || 'EUR',
     due_date: p.due_date || null, paid_date: p.paid_date || null, note: p.note || null,
     vendor_id: p.vendor_id || null, position: payRecs.indexOf(p),
+    ...(_schemaVcat ? { vendor_category: p.vendor_category || null } : {}),
     ...(_schemaTags ? { event_id: p.event_id || null } : {})
   })).then(_dbErr('savePayment'));
 }
@@ -1315,7 +1317,7 @@ async function saveLineItem(item) {
     spent_on: item.spent_on || null,
     notes: item.notes || null
   };
-  v2(payload, { vendor_id: item.vendor_id || null, event_id: item.event_id || null });
+  v2(payload, Object.assign({ vendor_id: item.vendor_id || null, event_id: item.event_id || null }, _schemaVcat ? { vendor_category: item.vendor_category || null } : {}));
   if (item.id) {
     payload.position = lineItems.indexOf(item);
     const { error } = await db.from('line_items').update(payload).eq('id', item.id);
@@ -1390,6 +1392,7 @@ function saveDayItem(it) {
     location: it.location || null, people: it.people || [], vendor_id: it.vendor_id || null,
     type: it.type || 'timeline', done: !!it.done, task_id: it.task_id ?? null, position: it.position ?? null
   };
+  if (_schemaVcat) row.vendor_category = it.vendor_category || null;
   // A brand-new day's plan row must exist before its first item lands.
   const plan = dayPlans.find(p => p.id === it.day_id);
   (plan && plan._pending ? plan._pending : Promise.resolve())
@@ -1888,6 +1891,7 @@ async function hydrate(){
     // events missing ⇒ v2 migration not run yet: fall back to the legacy model
     _schemaV2 = !evr.error;
     _schemaTags = _schemaV2 && !!(tr.data && tr.data.length && 'vendor_id' in tr.data[0]);
+    _schemaVcat = _schemaTags && !!(tr.data && tr.data.length && 'vendor_category' in tr.data[0]);
     const _warn = document.getElementById('v2warn');
     if (_warn) _warn.style.display = (_schemaV2 || _viewOnly) ? 'none' : 'block';
     if (rr.data && rr.data.length) {
@@ -1934,7 +1938,7 @@ async function hydrate(){
     }
     if (tr.data && tr.data.length) {
       tasks = tr.data.map(t => {
-        const o = {id:t.id, text:t.label, done:!!t.done, owner:t.owner||null, event_id:t.event_id||null, vendor_id:t.vendor_id||null, pos:t.position};
+        const o = {id:t.id, text:t.label, done:!!t.done, owner:t.owner||null, event_id:t.event_id||null, vendor_id:t.vendor_id||null, vendor_category:t.vendor_category||null, pos:t.position};
         if (t.due_date) o.date = t.due_date;
         else if (t.before_days != null) o.before = t.before_days;
         return o;
@@ -1955,7 +1959,7 @@ async function hydrate(){
             key: p.key, label: p.label || p.key, paid: !!p.paid,
             amount: p.amount != null ? Number(p.amount) : null, currency: p.currency || 'EUR',
             due_date: p.due_date || '', paid_date: p.paid_date || '', note: p.note || '',
-            vendor_id: p.vendor_id || null, event_id: p.event_id || null, position: p.position ?? 99
+            vendor_id: p.vendor_id || null, vendor_category: p.vendor_category || null, event_id: p.event_id || null, position: p.position ?? 99
           })).sort((a,b) => a.position - b.position)
         : legacyPayRecs();
     }
@@ -1975,7 +1979,7 @@ async function hydrate(){
         category:x.category, paid_by:x.paid_by, paid_by_name:x.paid_by_name,
         solo: !!x.solo,
         spent_on:x.spent_on, notes:x.notes,
-        vendor_id:x.vendor_id||null, event_id:x.event_id||null
+        vendor_id:x.vendor_id||null, vendor_category:x.vendor_category||null, event_id:x.event_id||null
       }));
     }
     if (_schemaV2) {
@@ -1996,7 +2000,7 @@ async function hydrate(){
       if (dir.data) dayItems = dir.data.map(i => ({
         id:i.id, day_id:i.day_id, time:(i.time||'').slice(0,5), time_label:i.time_label||'', end_time:(i.end_time||'').slice(0,5),
         title:i.title||'', detail:i.detail||'', location:i.location||'', people:i.people||[],
-        vendor_id:i.vendor_id||null, type:i.type||'timeline', done:!!i.done, task_id:i.task_id, position:i.position
+        vendor_id:i.vendor_id||null, vendor_category:i.vendor_category||null, type:i.type||'timeline', done:!!i.done, task_id:i.task_id, position:i.position
       }));
     }
   } catch (e) {
@@ -2993,7 +2997,7 @@ function effStay(g){ return g.room != null ? 'on_site' : (g.stay || null); }
 function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'event'; }
 function eventActualItems(eid){
   const vids = new Set(eventVendors.filter(x => x.event_id === eid).map(x => x.vendor_id));
-  return lineItems.filter(i => i.event_id === eid || (i.vendor_id && vids.has(i.vendor_id)));
+  return lineItems.filter(i => i.event_id === eid || (effVid(i) && vids.has(effVid(i))));
 }
 const sumUsdItems = arr => arr.reduce((s,i) => s + toUsd(Number(i.amount||0), i.currency), 0);
 function headcountForPerGuest(){ const n = attendingCount('wedding'); return n > 0 ? {n, real:true} : {n:70, real:false}; }
@@ -3005,7 +3009,7 @@ function vendorBudgetNative(v){
   return null;
 }
 function vendorQuoteNative(v){ return v.quoted_amount != null ? {amt:v.quoted_amount, cur:v.quoted_currency || 'EUR'} : null; }
-function vendorActualUsd(v){ return sumUsdItems(lineItems.filter(i => i.vendor_id === v.id)); }
+function vendorActualUsd(v){ return sumUsdItems(lineItems.filter(i => effVid(i) === v.id)); }
 function usd0(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
 function moneyCell(label, main, sub, cls){
   return '<div class="m'+(cls?' '+cls:'')+'"><div class="m-l">'+label+'</div><div class="m-v">'+main+'</div>'+(sub?'<div class="m-s">'+sub+'</div>':'')+'</div>';
@@ -3054,30 +3058,32 @@ var _planTag = localStorage.getItem('pp_plantag') || ''; // '' | 'e:<event id>' 
 function planTagMatch(x){
   if (!_planTag) return true;
   const id = _planTag.slice(2);
-  return _planTag[0] === 'e' ? x.event_id === id : x.vendor_id === id;
+  return _planTag[0] === 'e' ? x.event_id === id : _planTag[0] === 'c' ? (!effVid(x) && x.vendor_category === id) : effVid(x) === id;
 }
 function planTagFilterHtml(){
-  const used = new Set(); tasks.concat(payRecs).forEach(x => { if (x.event_id) used.add('e:'+x.event_id); if (x.vendor_id) used.add('v:'+x.vendor_id); });
+  const used = new Set(); tasks.concat(payRecs).forEach(x => { if (x.event_id) used.add('e:'+x.event_id); const vid = effVid(x); if (vid) used.add('v:'+vid); else if (x.vendor_category) used.add('c:'+x.vendor_category); });
   if (_planTag && !used.has(_planTag)) _planTag = '';
   const evOpts = events.slice().sort(evSort).filter(e => used.has('e:'+e.id)).map(e => '<option value="e:'+esc(e.id)+'"'+(_planTag==='e:'+e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('');
   const vOpts = vendorsCatalog.filter(v => used.has('v:'+v.id)).map(v => '<option value="v:'+esc(v.id)+'"'+(_planTag==='v:'+v.id?' selected':'')+'>'+esc(v.name)+'</option>').join('');
-  if (!evOpts && !vOpts) return '';
+  const cOpts = [...used].filter(k => k[0] === 'c').map(k => k.slice(2)).sort().map(c => '<option value="c:'+esc(c)+'"'+(_planTag==='c:'+c?' selected':'')+'>'+esc(c)+' (not booked)</option>').join('');
+  if (!evOpts && !vOpts && !cOpts) return '';
   return '<select class="tagfilter" data-plantag="1"><option value="">All tags</option>' +
-    (evOpts ? '<optgroup label="Events">'+evOpts+'</optgroup>' : '') + (vOpts ? '<optgroup label="Vendors">'+vOpts+'</optgroup>' : '') + '</select>';
+    (evOpts ? '<optgroup label="Events">'+evOpts+'</optgroup>' : '') + (vOpts ? '<optgroup label="Vendors">'+vOpts+'</optgroup>' : '') + (cOpts ? '<optgroup label="Not booked yet">'+cOpts+'</optgroup>' : '') + '</select>';
 }
-function tagChipsHtml(key, eventId, vendorId){
+function tagChipsHtml(key, eventId, vendorId, vcat){
   const ev = eventId ? events.find(e => e.id === eventId) : null;
-  const v = vendorId ? vendorsCatalog.find(x => x.id === vendorId) : null;
+  const v = tagVendor({vendor_id:vendorId, vendor_category:vcat});
   return (ev ? '<button class="evtag" data-goevent="'+esc(ev.id)+'" title="Open event">'+esc(evShort(ev))+'</button>' : '') +
-    (v ? '<button class="evtag vtag" data-govendor="'+esc(v.id)+'" title="Open vendor">'+esc(v.name)+'</button>' : '') +
+    (v ? (v.pseudo ? '<span class="evtag vtag catag" title="No '+esc(v.name)+' booked yet">'+esc(v.name)+'</span>'
+                   : '<button class="evtag vtag" data-govendor="'+esc(v.id)+'" title="Open vendor">'+esc(v.name)+'</button>') : '') +
     (_schemaTags ? '<button class="owner wo" data-tagopen="'+esc(key)+'" title="Tag with an event or vendor">'+(ev || v ? 'edit tags' : '+ tag')+'</button>' : '');
 }
-function tagEditorHtml(key, eventId, vendorId){
+function tagEditorHtml(key, eventId, vendorId, vcat){
   if (!_schemaTags || _tagOpen !== key) return '';
   return '<div class="minirow">' +
     '<select data-tagf="event_id" data-tagkey="'+esc(key)+'"><option value="">\u2014 no event \u2014</option>' +
       events.slice().sort(evSort).map(e => '<option value="'+esc(e.id)+'"'+(e.id===eventId?' selected':'')+'>'+esc(e.name)+'</option>').join('') + '</select>' +
-    '<select data-tagf="vendor_id" data-tagkey="'+esc(key)+'">'+vendorOptions(vendorId).replace('\u2014 none \u2014', '\u2014 no vendor \u2014')+'</select>' +
+    '<select data-tagf="vendor_id" data-tagkey="'+esc(key)+'">'+vendorOptions(effVid({vendor_id:vendorId, vendor_category:vcat}), vcat).replace('\u2014 none \u2014', '\u2014 no vendor \u2014')+'</select>' +
     '<button class="linkbtn" data-tagopen="'+esc(key)+'">done</button></div>';
 }
 function tagTarget(key){
@@ -3095,7 +3101,7 @@ document.addEventListener('change', e => {
   if (t.dataset.plantag) { _planTag = t.value; localStorage.setItem('pp_plantag', _planTag); renderChecklist(); renderPayments(); return; }
   if (!t.dataset.tagf) return;
   const {kind, item} = tagTarget(t.dataset.tagkey); if (!item) return;
-  item[t.dataset.tagf] = t.value || null;
+  if (t.dataset.tagf === 'vendor_id') setVendorVal(item, t.value); else item[t.dataset.tagf] = t.value || null;
   if (kind === 'task') saveTask(item); else savePayment(item);
   refreshDeadlines();
 });
@@ -3110,9 +3116,9 @@ function taskRowHtml(t, inEvent){
         dlChip(d, t.done) +
         '<select class="owner ownersel'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">' +
           OWNERS.map(o => '<option value="'+(o||'')+'"'+((t.owner||null)===o?' selected':'')+'>'+(o ? esc(o) : 'owner')+'</option>').join('') + '</select>' +
-        tagChipsHtml('task:'+t.id, inEvent === true || inEvent === 'event' ? null : t.event_id, inEvent === 'vendor' ? null : t.vendor_id) +
+        tagChipsHtml('task:'+t.id, inEvent === true || inEvent === 'event' ? null : t.event_id, inEvent === 'vendor' ? null : t.vendor_id, inEvent === 'vendor' ? null : t.vendor_category) +
         (_schemaHubs && !t.done ? '<button class="owner wo" data-ckdecide="'+t.id+'" title="Record the outcome as a decision and check this off">mark decided</button>' : '') +
-      '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id) + (_decidingTask === t.id ? decidePromptHtml(t) : '') + '</div>' +
+      '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id, t.vendor_category) + (_decidingTask === t.id ? decidePromptHtml(t) : '') + '</div>' +
     '<button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';
 }
 function renderChecklist(){
@@ -3175,7 +3181,7 @@ function payRowHtml(p, calc, idp){
       '</div>' : '';
     return {usd: usdv, html: '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="'+idp+k+'">' +
       '<button class="paychk" data-pay="'+k+'">'+(p.paid?'\u2713':'')+'</button>' +
-      '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'<div class="tmeta">'+tagChipsHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>'+tagEditorHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>' +
+      '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'<div class="tmeta">'+tagChipsHtml('pay:'+p.key, p.event_id, p.vendor_id, p.vendor_category)+'</div>'+tagEditorHtml('pay:'+p.key, p.event_id, p.vendor_id, p.vendor_category)+'</div>' +
       '<div class="payright"><div class="payamt">'+(a ? fmtNative(a.amt, a.cur) : 'variable')+'</div>' +
         (a && a.cur !== 'USD' ? '<div class="payusd">\u2248 '+usd0(usdv)+'</div>' : '') + '</div>' +
     '</div>'};
@@ -3295,14 +3301,33 @@ function dayDates(){
 }
 // Only officially booked vendors are offered by name. A record already pointing at
 // an unbooked vendor keeps it (shown as "not booked") so nothing is lost silently.
+/* Category tags: an item can be tagged with a vendor category ("Florist") before any
+   florist is booked. Once exactly one vendor in that category is booked, the tag
+   resolves to that vendor everywhere (chips, hubs, actuals). */
+var _schemaVcat = true;
+function catVendor(cat){ const b = vendorsCatalog.filter(v => v.status === 'booked' && v.category === cat); return b.length === 1 ? b[0] : null; }
+function effVid(x){ return (x && (x.vendor_id || (x.vendor_category ? (catVendor(x.vendor_category) || {}).id || null : null))) || null; }
+function tagVendor(x){
+  const id = effVid(x); if (id) return vendorsCatalog.find(v => v.id === id) || null;
+  return x && x.vendor_category ? {id:null, name:x.vendor_category, category:x.vendor_category, pseudo:true} : null;
+}
+function setVendorVal(o, val){
+  if (val && val.startsWith('cat:')) { o.vendor_id = null; o.vendor_category = val.slice(4); }
+  else { o.vendor_id = val || null; o.vendor_category = null; }
+}
+function openCategories(){ return allCategories().filter(c => !vendorsCatalog.some(v => v.status === 'booked' && v.category === c)); }
 function bookedVendors(){ return vendorsCatalog.filter(v => v.status === 'booked').sort((a,b) => a.name.localeCompare(b.name)); }
-function vendorOptions(sel){
+function vendorOptions(sel, selCat){
   const keep = sel ? vendorsCatalog.find(v => v.id === sel && v.status !== 'booked') : null;
   const vs = bookedVendors().concat(keep ? [Object.assign({}, keep, {category: keep.category + ' \u00b7 not booked'})] : []);
-  return '<option value="">\u2014 none \u2014</option>' + vs.map(v => '<option value="'+esc(v.id)+'"'+(v.id===sel?' selected':'')+'>'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('');
+  const cats = _schemaVcat ? openCategories() : [];
+  return '<option value="">\u2014 none \u2014</option>' +
+    (cats.length ? '<optgroup label="Booked">' : '') +
+    vs.map(v => '<option value="'+esc(v.id)+'"'+(v.id===sel?' selected':'')+'>'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('') +
+    (cats.length ? '</optgroup><optgroup label="Not booked yet">' + cats.map(c => '<option value="cat:'+esc(c)+'"'+(!sel && selCat===c?' selected':'')+'>'+esc(c)+'</option>').join('') + '</optgroup>' : '');
 }
 function dayItemHtml(it){
-  const v = it.vendor_id ? vendorsCatalog.find(x => x.id === it.vendor_id) : null;
+  const v = tagVendor(it);
   const done = itemDone(it);
   const t = itemTime(it) + (it.end_time ? '\u2013'+fmt12(it.end_time) : '');
   const title = it.type === 'vendor_call' && v ? esc(v.name) + (it.title ? ' \u2014 '+esc(it.title) : '') : (esc(it.title) || '<span style="color:var(--ink-soft)">Untitled</span>');
@@ -3325,7 +3350,7 @@ function dayItemHtml(it){
       f('Time label (optional)', '<input data-di="time_label" data-iid="'+it.id+'" value="'+esc(it.time_label)+'" placeholder="e.g. Morning">') +
       f('Title', '<input data-di="title" data-iid="'+it.id+'" value="'+esc(it.title)+'" placeholder="'+(it.type==='vendor_call'?'What they\u2019re doing':'What happens')+'">', true) +
       f('Location', '<input data-di="location" data-iid="'+it.id+'" value="'+esc(it.location)+'">') +
-      f('Vendor', '<select data-di="vendor_id" data-iid="'+it.id+'">'+vendorOptions(it.vendor_id)+'</select>') +
+      f('Vendor', '<select data-di="vendor_id" data-iid="'+it.id+'">'+vendorOptions(effVid(it), it.vendor_category)+'</select>') +
       f('People (comma-separated)', '<input data-di="people" data-iid="'+it.id+'" value="'+esc(it.people.join(', '))+'" placeholder="Ava, Brian, the photographer">', true) +
       f('Detail', '<textarea data-di="detail" data-iid="'+it.id+'">'+esc(it.detail)+'</textarea>', true) +
       '<div class="di-actions">' +
@@ -3373,7 +3398,7 @@ function renderDayView(){
     sec('Vendor calls', calls, 'No vendor arrivals or setups logged.') +
     '<div class="dsec">People</div>' +
     (Object.keys(people).length ? '<div class="dpeople">' + Object.keys(people).sort().map(n => '<div class="dperson"><b>'+esc(n)+'</b>' +
-        people[n].map(i => '<div>'+esc(itemTime(i) || '\u2014')+' \u00b7 '+esc(i.title || (i.vendor_id ? (vendorsCatalog.find(v => v.id === i.vendor_id)||{}).name || '' : ''))+(i.location?' \u00b7 '+esc(i.location):'')+'</div>').join('') + '</div>').join('') + '</div>'
+        people[n].map(i => '<div>'+esc(itemTime(i) || '\u2014')+' \u00b7 '+esc(i.title || (tagVendor(i) || {}).name || '')+(i.location?' \u00b7 '+esc(i.location):'')+'</div>').join('') + '</div>').join('') + '</div>'
       : '<div class="dempty">Add names to items to see who needs to be where.</div>') +
     sec('Tasks', todo, 'No day-of tasks.');
 }
@@ -3382,7 +3407,7 @@ function printDay(){
   const items = p ? itemsFor(p.id) : [];
   const evs = events.filter(e => e.date === _dayDate);
   const row = i => {
-    const v = i.vendor_id ? vendorsCatalog.find(x => x.id === i.vendor_id) : null;
+    const v = tagVendor(i);
     const t = itemTime(i) + (i.end_time ? '\u2013'+fmt12(i.end_time) : '');
     const title = i.type === 'vendor_call' && v ? v.name + (i.title ? ' \u2014 '+i.title : '') : i.title;
     const sub = [i.location, i.people.join(', '), i.type !== 'vendor_call' && v ? v.name : '', i.detail].filter(Boolean).join(' \u00b7 ');
@@ -3426,8 +3451,9 @@ document.getElementById('np-add').addEventListener('click', () => {
   const amtRaw = document.getElementById('np-amount').value;
   const p = {key:'p-'+Date.now().toString(36), label, paid:false, amount:amtRaw === '' ? null : Number(amtRaw),
              currency:document.getElementById('np-cur').value, due_date:document.getElementById('np-due').value || '',
-             paid_date:'', note:document.getElementById('np-note').value.trim(), vendor_id:document.getElementById('np-vendor').value || null,
+             paid_date:'', note:document.getElementById('np-note').value.trim(), vendor_id:null, vendor_category:null,
              position:payRecs.length};
+  setVendorVal(p, document.getElementById('np-vendor').value);
   payRecs.push(p); savePayment(p);
   ['np-label','np-amount','np-due','np-note','np-vendor'].forEach(id => document.getElementById(id).value = '');
   renderPayments();
@@ -3569,7 +3595,7 @@ const _planChange = e => {
     const it = dayItems.find(i => i.id === t.dataset.iid); if (!it) return;
     const f = t.dataset.di;
     if (f === 'people') it.people = t.value.split(',').map(s => s.trim()).filter(Boolean);
-    else if (f === 'vendor_id') it.vendor_id = t.value || null;
+    else if (f === 'vendor_id') setVendorVal(it, t.value);
     else if (f === 'time') { it.time = t.value; it.time_label = ''; }
     else it[f] = t.value;
     if (it.task_id != null && f === 'title') { const tk = tasks.find(x => x.id === it.task_id); if (tk && t.value) { tk.text = t.value; saveTask(tk); } }
@@ -3825,18 +3851,18 @@ function eventVendorList(e){
   const m = new Map();
   const add = (vid, why) => { const v = vendorsCatalog.find(x => x.id === vid); if (!v) return; if (!m.has(vid)) m.set(vid, {v, why:new Set()}); m.get(vid).why.add(why); };
   eventVendors.filter(x => x.event_id === e.id).forEach(x => add(x.vendor_id, 'linked'));
-  tasks.filter(t => t.event_id === e.id && t.vendor_id).forEach(t => add(t.vendor_id, 'to-do'));
-  payRecs.filter(p => p.event_id === e.id && p.vendor_id).forEach(p => add(p.vendor_id, 'payment'));
+  tasks.filter(t => t.event_id === e.id && effVid(t)).forEach(t => add(effVid(t), 'to-do'));
+  payRecs.filter(p => p.event_id === e.id && effVid(p)).forEach(p => add(effVid(p), 'payment'));
   const pl = e.date ? planFor(e.date, false) : null;
-  if (pl) itemsFor(pl.id).forEach(i => { if (i.vendor_id) add(i.vendor_id, 'day plan'); });
+  if (pl) itemsFor(pl.id).forEach(i => { if (effVid(i)) add(effVid(i), 'day plan'); });
   return [...m.values()].sort((a,b) => (b.v.status==='booked') - (a.v.status==='booked') || a.v.name.localeCompare(b.v.name));
 }
 function vendorEventList(v){
   const s = new Map(), add = (eid, why) => { if (!s.has(eid)) s.set(eid, new Set()); s.get(eid).add(why); };
   eventVendors.forEach(x => { if (x.vendor_id === v.id) add(x.event_id, 'linked'); });
-  tasks.forEach(t => { if (t.vendor_id === v.id && t.event_id) add(t.event_id, 'to-do'); });
-  payRecs.forEach(p => { if (p.vendor_id === v.id && p.event_id) add(p.event_id, 'payment'); });
-  dayItems.forEach(i => { if (i.vendor_id !== v.id) return; const pl = dayPlans.find(p => p.id === i.day_id); if (pl) events.filter(e => e.date === pl.date).forEach(e => add(e.id, 'day plan')); });
+  tasks.forEach(t => { if (effVid(t) === v.id && t.event_id) add(t.event_id, 'to-do'); });
+  payRecs.forEach(p => { if (effVid(p) === v.id && p.event_id) add(p.event_id, 'payment'); });
+  dayItems.forEach(i => { if (effVid(i) !== v.id) return; const pl = dayPlans.find(p => p.id === i.day_id); if (pl) events.filter(e => e.date === pl.date).forEach(e => add(e.id, 'day plan')); });
   return events.filter(e => s.has(e.id)).sort(evSort).map(e => ({e, why:s.get(e.id)}));
 }
 function hubDayPlanHtml(e, pl){
@@ -4009,7 +4035,7 @@ function guessOwner(text){
   return best ? best.key : '';
 }
 function decidePromptHtml(t){
-  const def = t.event_id ? 'e:'+t.event_id : (t.vendor_id ? 'v:'+t.vendor_id : guessOwner(t.text));
+  const def = t.event_id ? 'e:'+t.event_id : (effVid(t) ? 'v:'+effVid(t) : guessOwner(t.text));
   const evOpts = events.slice().sort(evSort).map(e => '<option value="e:'+esc(e.id)+'"'+(def==='e:'+e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('');
   const vs = bookedVendors(); const cur = def[0] === 'v' && !vs.some(v => 'v:'+v.id === def) ? vendorsCatalog.filter(v => 'v:'+v.id === def) : [];
   const vOpts = vs.concat(cur).map(v => '<option value="v:'+esc(v.id)+'"'+(def==='v:'+v.id?' selected':'')+'>'+esc(v.name)+'</option>').join('');
@@ -4151,8 +4177,8 @@ document.addEventListener('change', async e => {
 /* ---- vendor hub ---- */
 function vendorHubHtml(v){
   const key = 'v:'+v.id, id = esc(v.id), cur = v.status || '';
-  const vTasks = tasks.filter(t => t.vendor_id === v.id).sort(byDateThen(taskDate));
-  const vPays = payRecs.filter(p => p.vendor_id === v.id);
+  const vTasks = tasks.filter(t => effVid(t) === v.id).sort(byDateThen(taskDate));
+  const vPays = payRecs.filter(p => effVid(p) === v.id);
   const evs = vendorEventList(v);
   const linked = new Set(eventVendors.filter(x => x.vendor_id === v.id).map(x => x.event_id));
   const papered = documents.some(d => d.vendor_id === v.id && d.kind === 'contract' && d.signed);
@@ -4390,7 +4416,7 @@ var _vOpen = new Set();
 function vendorCardExtras(v, moneyOnly){
   // money row (only once there is something to show), budget & quotes, documents
   const b = vendorBudgetNative(v), q = vendorQuoteNative(v), act = vendorActualUsd(v);
-  const showMoney = b && !b.calc || q || lineItems.some(i => i.vendor_id === v.id) || v.status === 'booked' || v.budgeted_amount != null;
+  const showMoney = b && !b.calc || q || lineItems.some(i => effVid(i) === v.id) || v.status === 'booked' || v.budgeted_amount != null;
   const quotes = (v.quotes || []);
   const id = esc(v.id);
   const bq = '<details class="vsec" data-vopen="bq:'+id+'"'+(_vOpen.has('bq:'+v.id)?' open':'')+'><summary>Budget &amp; quotes</summary>' +
@@ -4429,7 +4455,7 @@ function renderVendorVariance(){
     if (q) quo += toUsd(q.amt, q.cur);
     if (b) { const bu = toUsd(b.amt, b.cur); bud += bu; varSum += a - bu; nb++; }
   });
-  const untagged = sumUsdItems(lineItems.filter(i => !i.vendor_id));
+  const untagged = sumUsdItems(lineItems.filter(i => !effVid(i)));
   el.innerHTML = '<div class="cmpcard" style="margin:0 0 12px"><div class="cmp-title">Vendors \u00b7 budget vs actuals</div><div class="money">' +
     moneyCell('Budgeted', usd0(bud), nb+' vendor'+(nb===1?'':'s')) + moneyCell('Quoted', usd0(quo)) + moneyCell('Actual', usd0(act)) +
     varianceCell(act, act - varSum, 'Variance') + '</div>' +
@@ -4750,13 +4776,13 @@ function renderActuals(){
         ? '<div class="line-usd">≈ ' + usdFmt(toUsd(Number(i.amount||0), 'EUR')) + '</div>'
         : '';
       const soloTag = i.solo ? '<span class="line-solo">Personal</span>' : '';
-      const tv = i.vendor_id ? vendorsCatalog.find(v => v.id === i.vendor_id) : null;
+      const tv = tagVendor(i);
       const te = i.event_id ? events.find(e => e.id === i.event_id) : null;
       const tags = _schemaV2 ? '<div class="line-notes" style="margin:2px 0 0">' +
           (tv ? esc(tv.name) : '') + (tv && te ? ' · ' : '') + (te ? esc(evShort(te)) : '') +
           ' <button class="linkbtn wo" data-litag="' + i.id + '">' + (tv || te ? 'edit tags' : '+ tag vendor / event') + '</button></div>' : '';
       const tagEd = (_schemaV2 && _liTagOpen === i.id) ? '<div class="minirow" style="grid-column:1/-1;margin:0 0 6px">' +
-          '<select data-lif="vendor_id" data-lid="' + i.id + '">' + vendorOptions(i.vendor_id) + '</select>' +
+          '<select data-lif="vendor_id" data-lid="' + i.id + '">' + vendorOptions(effVid(i), i.vendor_category) + '</select>' +
           '<select data-lif="event_id" data-lid="' + i.id + '"><option value="">— no event —</option>' + events.slice().sort(evSort).map(e => '<option value="' + esc(e.id) + '"' + (e.id === i.event_id ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select>' +
           '<button class="linkbtn" data-litag="' + i.id + '">done</button></div>' : '';
       return '<div class="line-row' + (i.solo ? ' solo' : '') + '">' +
@@ -4825,12 +4851,13 @@ document.getElementById('aform-slot').addEventListener('click', async e => {
     const paid_by = paidByEl ? paidByEl.value : null;
     const paid_by_name = document.getElementById('af-othername').value.trim() || null;
     const solo = document.getElementById('af-solo').checked;
-    const vendor_id = (document.getElementById('af-vendor') || {}).value || null;
+    const vt = {}; setVendorVal(vt, (document.getElementById('af-vendor') || {}).value || null);
+    const vendor_id = vt.vendor_id, vendor_category = vt.vendor_category;
     const event_id = (document.getElementById('af-event') || {}).value || null;
     if (!label) { alert('Description required'); return; }
     if (!amount || amount <= 0) { alert('Amount required'); return; }
     if (paid_by === 'other' && !paid_by_name) { alert('Name required for "Other" contributors'); return; }
-    const saved = await saveLineItem({label, amount, currency, category, paid_by, paid_by_name, solo, vendor_id, event_id});
+    const saved = await saveLineItem({label, amount, currency, category, paid_by, paid_by_name, solo, vendor_id, vendor_category, event_id});
     if (saved) {
       lineItems.unshift({
         id: saved.id, label: saved.label, amount: Number(saved.amount||0),
@@ -4838,7 +4865,7 @@ document.getElementById('aform-slot').addEventListener('click', async e => {
         category: saved.category, paid_by: saved.paid_by, paid_by_name: saved.paid_by_name,
         solo: !!saved.solo,
         spent_on: saved.spent_on, notes: saved.notes,
-        vendor_id: saved.vendor_id || null, event_id: saved.event_id || null
+        vendor_id: saved.vendor_id || null, vendor_category: saved.vendor_category || null, event_id: saved.event_id || null
       });
       document.getElementById('aform-slot').innerHTML = '';
       renderActuals(); renderVendors(); renderEvents();
@@ -4848,7 +4875,7 @@ document.getElementById('aform-slot').addEventListener('click', async e => {
 document.getElementById('aform-slot').addEventListener('change', e => {
   if (e.target.id === 'af-vendor' && e.target.value) {
     // Pre-pick the matching budget category for the chosen vendor
-    const v = vendorsCatalog.find(x => x.id === e.target.value);
+    const val = e.target.value, v = val.startsWith('cat:') ? {id:null, category:val.slice(4)} : vendorsCatalog.find(x => x.id === val);
     const cat = v && (v.id === VENUE_ID ? {id:'venue'} : VENDORS.find(b => b.label === v.category));
     if (cat) document.getElementById('af-cat').value = cat.id;
   }
@@ -4867,7 +4894,7 @@ document.getElementById('aform-slot').addEventListener('keydown', e => {
 document.getElementById('pane-actuals').addEventListener('change', e => {
   const f = e.target.dataset.lif; if (!f) return;
   const item = lineItems.find(i => i.id === Number(e.target.dataset.lid)); if (!item) return;
-  item[f] = e.target.value || null;
+  if (f === 'vendor_id') setVendorVal(item, e.target.value); else item[f] = e.target.value || null;
   saveLineItem(item);
   renderActuals(); renderVendors(); renderEvents();
 });

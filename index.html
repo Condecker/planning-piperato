@@ -177,6 +177,8 @@
 
   /* ─── Home dashboard ─── */
   .homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:6px;margin-bottom:8px}
+  .vpaysum{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin:8px 0 2px}
+  .ccy-fixed{font-family:var(--mono);font-size:12px;color:var(--ink-soft);align-self:center;padding:0 2px}
   .hc-sub{opacity:.75;font-size:.92em}
   .homecard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:all .18s ease;position:relative;overflow:hidden}
   .homecard:hover{border-color:var(--brass);transform:translateY(-2px);box-shadow:0 6px 18px rgba(38,43,35,.08)}
@@ -462,6 +464,21 @@
   #pane-travel ul{margin:0 0 10px 20px}
   #pane-travel li{font-size:14px;line-height:1.6;margin-bottom:4px}
   #pane-travel p{font-size:14px;line-height:1.55;margin-bottom:10px}
+  .tv-in{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;width:100%;padding:2px 4px;margin:0 -4px;resize:none;display:block;box-sizing:content-box;max-width:calc(100% - 8px)}
+  .tv-in:hover{border-color:var(--line)}.tv-in:focus{outline:none;border-color:var(--brass);background:#fff}
+  .tv-in::placeholder{color:#b5ae9c;font-style:italic}
+  .tv-sechead{display:flex;align-items:center;gap:8px}
+  .tv-sectitle{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--brass)}
+  .tv-tools{display:flex;gap:4px;flex:none}
+  .tv-intro{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:2px 0 10px}
+  .tv-card{position:relative;padding-right:34px}
+  .tv-card .tv-del{position:absolute;top:8px;right:8px}
+  .tv-title{font-family:var(--display);font-size:16px;font-weight:600}
+  .tv-meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
+  .tv-linkrow{display:flex;align-items:center;gap:8px}.tv-url{font-family:var(--mono);font-size:11.5px;color:var(--sky)}
+  .tv-open{font-family:var(--mono);font-size:11px;color:var(--brass);white-space:nowrap}
+  .travelcard b a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--brass)}
+  .tv-add{margin:2px 0 4px}
   .travelcard{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:8px}
   .travelcard b{font-family:var(--display);font-size:16px;font-weight:600;display:block;margin-bottom:2px}
   .travelcard .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
@@ -593,6 +610,12 @@
   .askc{position:fixed;inset:0;z-index:320;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:20px}
   .askc-box{background:var(--surface,#fff);border-radius:14px;padding:18px 18px 14px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
   .askc-msg{font-size:14.5px;line-height:1.45;color:var(--ink);margin-bottom:14px;white-space:pre-wrap}
+  .askp-grid{display:grid;gap:9px;margin:0 0 12px;font-size:13px}
+  .askp-grid label{display:flex;align-items:center;gap:8px;justify-content:space-between;white-space:nowrap}
+  .askp-grid input[type=number],.askp-grid input[type=date],#askp-other{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
+  .askp-amt{display:flex;align-items:center;gap:2px}
+  .askp-who{display:flex;gap:14px;flex-wrap:wrap}.askp-who label{justify-content:flex-start;gap:5px}
+  .askp-err{color:#a0412d;font-size:12px;min-height:14px}
   .askc-act{display:flex;gap:8px;justify-content:flex-end}
   .askc-act button{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:8px;padding:8px 13px;cursor:pointer}
   .dbtoast.ok{background:#3f5a35}
@@ -816,7 +839,7 @@
   <div class="whead">
     <div class="kicker">Amastuola · Puglia · June 2028</div>
     <div class="whead-right">
-      <button id="fxtoggle" title="Toggle EUR/USD"><span class="active-cur">€</span> / $</button>
+      
       <button id="signout" title="Sign out">sign out</button>
     </div>
   </div>
@@ -982,7 +1005,7 @@
   <div class="tabpane" id="pane-actuals">
     <div class="glab" style="margin-top:8px">Actuals</div>
     <div class="psum" id="asum"></div>
-    <div class="note" style="margin-top:0;margin-bottom:12px">Log each expense in the vendor's currency (€ for Amastuola + Italians, $ for US charges). Totals + split math are always in USD at today's rate. Contributions from others come off the top before the 50/50 split.</div>
+    <div class="note" style="margin-top:0;margin-bottom:12px">Log every expense in dollars — what actually left your account. Contributions from others come off the top before the 50/50 split.</div>
     <div id="asummary"></div>
     <div class="addrow"><button class="btn" id="aaddline">+ Add expense</button></div>
     <div id="aform-slot"></div>
@@ -1073,7 +1096,7 @@
     <div class="minirow wo" id="addpayrow" style="margin-bottom:6px">
       <input id="np-label" class="grow" placeholder="Add a payment…">
       <input id="np-amount" type="number" step="0.01" placeholder="amount">
-      <select id="np-cur"><option value="EUR">€</option><option value="USD">$</option></select>
+      <input type="hidden" id="np-cur" value="USD"><span class="ccy-fixed">$</span>
       <input id="np-due" type="date" class="tdate">
       <select id="np-vendor" title="Vendor this payment is for"></select>
       <input id="np-note" class="grow" placeholder="note (optional)">
@@ -1099,6 +1122,8 @@
   </div>
 
   <div class="tabpane" id="pane-travel">
+    <div id="travelhub"></div>
+    <div id="travelstatic">
     <div class="glab" style="margin-top:8px">Getting to Amastuola</div>
     <div class="note" style="margin-top:0;margin-bottom:16px">Masseria Amastuola · Contrada Ceramelli, 74015 Crispiano TA, Puglia · <a href="https://maps.apple.com/?q=Masseria+Amastuola" target="_blank" style="color:var(--brass)">Open in Maps ↗</a></div>
 
@@ -1110,7 +1135,7 @@
     <h3>Airport → Amastuola</h3>
     <ul>
       <li><b>Rental car</b> (recommended) — Puglia is best by car anyway. Book early; wagon/SUV if you're a group.</li>
-      <li><b>Private transfer via the venue</b> — Amastuola can arrange. Ask for a 2028 quote; historically ~€130 from Brindisi, ~€180 from Bari.</li>
+      <li><b>Private transfer via the venue</b> — Amastuola can arrange. Ask for a 2028 quote; historically ~$140 from Brindisi, ~$195 from Bari.</li>
       <li><b>Train + taxi</b> — Trenitalia to Taranto, then ~20 min taxi. Slower and awkward with luggage.</li>
     </ul>
 
@@ -1122,9 +1147,10 @@
     <p style="margin-top:12px">Other search areas: <b>Massafra</b>, <b>Crispiano</b>, <b>Martina Franca</b> (all &lt;30 min).</p>
 
     <h3>Wedding-day transport</h3>
-    <p>Confirm with Amastuola whether they'll arrange a shuttle for off-site guests to and from the reception. Budget ~€500 for a small coach round-trip.</p>
+    <p>Confirm with Amastuola whether they'll arrange a shuttle for off-site guests to and from the reception. Budget ~$540 for a small coach round-trip.</p>
 
-    <div class="note" style="margin-top:20px;color:var(--brass);font-size:12.5px">✏️ Edit this tab directly in <code>index.html</code> and push to update — content is intentionally hardcoded (rarely changes).</div>
+    <div class="note wo" style="margin-top:20px;font-size:12.5px">Run <code>supabase-travel-dollars.sql</code> in Supabase to make this page editable.</div>
+    </div>
   </div>
 
   <div class="tabpane" id="pane-notes">
@@ -1310,7 +1336,7 @@ async function saveLineItem(item) {
   const payload = {
     label: item.label,
     amount: Number(item.amount) || 0,
-    currency: item.currency || 'EUR',
+    currency: item.currency || 'USD',
     category: item.category || null,
     paid_by: item.paid_by || null,
     paid_by_name: item.paid_by_name || null,
@@ -1325,8 +1351,13 @@ async function saveLineItem(item) {
     if (error) console.warn('[db] saveLineItem', error.message);
     return item;
   } else {
-    const { data, error } = await db.from('line_items').insert(payload).select().single();
-    if (error) { console.warn('[db] saveLineItem', error.message); return null; }
+    if (item.payment_key) payload.payment_key = item.payment_key;
+    let { data, error } = await db.from('line_items').insert(payload).select().single();
+    if (error && payload.payment_key && /payment_key/.test(error.message || '')) {
+      delete payload.payment_key; // column not added yet (supabase-dollars.sql) — save without the link
+      ({ data, error } = await db.from('line_items').insert(payload).select().single());
+    }
+    if (error) { console.warn('[db] saveLineItem', error.message); dbToast('saveLineItem', error.message); return null; }
     return data;
   }
 }
@@ -1415,21 +1446,14 @@ function saveSettings() {
 
 let _fxRate = null;  // populated by loadFxRate(); EUR→USD conversion rate
 let _viewOnly = false; // true when user clicked "View only" or ?#view hash
-const eur = n => {
-  // Takes an EUR-native number and formats it in the active display currency.
-  // View-only viewers always see USD when the rate is available.
-  const useUsd = ((_viewOnly || (state && state.currency === 'USD')) && _fxRate);
-  if (useUsd) return '$' + Math.round(n * _fxRate).toLocaleString('en-US');
-  return '€' + Math.round(n).toLocaleString('en-US');
-};
-const usd = n => {
-  // Takes a USD-native number (vendor budgets) and formats it in the active
-  // display currency. View-only viewers always see USD.
-  const asEur = (state && state.currency === 'EUR') && !_viewOnly && _fxRate;
-  if (asEur) return '€' + Math.round(n / _fxRate).toLocaleString('en-US');
-  return '$' + Math.round(n).toLocaleString('en-US');
-};
+// Everything shows in dollars. The only euro numbers left are Amastuola's brochure prices inside the
+// Budget calculator; they convert at one rate that is frozen in settings (usdRate) so totals never drift.
+const fxR = () => _fxRate || 1.08;
+const eur = n => '$' + Math.round(n * fxR()).toLocaleString('en-US');   // takes a brochure (EUR) number
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');           // takes a dollar number
+const E$ = n => eur(n);                                                  // used inside calculator descriptions
 async function loadFxRate() {
+  if (state && state.usdRate) { _fxRate = state.usdRate; return; } // frozen once everything moved to dollars
   try {
     const cached = localStorage.getItem('pp_fx_eur_usd');
     if (cached) {
@@ -1458,11 +1482,7 @@ async function loadFxRate() {
     console.warn('[fx] all rate sources failed');
   } catch (e) { console.warn('[fx] fetch failed', e); }
 }
-function updateFxLabel() {
-  const el = document.getElementById('fxtoggle'); if (!el) return;
-  const cur = (state && state.currency) || 'EUR';
-  el.innerHTML = cur === 'EUR' ? '<span class="active-cur">€</span> / $' : '€ / <span class="active-cur">$</span>';
-}
+function updateFxLabel() {}
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 /* 2028 nightly room-exclusivity prices (from Amastuola's availability sheet) */
@@ -1515,34 +1535,34 @@ function compute(){
   const ab=A_BAR[state.abar];const bar=ab.base+(ab.extra?Math.max(0,g-80)*ab.extra:0);
   const wel=g*A_WELCOME[state.welcome];const bru=state.brunch==='on'?g*40:0;const ext=Number(state.ext)*500;
   const cento=state.menu==='centosassi';const ex=[];
-  if(!cento&&state.cheese==='on')ex.push({l:'Live cheesemaker corner',d:'€15pp',amt:g*15});
-  if(!cento&&state.panzerotto==='on')ex.push({l:'Panzerotto & tempura',d:'€12pp',amt:g*12});
+  if(!cento&&state.cheese==='on')ex.push({l:'Live cheesemaker corner',d:E$(15)+'pp',amt:g*15});
+  if(!cento&&state.panzerotto==='on')ex.push({l:'Panzerotto & tempura',d:E$(12)+'pp',amt:g*12});
   if(!cento&&state.spritz==='on')ex.push({l:'Aperol spritz corner',d:'1.5h · ≤80 guests',amt:900+Math.max(0,g-80)*6});
-  if(state.rawsea==='on')ex.push({l:'Raw seafood corner',d:'€1,000 for 50 · €20/extra guest',amt:1000+Math.max(0,g-50)*20});
-  if(state.dessert==='on')ex.push({l:'Dessert & fruit buffet',d:'€15pp',amt:g*15});
+  if(state.rawsea==='on')ex.push({l:'Raw seafood corner',d:E$(1000)+' for 50 · '+E$(20)+'/extra guest',amt:1000+Math.max(0,g-50)*20});
+  if(state.dessert==='on')ex.push({l:'Dessert & fruit buffet',d:E$(15)+'pp',amt:g*15});
   if(state.icecream==='on')ex.push({l:'Ice cream cart',d:'≤80 guests',amt:500+Math.max(0,g-80)*4});
   if(state.rum==='on')ex.push({l:'Rum, cigars & chocolate',d:'≤80 guests',amt:600+Math.max(0,g-80)*4});
   if(state.prosecco==='on')ex.push({l:'Prosecco tower',d:'4 bottles',amt:300});
   if(state.fireworks==='on')ex.push({l:_viewOnly?'Day-of extras':'Fireworks show',d:_viewOnly?'surprise · flat':'1m30s · flat',amt:400});
-  if(state.kids>0)ex.push({l:'Kids menu',d:state.kids+' × €80',amt:state.kids*80});
+  if(state.kids>0)ex.push({l:'Kids menu',d:state.kids+' × '+E$(80),amt:state.kids*80});
   const ven=Math.round(4*0.5*rate);
   const exBeds=A_EXTRA_BEDS,exBedCost=exBeds*50*3,roomTotal=rm.total+exBedCost;
   const isFull=state.contrib==='full';const paying=Math.max(0,A_STAYING-2);let contrib,perPP;
   if(isFull){contrib=roomTotal;perPP=paying>0?roomTotal/paying:0;}else{const cRate=Number(state.contrib);perPP=cRate*3;contrib=Math.min(paying*cRate*3,roomTotal);}
   const rows=[];
-  const nd=rm.nights.map(n=>WD[n.dt.getDay()]+' '+n.dt.getDate()+' '+MO[n.dt.getMonth()]+(n.price?' €'+n.price.toLocaleString('en-US'):' n/a')).join(' · ');
+  const nd=rm.nights.map(n=>WD[n.dt.getDay()]+' '+n.dt.getDate()+' '+MO[n.dt.getMonth()]+(n.price?' '+E$(n.price):' n/a')).join(' · ');
   rows.push({l:'Room exclusivity · 3 nights',d:nd,amt:rm.total,warn:!rm.allAvail});
-  if(exBedCost>0)rows.push({l:'Extra beds',d:exBeds+' beds × €50/night × 3 · from your room plan',amt:exBedCost});
-  rows.push({l:'Reception · '+m.label,d:billed>g?(g+' guests billed as '+billed+' covers @ €'+rate+'pp · smarter bracket'):(g+' covers @ €'+rate+'pp'),amt:recCost});
+  if(exBedCost>0)rows.push({l:'Extra beds',d:exBeds+' beds × '+E$(50)+'/night × 3 · from your room plan',amt:exBedCost});
+  rows.push({l:'Reception · '+m.label,d:billed>g?(g+' guests billed as '+billed+' covers @ '+E$(rate)+'pp · smarter bracket'):(g+' covers @ '+E$(rate)+'pp'),amt:recCost});
   if(cer>0)rows.push({l:'Ceremony',d:state.ceremony==='catholic'?'off-site church + transport (est.)':(state.ceremony==='civil'?'on-site + town-hall fee (est.)':'on-site package'+(state.olive==='on'?' + olive grove':'')),amt:cer});
   if(bar>0)rows.push({l:ab.label,d:(ab.extra&&g>80)?('incl. '+(g-80)+' over 80'):'',amt:bar});
   if(wel>0)rows.push({l:'Welcome · '+A_WLABEL[state.welcome],d:'estimate',amt:wel});
   if(bru>0)rows.push({l:'Farewell · Pool brunch',d:'estimate',amt:bru});
-  if(ext>0)rows.push({l:'Late-party extension',d:'+'+state.ext+'h @ €500/h',amt:ext});
+  if(ext>0)rows.push({l:'Late-party extension',d:'+'+state.ext+'h @ '+E$(500)+'/h',amt:ext});
   ex.forEach(x=>rows.push(x));
   rows.push({l:'Vendor meals',d:'~4 @ 50% of menu',amt:ven});
   rows.push({l:'SIAE music licence',d:'mandatory · wedding day · estimate, confirm amount',amt:300});
-  if(contrib>0)rows.push({credit:true,l:'Less · guest room contribution',d:(isFull?'guests split the full room cost':'€'+state.contrib+' pp/night')+' · '+paying+' guests · '+eur(perPP)+'/guest',amt:-contrib});
+  if(contrib>0)rows.push({credit:true,l:'Less · guest room contribution',d:(isFull?'guests split the full room cost':E$(Number(state.contrib))+' pp/night')+' · '+paying+' guests · '+eur(perPP)+'/guest',amt:-contrib});
   return {total:rows.reduce((s,r)=>s+r.amt,0),rows,rm,cento,perPP,paying,roomTotal,contrib,isFull};
 }
 
@@ -1550,11 +1570,24 @@ const vc=document.getElementById('vendors');
 VENDORS.forEach(v=>{const d=document.createElement('div');d.className='vrow';d.dataset.vid=v.id;d.innerHTML='<div class="flab"><span>'+v.label+'<span class="vpill">contracted</span></span><span class="vctrl"><button type="button" class="vlock" id="lock-'+v.id+'" title="Lock this amount" aria-pressed="false">🔒</button><span class="vccy">$</span><input type="number" class="vinput" id="v-'+v.id+'" min="0" step="50" value="'+v.def+'" inputmode="numeric"></span></div>';vc.appendChild(d);});
 function vendorSum(){return VENDORS.reduce((s,v)=>s+Number(document.getElementById('v-'+v.id).value),0);}
 
+// Amastuola's printed prices (chips, bar options, info boxes) are written in euros in the page;
+// show them in dollars. Templates are kept so a later rate change re-renders from the original.
+const _eurTpl = new Map();
+function dollarizeStatic(){
+  const root = document.getElementById('pane-budget'); if (!root) return;
+  const conv = t => t.replace(/€\s?(\d[\d,]*(?:\.\d+)?)/g, (_, n) => eur(Number(n.replace(/,/g,''))));
+  if (!_eurTpl.size) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (n.nodeValue.indexOf('€') >= 0) _eurTpl.set(n, n.nodeValue);
+  }
+  _eurTpl.forEach((tpl, n) => { const v = conv(tpl); if (n.nodeValue !== v) n.nodeValue = v; });
+}
 function render(){
+  dollarizeStatic();
   const r=compute();
   document.getElementById('total').textContent=eur(r.total);
   document.getElementById('perguest').textContent=eur(r.total/state.guests)+' / guest venue-side';
-  {const opt=state.contrib;let msg;if(opt==='0')msg='You cover the rooms — guests pay nothing.';else if(opt==='full')msg='Guests split the full room cost: '+eur(r.perPP)+' per guest ('+eur(r.perPP/3)+'/night) across '+r.paying+' staying guests · your room cost drops to €0.';else msg='Guests pay '+eur(r.perPP)+' each (€'+opt+'/night × 3) · covers '+eur(r.contrib)+' of the '+eur(r.roomTotal)+' room cost ('+r.paying+' staying).';document.getElementById('contribpp').textContent=msg;}
+  {const opt=state.contrib;let msg;if(opt==='0')msg='You cover the rooms — guests pay nothing.';else if(opt==='full')msg='Guests split the full room cost: '+eur(r.perPP)+' per guest ('+eur(r.perPP/3)+'/night) across '+r.paying+' staying guests · your room cost drops to €0.';else msg='Guests pay '+eur(r.perPP)+' each ('+eur(Number(opt))+'/night × 3) · covers '+eur(r.contrib)+' of the '+eur(r.roomTotal)+' room cost ('+r.paying+' staying).';document.getElementById('contribpp').textContent=msg;}
 
   // nights display
   const nb=document.getElementById('nights');nb.innerHTML='';
@@ -1730,14 +1763,6 @@ function downloadGuestCSV(){
   URL.revokeObjectURL(url);
 }
 document.getElementById('dlcsv').addEventListener('click',downloadGuestCSV);
-document.getElementById('fxtoggle').addEventListener('click',async ()=>{
-  // If flipping to USD but the rate hasn't arrived yet, fetch it first so
-  // eur() actually converts instead of silently falling back to EUR.
-  if(state.currency==='EUR'&&!_fxRate){await loadFxRate();}
-  state.currency=state.currency==='USD'?'EUR':'USD';
-  updateFxLabel();render();renderRooms();renderPlan();renderHome();saveSettings();
-});
-
 document.querySelectorAll('[data-group]').forEach(grp=>{const k=grp.dataset.group;grp.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{state[k]=c.dataset.value;render();saveSettings();}));});
 document.getElementById('checkin').addEventListener('change',e=>{state.checkin=e.target.value;render();saveSettings();});
 (function(){
@@ -1875,7 +1900,7 @@ function persist(){}
 async function hydrate(){
   if (_booted && _editing()) { _hydDeferred = true; return; }
   try {
-    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir, decr, phr] = await Promise.all([
+    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir, decr, phr, trs, tri] = await Promise.all([
       db.from('guests').select('*').order('position'),
       db.from('rooms').select('*').order('position'),
       db.from('vendors').select('*'),
@@ -1894,10 +1919,17 @@ async function hydrate(){
       db.from('day_plans').select('*').order('date'),
       db.from('day_items').select('*').order('position'),
       db.from('decisions').select('*'),
-      db.from('photos').select('*').order('created_at')
+      db.from('photos').select('*').order('created_at'),
+      db.from('travel_sections').select('*').order('position'),
+      db.from('travel_items').select('*').order('position')
     ]);
     if (_booted && _editing()) { _hydDeferred = true; return; }
     _hydratedOnce = true;
+    _schemaTravel = !trs.error && !tri.error;
+    if (_schemaTravel) {
+      travelSections = (trs.data || []).map(x => ({id:x.id, title:x.title || '', intro:x.intro || '', position:x.position ?? 0}));
+      travelItems = (tri.data || []).map(x => ({id:x.id, section_id:x.section_id, title:x.title || '', meta:x.meta || '', detail:x.detail || '', url:x.url || '', position:x.position ?? 0}));
+    }
     // events missing ⇒ v2 migration not run yet: fall back to the legacy model
     _schemaV2 = !evr.error;
     _schemaTags = _schemaV2 && !!(tr.data && tr.data.length && 'vendor_id' in tr.data[0]);
@@ -1975,6 +2007,7 @@ async function hydrate(){
     }
     if (sr.data && sr.data.data) {
       Object.assign(state, sr.data.data);
+      if (state.usdRate) _fxRate = state.usdRate; // the frozen dollar rate wins over any live fetch
     }
     if (nr.data) {
       notes = nr.data.map(n => ({
@@ -1989,7 +2022,8 @@ async function hydrate(){
         category:x.category, paid_by:x.paid_by, paid_by_name:x.paid_by_name,
         solo: !!x.solo,
         spent_on:x.spent_on, notes:x.notes,
-        vendor_id:x.vendor_id||null, vendor_category:x.vendor_category||null, event_id:x.event_id||null
+        vendor_id:x.vendor_id||null, vendor_category:x.vendor_category||null, event_id:x.event_id||null,
+        payment_key:x.payment_key||null
       }));
     }
     if (_schemaV2) {
@@ -2016,6 +2050,8 @@ async function hydrate(){
   } catch (e) {
     console.warn('[db] hydrate error — keeping in-memory defaults', e);
   }
+  await migrateToDollars();
+  await seedTravel();
   // One-shot EUR→USD migration of vendor budgets for projects created before
   // the dollars-first switch. Idempotent via the vendorBudgetsInUsd flag.
   if (state.vendorBudgetsInUsd !== true) {
@@ -2040,6 +2076,194 @@ async function hydrate(){
   renderNotes();
   renderActuals();
   renderEvents();
+  renderTravel();
+}
+
+/* ============ TRAVEL · an editable page ============
+   Sections ("Nearest airports") hold cards ("Brindisi (BDS)": title, short meta line, details, link).
+   Everything edits in place like the event pages; view-only visitors get the same page, read-only.
+   Until supabase-travel-dollars.sql is run, the original hardcoded guide shows instead. */
+var _schemaTravel = false, travelSections = [], travelItems = [], _travelSeeding = false;
+const TRAVEL_SEED = [
+  {title:'Getting to Amastuola', intro:'Masseria Amastuola · Contrada Ceramelli, 74015 Crispiano TA, Puglia', items:[
+    {title:'Open in Maps', meta:'', detail:'', url:'https://maps.apple.com/?q=Masseria+Amastuola'}]},
+  {title:'Nearest airports', intro:'', items:[
+    {title:'Brindisi (BDS)', meta:'~45 min drive · closest', detail:'Best for most guests. Rome/Munich/Zurich hubs connect here. Small airport — easy in/out.'},
+    {title:'Bari (BRI)', meta:'~90 min drive · more connections', detail:'More direct international flights (London, Amsterdam, Paris). Worth the extra drive if it saves a layover.'},
+    {title:'Naples (NAP)', meta:'~4 hr drive · only if it’s much cheaper', detail:'Sometimes cheaper transatlantic. Rent a car and make it a road trip through Basilicata.'}]},
+  {title:'Airport → Amastuola', intro:'', items:[
+    {title:'Rental car', meta:'recommended', detail:'Puglia is best by car anyway. Book early; wagon/SUV if you’re a group.'},
+    {title:'Private transfer via the venue', meta:'', detail:'Amastuola can arrange. Ask for a 2028 quote; historically ~$140 from Brindisi, ~$195 from Bari.'},
+    {title:'Train + taxi', meta:'', detail:'Trenitalia to Taranto, then ~20 min taxi. Slower and awkward with luggage.'}]},
+  {title:'For guests not staying at Amastuola', intro:'The masseria sleeps ~49 across 18 rooms. Overflow guests can stay nearby — Walter (venue owner) specifically recommends these. Other search areas: Massafra, Crispiano, Martina Franca (all under 30 min).', items:[
+    {title:'B&B Nacorè', meta:'Walter’s own property · closest', detail:''},
+    {title:'B&B Essenza', meta:'', detail:''},
+    {title:'B&B Sotto la volta', meta:'', detail:''}]},
+  {title:'Wedding-day transport', intro:'Confirm with Amastuola whether they’ll arrange a shuttle for off-site guests to and from the reception. Budget ~$540 for a small coach round-trip.', items:[]}
+];
+async function seedTravel(){
+  if (_viewOnly || !_schemaTravel || travelSections.length || state.travelSeeded || _travelSeeding) return;
+  _travelSeeding = true; state.travelSeeded = true;
+  const { error } = await db.from('settings').upsert({ id: 1, data: state });
+  if (error) { state.travelSeeded = false; _travelSeeding = false; return; }
+  TRAVEL_SEED.forEach((sec, si) => {
+    const s = {id:uid(), title:sec.title, intro:sec.intro, position:si}; travelSections.push(s);
+    sec.items.forEach((it, ii) => travelItems.push({id:uid(), section_id:s.id, title:it.title, meta:it.meta || '', detail:it.detail || '', url:it.url || '', position:ii}));
+  });
+  await db.from('travel_sections').upsert(travelSections.map(travelSecRow));
+  await db.from('travel_items').upsert(travelItems.map(travelItemRow));
+}
+const travelSecRow = s => ({id:s.id, title:s.title, intro:s.intro || null, position:s.position});
+const travelItemRow = i => ({id:i.id, section_id:i.section_id, title:i.title, meta:i.meta || null, detail:i.detail || null, url:i.url || null, position:i.position});
+function saveTravelSection(s){ if (_viewOnly) return; db.from('travel_sections').upsert(travelSecRow(s)).then(_dbErr('saveTravelSection')); }
+function saveTravelItem(i){ if (_viewOnly) return; db.from('travel_items').upsert(travelItemRow(i)).then(_dbErr('saveTravelItem')); }
+function linkify(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u => '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>').replace(/\n/g, '<br>');
+}
+function renderTravel(){
+  const hub = document.getElementById('travelhub'), stat = document.getElementById('travelstatic');
+  if (!hub || !stat) return;
+  if (!_schemaTravel || !travelSections.length) { hub.innerHTML = ''; stat.style.display = ''; return; }
+  stat.style.display = 'none';
+  const ro = _viewOnly, secs = travelSections.slice().sort((a,b) => a.position - b.position);
+  hub.innerHTML = secs.map((s, si) => {
+    const items = travelItems.filter(i => i.section_id === s.id).sort((a,b) => a.position - b.position);
+    const head = ro
+      ? '<div class="glab" style="margin-top:'+(si?18:8)+'px">'+esc(s.title)+'</div>' + (s.intro ? '<div class="tv-intro">'+linkify(s.intro)+'</div>' : '')
+      : '<div class="tv-sechead" style="margin-top:'+(si?18:8)+'px"><input class="tv-in tv-sectitle" data-tvs="title" data-id="'+s.id+'" value="'+esc(s.title)+'" placeholder="Section title">' +
+          '<span class="tv-tools"><button class="mini" data-tvmove="-1" data-id="'+s.id+'" title="Move section up"'+(si===0?' disabled':'')+'>↑</button><button class="mini" data-tvmove="1" data-id="'+s.id+'" title="Move section down"'+(si===secs.length-1?' disabled':'')+'>↓</button>' +
+          '<button class="xbtn" data-tvsdel="'+s.id+'" title="Delete section">×</button></span></div>' +
+        '<textarea class="tv-in tv-intro" data-tvs="intro" data-id="'+s.id+'" rows="1" placeholder="+ intro for this section">'+esc(s.intro || '')+'</textarea>';
+    const cards = items.map(i => ro
+      ? '<div class="travelcard"><b>'+(i.url ? '<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.title)+' ↗</a>' : esc(i.title))+'</b>' +
+          (i.meta ? '<div class="meta">'+esc(i.meta)+'</div>' : '') + (i.detail ? '<div class="desc">'+linkify(i.detail)+'</div>' : '') + '</div>'
+      : '<div class="travelcard tv-card"><button class="xbtn tv-del" data-tvidel="'+i.id+'" title="Delete card">×</button>' +
+          '<input class="tv-in tv-title" data-tvi="title" data-id="'+i.id+'" value="'+esc(i.title)+'" placeholder="Title">' +
+          '<input class="tv-in tv-meta meta" data-tvi="meta" data-id="'+i.id+'" value="'+esc(i.meta)+'" placeholder="+ short line (time, distance, price…)">' +
+          '<textarea class="tv-in desc" data-tvi="detail" data-id="'+i.id+'" rows="1" placeholder="+ details">'+esc(i.detail)+'</textarea>' +
+          '<div class="tv-linkrow"><input class="tv-in tv-url" data-tvi="url" data-id="'+i.id+'" value="'+esc(i.url)+'" placeholder="+ link (https://…)">' +
+          (i.url ? '<a href="'+esc(i.url)+'" target="_blank" rel="noopener" class="tv-open">open ↗</a>' : '') + '</div></div>').join('');
+    return head + cards + (ro ? '' : '<button class="linkbtn tv-add" data-tvadd="'+s.id+'">+ Add a card</button>');
+  }).join('') + (ro ? '' : '<div class="minirow" style="margin-top:22px"><input id="tv-newsec" class="grow" placeholder="New section, e.g. Car rental, Restaurants nearby…"><button class="btn" id="tv-addsec">+ Add section</button></div>');
+  hub.querySelectorAll('textarea.tv-in').forEach(tvAutosize);
+}
+function tvAutosize(t){ if (!t.offsetParent) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; } // hidden tab: sized when shown
+document.querySelector('.tab[data-tab="travel"]').addEventListener('click', () => requestAnimationFrame(() => document.querySelectorAll('#travelhub textarea.tv-in').forEach(tvAutosize)));
+(function(){
+  const pane = document.getElementById('pane-travel'); const timers = {};
+  const find = t => t.dataset.tvs ? travelSections.find(x => x.id === t.dataset.id) : travelItems.find(x => x.id === t.dataset.id);
+  pane.addEventListener('input', e => {
+    const t = e.target; if (!t.dataset.tvs && !t.dataset.tvi) return;
+    if (t.tagName === 'TEXTAREA') tvAutosize(t);
+    const o = find(t); if (!o) return;
+    o[t.dataset.tvs || t.dataset.tvi] = t.value;
+    clearTimeout(timers[o.id]); timers[o.id] = setTimeout(() => (t.dataset.tvs ? saveTravelSection : saveTravelItem)(o), 600);
+  });
+  pane.addEventListener('change', e => {
+    const t = e.target; if (!t.dataset.tvs && !t.dataset.tvi) return;
+    const o = find(t); if (!o) return;
+    if (t.dataset.tvi === 'url' && t.value.trim()) { const u = normUrl(t.value); o.url = u || ''; if (!u) alert('That doesn’t look like a web link (http or https).'); }
+    clearTimeout(timers[o.id]); (t.dataset.tvs ? saveTravelSection : saveTravelItem)(o);
+    if (t.dataset.tvi === 'url') renderTravel();
+  });
+  pane.addEventListener('click', e => {
+    const add = e.target.closest('[data-tvadd]');
+    if (add) {
+      const sid = add.dataset.tvadd, n = travelItems.filter(i => i.section_id === sid).length;
+      const it = {id:uid(), section_id:sid, title:'', meta:'', detail:'', url:'', position:n};
+      travelItems.push(it); saveTravelItem(it); renderTravel();
+      const el = pane.querySelector('[data-tvi="title"][data-id="'+it.id+'"]'); if (el) el.focus(); return;
+    }
+    if (e.target.id === 'tv-addsec') {
+      const inp = document.getElementById('tv-newsec'), title = inp.value.trim(); if (!title) { inp.focus(); return; }
+      const sec = {id:uid(), title, intro:'', position:Math.max(-1, ...travelSections.map(x => x.position)) + 1};
+      travelSections.push(sec); saveTravelSection(sec); renderTravel(); return;
+    }
+    const mv = e.target.closest('[data-tvmove]');
+    if (mv) {
+      const secs = travelSections.slice().sort((a,b) => a.position - b.position), i = secs.findIndex(x => x.id === mv.dataset.id), j = i + Number(mv.dataset.tvmove);
+      if (j < 0 || j >= secs.length) return;
+      [secs[i], secs[j]] = [secs[j], secs[i]]; secs.forEach((x, k) => { if (x.position !== k) { x.position = k; saveTravelSection(x); } });
+      renderTravel(); return;
+    }
+    const sd = e.target.closest('[data-tvsdel]');
+    if (sd) {
+      const sec = travelSections.find(x => x.id === sd.dataset.tvsdel); if (!sec) return;
+      const n = travelItems.filter(i => i.section_id === sec.id).length;
+      askConfirm('Delete the section “'+(sec.title || 'untitled')+'”'+(n ? ' and its '+n+' card'+(n===1?'':'s') : '')+'?', 'Delete section').then(ok => { if (!ok) return;
+        travelSections = travelSections.filter(x => x !== sec); travelItems = travelItems.filter(i => i.section_id !== sec.id);
+        db.from('travel_sections').delete().eq('id', sec.id).then(_dbErr('deleteTravelSection')); renderTravel(); });
+      return;
+    }
+    const idl = e.target.closest('[data-tvidel]');
+    if (idl) {
+      const it = travelItems.find(x => x.id === idl.dataset.tvidel); if (!it) return;
+      askConfirm('Delete the card “'+(it.title || 'untitled')+'”?', 'Delete card').then(ok => { if (!ok) return;
+        travelItems = travelItems.filter(x => x !== it); db.from('travel_items').delete().eq('id', it.id).then(_dbErr('deleteTravelItem')); renderTravel(); });
+    }
+  });
+  pane.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tv-newsec') document.getElementById('tv-addsec').click(); });
+})();
+
+/* ============ One-time move to "everything in dollars" ============
+   Runs once, signed in. Freezes today's EUR→USD rate in settings (usdRate), then:
+   1. moves each vendor card's old Deposit/Balance into Plan payments tagged to that vendor
+      (reusing a Plan payment that already holds the same amount, e.g. Alex's balance),
+   2. keeps an old vendor-card budget as a quote (the Budget tab now owns budgets),
+   3. converts every euro amount (payments, expenses, quotes, event money) to dollars.
+   The flag is saved before any record is written, and an in-memory guard stops a
+   realtime re-hydrate from running it twice. */
+let _usdMigrating = false;
+async function migrateToDollars(){
+  if (_viewOnly || !_schemaV2 || state.allUsd || _usdMigrating) return;
+  _usdMigrating = true;
+  if (!state.usdRate) { _fxRate = null; await loadFxRate(); }
+  const R = Math.round((state.usdRate || _fxRate || 1.08) * 10000) / 10000;
+  state.usdRate = R; _fxRate = R; state.allUsd = true; state.currency = 'USD';
+  const { error: se } = await db.from('settings').upsert({ id: 1, data: state });
+  if (se) { state.allUsd = false; _usdMigrating = false; dbToast('switch to dollars', se.message); return; }
+  const cv = (amt, cur) => amt == null ? null : (cur === 'USD' ? Number(amt) : Math.round(Number(amt) * R * 100) / 100);
+  // 1 + 2: vendor cards
+  vendorsCatalog.forEach(v => {
+    let touched = false;
+    ['deposit','balance'].forEach(kind => {
+      const amt = v[kind+'_amount'], due = v[kind+'_due'];
+      if (amt == null && !due) return;
+      const cur = v[kind+'_currency'] || 'EUR', first = (v.name || '').split(/\s+/)[0].toLowerCase();
+      let p = amt != null && payRecs.find(x => !x._fromCard && x.amount != null && Math.abs(x.amount - amt) < 0.01 && (x.currency || 'EUR') === cur &&
+                                   (x.vendor_id === v.id || (!x.vendor_id && first && x.label.toLowerCase().includes(first))));
+      if (p) { p.vendor_id = v.id; if (!p.due_date && due) p.due_date = due; if (v[kind+'_paid'] && !p.paid) { p.paid = true; } }
+      else {
+        p = {key:'p-'+Date.now().toString(36)+kind.slice(0,1)+Math.random().toString(36).slice(2,5), label:v.name+' · '+kind, paid:!!v[kind+'_paid'],
+             amount:amt, currency:cur, due_date:due || '', paid_date:'', note:'', vendor_id:v.id, vendor_category:null, event_id:null, position:payRecs.length, _fromCard:true};
+        payRecs.push(p);
+      }
+      v[kind+'_amount'] = null; v[kind+'_due'] = null; v[kind+'_paid'] = false; touched = true;
+    });
+    if (v.budgeted_amount != null) {
+      const had = (v.quotes || []).some(q => Math.abs(Number(q.amount) - v.budgeted_amount) < 0.01);
+      if (!had) v.quotes = (v.quotes || []).concat([{amount:v.budgeted_amount, currency:v.budget_currency || 'EUR', date:null, note:'from the old vendor-card budget'}]);
+      v.budgeted_amount = null; touched = true;
+    }
+    if ((v.quotes || []).some(q => (q.currency || 'EUR') !== 'USD')) {
+      v.quotes = v.quotes.map(q => ({...q, amount:cv(q.amount, q.currency || 'EUR'), currency:'USD'})); touched = true;
+    }
+    if (touched) { latestQuote(v); v.quoted_currency = 'USD'; v.budget_currency = 'USD'; saveVendor(v); }
+  });
+  // the four built-in venue payments (deposit, exclusivity, balance, extras) belong to Amastuola
+  if (vendorsCatalog.some(v => v.id === VENUE_ID)) payRecs.forEach(p => { if (CORE_PAY.includes(p.key) && !p.vendor_id && !p.vendor_category) { p.vendor_id = VENUE_ID; p._tagged = true; } });
+  // 3: everything else in dollars
+  payRecs.forEach(p => { if (p._tagged) { delete p._tagged; if ((p.currency || 'EUR') === 'USD') savePayment(p); } });
+  payRecs.forEach(p => { if ((p.currency || 'EUR') !== 'USD') { p.amount = cv(p.amount, p.currency || 'EUR'); p.currency = 'USD'; savePayment(p); } delete p._fromCard; });
+  payRecs.forEach(p => { if (p.vendor_id) savePayment(p); });
+  for (const i of lineItems) if ((i.currency || 'EUR') !== 'USD') { i.amount = cv(i.amount, i.currency || 'EUR'); i.currency = 'USD'; await saveLineItem(i); }
+  events.forEach(e => {
+    let t = false;
+    if ((e.budget_currency || 'EUR') !== 'USD') { e.budget_amount = cv(e.budget_amount, e.budget_currency || 'EUR'); e.budget_currency = 'USD'; t = true; }
+    if ((e.minimums_currency || 'EUR') !== 'USD') { e.pp_price = cv(e.pp_price, e.minimums_currency || 'EUR'); e.fb_minimum = cv(e.fb_minimum, e.minimums_currency || 'EUR'); e.minimums_currency = 'USD'; t = true; }
+    if (t) saveEvent(e);
+  });
+  showToast('Switched to dollars — euro amounts converted at $' + R.toFixed(4) + ' per €1');
 }
 
 /* Realtime: any change to a subscribed table triggers a full re-hydrate.
@@ -2047,8 +2271,9 @@ async function hydrate(){
 let _channels = [];
 function subscribeRealtime() {
   unsubscribeRealtime();
-  ['guests','rooms','vendors','tasks','timeline_days','timeline_items','payments','settings','notes','dinner_tables','line_items',
-   'events','rsvps','event_vendors','documents','day_plans','day_items','decisions','photos'].forEach(t => {
+  // (timeline_days / timeline_items are the pre-v2 timeline: read once as a fallback, not watched)
+  ['guests','rooms','vendors','tasks','payments','settings','notes','dinner_tables','line_items',
+   'events','rsvps','event_vendors','documents','day_plans','day_items','decisions','photos','travel_sections','travel_items'].forEach(t => {
     const ch = db.channel('rt-'+t)
       .on('postgres_changes', {event:'*', schema:'public', table:t}, () => scheduleHydrate())
       .subscribe();
@@ -2232,7 +2457,7 @@ function renderRooms(){
   else uh='<h4>Not yet in a room \u2014 '+unL.length+' likely, '+unM.length+' maybe (off-site / to place)</h4>'+unL.map(g=>'<span class="uchip">'+esc(g.name)+'</span>').join('')+unM.map(g=>'<span class="uchip maybe">'+esc(g.name)+'</span>').join('');
   document.getElementById('unassigned').innerHTML=uh;
   // rooming-list export (assigned only)
-  const cr=compute();const per=cr.perPP;const lab=(state.contrib==='full')?'full room cost split':(state.contrib==='0')?'you cover the rooms':('\u20ac'+state.contrib+'/night');
+  const cr=compute();const per=cr.perPP;const lab=(state.contrib==='full')?'full room cost split':(state.contrib==='0')?'you cover the rooms':(eur(Number(state.contrib))+'/night');
   let out='ROOMING LIST \u00b7 Masseria Amastuola \u00b7 3 nights \u00b7 '+lab+'\n\n';
   rooms.forEach(r=>{const occ=guests.filter(g=>g.room===r.id);if(!occ.length)return;out+=r.name+'\n';occ.forEach(g=>{const host=(g.name==='Me'||g.name==='Brian');const cost=host?'hosts':(per>0?eur(per):'\u2014');out+='  '+g.name+'  |  '+cost+'  |  '+(g.email||'(email?)')+'\n';});out+='\n';});
   document.getElementById('exportbox').value=out;
@@ -2671,30 +2896,15 @@ function allCategories(){
   budgetLabels.forEach(l => used.delete(l));
   return [...budgetLabels, ...Array.from(used)];
 }
+// The Plan's payment list is the one payment schedule. A vendor card just summarises the
+// Plan payments tagged to it; add or edit them on the Plan tab or the vendor's page.
 function renderVendorPayments(v){
-  const row = (kind, label) => {
-    const amt = v[kind+'_amount'];
-    const curr = v[kind+'_currency'] || 'EUR';
-    const due = v[kind+'_due'] || '';
-    const paid = !!v[kind+'_paid'];
-    return '<div class="vpay-row' + (paid?' paid':'') + '">' +
-      '<label class="vpay-check"><input type="checkbox" data-vpayp="'+kind+'" data-vid="'+v.id+'"'+(paid?' checked':'')+'></label>' +
-      '<span class="vpay-label">'+label+'</span>' +
-      '<div class="vpay-amt-wrap">' +
-        '<select class="vpay-curr" data-vpayfield="'+kind+'_currency" data-vid="'+v.id+'">' +
-          '<option value="EUR"'+(curr==='EUR'?' selected':'')+'>€</option>' +
-          '<option value="USD"'+(curr==='USD'?' selected':'')+'>$</option>' +
-        '</select>' +
-        '<input type="number" step="0.01" class="vpay-amt" data-vpayfield="'+kind+'_amount" data-vid="'+v.id+'" placeholder="amount" value="'+(amt!=null?amt:'')+'">' +
-      '</div>' +
-      '<input type="date" class="vpay-due" data-vpayfield="'+kind+'_due" data-vid="'+v.id+'" value="'+esc(due)+'" title="Due date">' +
-    '</div>';
-  };
-  return '<details class="vpay"' + (v.deposit_amount || v.balance_amount ? ' open' : '') + '>' +
-    '<summary>Payment schedule</summary>' +
-    row('deposit','Deposit') +
-    row('balance','Balance') +
-  '</details>';
+  const mine = payRecs.filter(p => effVid(p) === v.id); if (!mine.length) return '';
+  const calc = calcPay(); let due = 0, paid = 0;
+  mine.forEach(p => { const a = payAmount(p, calc); if (!a) return; const u = toUsd(a.amt, a.cur); if (p.paid) paid += u; else due += u; });
+  const next = mine.filter(p => !p.paid && p.due_date).sort(byDateThen(p => p.due_date))[0];
+  return '<div class="vpaysum"><span class="paynote">Payments</span> ' + usdFmt(paid) + ' paid \u00b7 ' + usdFmt(due) + ' still due' +
+    (next ? ' \u00b7 next ' + esc(next.label) + ' ' + relLabel(daysUntil(next.due_date)) : '') + '</div>';
 }
 function renderVendors(){
   renderHome();
@@ -3010,12 +3220,23 @@ function eventActualItems(eid){
   return lineItems.filter(i => i.event_id === eid || (effVid(i) && vids.has(effVid(i))));
 }
 const sumUsdItems = arr => arr.reduce((s,i) => s + toUsd(Number(i.amount||0), i.currency), 0);
-function headcountForPerGuest(){ const n = attendingCount('wedding'); return n > 0 ? {n, real:true} : {n:70, real:false}; }
+// Per-guest uses the guests you expect: wedding-day RSVPs once they outnumber your "likely" list,
+// otherwise the likely count (and 70, the contract minimum, if the list is empty).
+function headcountForPerGuest(){
+  const att = attendingCount('wedding'), likely = guests.filter(g => g.status === 'likely').length;
+  if (att > 0 && att >= likely) return {n:att, label:att+' attending'};
+  if (likely > 0) return {n:likely, label:likely+' likely guests'};
+  return {n:70, label:'70 until you add guests'};
+}
 
 /* ============ V2 · money rows (Feature 3) ============ */
+// One budget per category, owned by the Budget tab (venue = calculator). A vendor shows its
+// category's budget once it is the booked one, so shortlisted candidates don't each count it.
+function vendorBudgetCat(v){ return VENDORS.find(b => b.label === v.category) || null; }
 function vendorBudgetNative(v){
-  if (v.budgeted_amount != null) return {amt:v.budgeted_amount, cur:v.budget_currency || 'EUR'};
   if (v.id === VENUE_ID) return {amt:compute().total, cur:'EUR', calc:true};
+  const c = vendorBudgetCat(v);
+  if (c && v.status === 'booked') return {amt:Number((state.vendorBudgets || {})[c.id] || 0), cur:'USD', cat:c.id};
   return null;
 }
 function vendorQuoteNative(v){ return v.quoted_amount != null ? {amt:v.quoted_amount, cur:v.quoted_currency || 'EUR'} : null; }
@@ -3026,7 +3247,7 @@ function moneyCell(label, main, sub, cls){
 }
 function nativeCell(label, n, extraSub){
   if (!n) return moneyCell(label, '—', extraSub || '');
-  const sub = [n.cur !== 'USD' ? '≈ '+usd0(toUsd(n.amt, n.cur)) : '', extraSub || ''].filter(Boolean).join(' · ');
+  const sub = extraSub || '';
   return moneyCell(label, fmtNative(n.amt, n.cur), sub);
 }
 function varianceCell(actualUsd, planUsd, label){
@@ -3127,7 +3348,7 @@ function taskRowHtml(t, inEvent){
         '<select class="owner ownersel'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">' +
           OWNERS.map(o => '<option value="'+(o||'')+'"'+((t.owner||null)===o?' selected':'')+'>'+(o ? esc(o) : 'owner')+'</option>').join('') + '</select>' +
         tagChipsHtml('task:'+t.id, inEvent === true || inEvent === 'event' ? null : t.event_id, inEvent === 'vendor' ? null : t.vendor_id, inEvent === 'vendor' ? null : t.vendor_category) +
-        (_schemaHubs && !t.done ? '<button class="owner wo" data-ckdecide="'+t.id+'" title="Record the outcome as a decision and check this off">mark decided</button>' : '') +
+        (_schemaHubs && !t.done && /^\s*decide\b/i.test(t.text || '') ? '<button class="owner wo" data-ckdecide="'+t.id+'" title="Record the outcome as a decision and check this off">mark decided</button>' : '') +
       '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id, t.vendor_category) + (_decidingTask === t.id ? decidePromptHtml(t) : '') + '</div>' +
     '<button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';
 }
@@ -3185,15 +3406,15 @@ function payRowHtml(p, calc, idp){
     const edit = _schemaV2 ? '<div class="payedit">' +
         '<input type="date" class="tdate" data-payf="due_date" data-key="'+k+'" value="'+esc(p.due_date||'')+'" title="Due date">' +
         dlChip(p.due_date, p.paid) +
-        '<select class="vpay-curr" data-payf="currency" data-key="'+k+'"><option value="EUR"'+(p.currency!=='USD'?' selected':'')+'>\u20ac</option><option value="USD"'+(p.currency==='USD'?' selected':'')+'>$</option></select>' +
-        '<input type="number" step="0.01" class="vpay-amt" data-payf="amount" data-key="'+k+'" value="'+(p.amount!=null?p.amount:'')+'" placeholder="'+(a&&a.computed?'\u2248 '+Math.round(a.amt).toLocaleString('en-US'):'variable')+'" title="Amount (leave blank if variable)">' +
+        '<span class="ccy-fixed">$</span>' +
+        '<input type="number" step="0.01" class="vpay-amt" data-payf="amount" data-key="'+k+'" value="'+(p.amount!=null?p.amount:'')+'" placeholder="'+(a&&a.computed?'\u2248 '+Math.round(toUsd(a.amt,a.cur)).toLocaleString('en-US'):'variable')+'" title="Amount (leave blank if variable)">' +
         (CORE_PAY.includes(p.key) ? '' : '<button class="xbtn wo" data-paydel="'+k+'" title="Remove payment">\u00d7</button>') +
       '</div>' : '';
     return {usd: usdv, html: '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="'+idp+k+'">' +
       '<button class="paychk" data-pay="'+k+'">'+(p.paid?'\u2713':'')+'</button>' +
       '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'<div class="tmeta">'+tagChipsHtml('pay:'+p.key, p.event_id, p.vendor_id, p.vendor_category)+'</div>'+tagEditorHtml('pay:'+p.key, p.event_id, p.vendor_id, p.vendor_category)+'</div>' +
       '<div class="payright"><div class="payamt">'+(a ? fmtNative(a.amt, a.cur) : 'variable')+'</div>' +
-        (a && a.cur !== 'USD' ? '<div class="payusd">\u2248 '+usd0(usdv)+'</div>' : '') + '</div>' +
+        '</div>' +
     '</div>'};
 }
 function renderPaymentsTotals(rows, sched, paid, variable, calc){
@@ -3201,7 +3422,7 @@ function renderPaymentsTotals(rows, sched, paid, variable, calc){
     '<div class="paytot"><span>Scheduled</span><span class="amt">'+usdFmt(sched)+'</span></div>' +
     '<div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Paid so far</span><span class="amt" style="color:var(--olive)">'+usdFmt(paid)+'</span></div>' +
     '<div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Still due</span><span class="amt">'+usdFmt(Math.max(0, sched - paid))+'</span></div>' +
-    '<div class="note" style="margin-top:6px">Totals in USD at today\u2019s rate'+(variable ? ' \u00b7 '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'. Venue-side estimate from the Budget tab: '+eur(calc.total)+'.</div>';
+    '<div class="note" style="margin-top:6px">Totals in dollars'+(variable ? ' \u00b7 '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'. Venue-side estimate from the Budget tab: '+eur(calc.total)+'.</div>';
 }
 
 /* ============ PLAN · coming up + .ics ============ */
@@ -3507,12 +3728,81 @@ document.addEventListener('change', e => {
   }
 });
 
+/* ---- Paying a Plan payment logs it in Actuals (one entry, not two) ---- */
+function actualsCatFor(vid, vcat){
+  const v = vid && vendorsCatalog.find(x => x.id === vid), c = v ? v.category : vcat;
+  if (vid === VENUE_ID || c === 'Venue') return 'venue';
+  const b = VENDORS.find(x => x.label === c); return b ? b.id : 'other';
+}
+function addLineItemLocal(saved){
+  lineItems.unshift({
+    id: saved.id, label: saved.label, amount: Number(saved.amount||0), currency: saved.currency || 'USD',
+    category: saved.category, paid_by: saved.paid_by, paid_by_name: saved.paid_by_name, solo: !!saved.solo,
+    spent_on: saved.spent_on, notes: saved.notes, vendor_id: saved.vendor_id || null,
+    vendor_category: saved.vendor_category || null, event_id: saved.event_id || null, payment_key: saved.payment_key || null
+  });
+}
+function askPaid(p, usdAmt){
+  return new Promise(resolve => {
+    const w = document.createElement('div'); w.className = 'askc';
+    w.innerHTML = '<div class="askc-box" role="dialog" aria-modal="true"><div class="askc-msg"></div>' +
+      '<div class="askp-grid">' +
+        '<label>Amount paid <span class="askp-amt"><span class="ccy-fixed">$</span><input type="number" step="0.01" id="askp-amt"></span></label>' +
+        '<label>Paid on <input type="date" id="askp-date"></label>' +
+        '<div class="askp-who"><label><input type="radio" name="askp-who" value="claudia"> Claudia</label><label><input type="radio" name="askp-who" value="brian"> Brian</label><label><input type="radio" name="askp-who" value="other"> Someone else</label></div>' +
+        '<input id="askp-other" placeholder="Who paid?" style="display:none">' +
+        '<div class="askp-err"></div>' +
+      '</div>' +
+      '<div class="askc-act"><button class="ndelno" data-ask="cancel">Cancel</button><button class="ndelno" data-ask="mark">Just mark paid</button><button class="ndelyes" data-ask="log">Paid &amp; log expense</button></div></div>';
+    w.querySelector('.askc-msg').textContent = 'Mark “' + p.label + '” paid and add it to Actuals?';
+    const amt = w.querySelector('#askp-amt'); amt.value = usdAmt ? Math.round(usdAmt * 100) / 100 : '';
+    w.querySelector('#askp-date').value = todayStr();
+    const done = v => { w.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
+    w.addEventListener('change', e => { if (e.target.name === 'askp-who') w.querySelector('#askp-other').style.display = e.target.value === 'other' ? '' : 'none'; });
+    w.addEventListener('click', e => {
+      if (e.target === w) return done(null);
+      const b = e.target.closest('[data-ask]'); if (!b) return;
+      const date = w.querySelector('#askp-date').value || todayStr();
+      if (b.dataset.ask === 'cancel') return done(null);
+      if (b.dataset.ask === 'mark') return done({log:false, date});
+      const who = (w.querySelector('input[name="askp-who"]:checked') || {}).value, other = w.querySelector('#askp-other').value.trim(), a = Number(amt.value);
+      const err = w.querySelector('.askp-err');
+      if (!(a > 0)) { err.textContent = 'Enter the dollar amount that was paid.'; amt.focus(); return; }
+      if (!who) { err.textContent = 'Pick who paid.'; return; }
+      if (who === 'other' && !other) { err.textContent = 'Add the name of who paid.'; return; }
+      done({log:true, date, amount:a, paid_by:who, paid_by_name: who === 'other' ? other : null});
+    });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(w); amt.focus();
+  });
+}
+async function togglePaid(p){
+  if (_viewOnly) return;
+  if (!p.paid) {
+    const a = payAmount(p);
+    const res = await askPaid(p, a ? toUsd(a.amt, a.cur) : null); if (!res) return;
+    p.paid = true; p.paid_date = res.date; payState[p.key] = true; savePayment(p);
+    if (res.log) {
+      const saved = await saveLineItem({label:p.label, amount:res.amount, currency:'USD', category:actualsCatFor(p.vendor_id, p.vendor_category),
+        paid_by:res.paid_by, paid_by_name:res.paid_by_name, solo:false, spent_on:res.date, notes:null,
+        vendor_id:p.vendor_id || null, vendor_category:p.vendor_category || null, event_id:p.event_id || null, payment_key:p.key});
+      if (saved) { addLineItemLocal(saved); showToast('Marked paid and logged ' + usdFmt(res.amount) + ' in Actuals'); }
+    }
+  } else {
+    const linked = lineItems.filter(i => i.payment_key === p.key);
+    const msg = 'Mark “' + p.label + '” as not paid?' + (linked.length ? ' This also removes its ' + usdFmt(sumUsdItems(linked)) + ' expense from Actuals.' : '');
+    if (!(await askConfirm(msg, 'Mark unpaid'))) return;
+    p.paid = false; p.paid_date = ''; payState[p.key] = false; savePayment(p);
+    linked.forEach(i => deleteLineItem(i.id)); lineItems = lineItems.filter(i => i.payment_key !== p.key);
+  }
+  renderPayments(); renderActuals(); renderVendors(); renderEvents();
+}
 const _planClick = e => {
   const pb = e.target.closest('[data-pay]');
   if (pb) {
     const p = payRecs.find(x => x.key === pb.dataset.pay); if (!p) return;
-    p.paid = !p.paid; p.paid_date = p.paid ? todayStr() : '';
-    payState[p.key] = p.paid; savePayment(p); renderPayments(); return;
+    togglePaid(p); return;
   }
   const pd = e.target.closest('[data-paydel]');
   if (pd) {
@@ -3588,6 +3878,7 @@ const _planChange = e => {
     const p = payRecs.find(x => x.key === t.dataset.key); if (!p) return;
     const f = t.dataset.payf;
     p[f] = f === 'amount' ? (t.value === '' ? null : Number(t.value)) : f === 'note' ? t.value.trim() : t.value;
+    if (f === 'amount') p.currency = 'USD'; // amounts are typed in dollars
     savePayment(p); renderPayments(); return;
   }
   if (t.dataset.wt === 'title' || t.dataset.dp === 'title') {
@@ -3652,7 +3943,7 @@ function renderEvents(){
 function minimumsHtml(e){
   const show = _evMinOpen || e.pp_price != null || e.min_guests != null || e.fb_minimum != null;
   if (!show) return '<button class="linkbtn wo" data-evminopen="1">+ Venue minimums</button>';
-  const cur = e.minimums_currency === 'USD' ? '$' : '\u20ac';
+  const cur = '$';
   const att = attendingCount(e.id);
   const inp = (f, v) => '<input type="number" data-ev="'+f+'" value="'+(v != null ? v : '')+'">';
   let checks = '';
@@ -3721,7 +4012,6 @@ function eventDetailHtml(e){
       f('Ends', '<input type="time" data-ev="end_time" value="'+esc(e.end_time)+'">') +
       f('Place', '<input data-ev="venue_note" value="'+esc(e.venue_note)+'" placeholder="Where">') +
       f('Budget', '<input type="number" step="1" data-ev="budget_amount" value="'+(e.budget_amount != null ? e.budget_amount : '')+'" placeholder="amount">') +
-      f('Budget currency', '<select data-ev="budget_currency"><option value="EUR"'+(e.budget_currency!=='USD'?' selected':'')+'>€ EUR</option><option value="USD"'+(e.budget_currency==='USD'?' selected':'')+'>$ USD</option></select>') +
     '</div>' +
     '<textarea class="evdesc" data-ev="description" placeholder="What’s the plan?">'+esc(e.description)+'</textarea>' +
     minimumsHtml(e) +
@@ -3748,7 +4038,7 @@ document.getElementById('pane-events').addEventListener('click', async e => {
     const name = document.getElementById('ne-name').value.trim(); if (!name) return;
     let id = slugify(name), n = 1; while (events.some(x => x.id === id)) id = slugify(name) + '-' + (++n);
     const ev = {id, name, date:document.getElementById('ne-date').value || '', start_time:'', end_time:'', venue_note:'', description:'',
-                budget_amount:null, budget_currency:'EUR', pp_price:null, min_guests:null, fb_minimum:null, minimums_currency:'EUR'};
+                budget_amount:null, budget_currency:'USD', pp_price:null, min_guests:null, fb_minimum:null, minimums_currency:'USD'};
     events.push(ev); saveEvent(ev); renderEvents(); renderTimeline(); return;
   }
   if (t.closest('[data-evminopen]')) { _evMinOpen = true; renderEvents(); return; }
@@ -3811,7 +4101,10 @@ document.getElementById('pane-events').addEventListener('change', e => {
   if (!ev) return;
   if (t.dataset.ev) {
     const f = t.dataset.ev;
-    if (['budget_amount','pp_price','fb_minimum'].includes(f)) ev[f] = t.value === '' ? null : Number(t.value);
+    if (['budget_amount','pp_price','fb_minimum'].includes(f)) {
+      ev[f] = t.value === '' ? null : Number(t.value);
+      if (f === 'budget_amount') ev.budget_currency = 'USD'; else ev.minimums_currency = 'USD'; // typed in dollars
+    }
     else if (f === 'min_guests') ev[f] = t.value === '' ? null : parseInt(t.value, 10);
     else ev[f] = t.value;
     if (f === 'name' && !ev.name.trim()) ev.name = 'Untitled event';
@@ -3895,7 +4188,7 @@ function paymentsBlockHtml(list, empty){
   }).join('');
   return '<div id="payments-hub">'+rows+'</div>' +
     '<div class="paytot hubpaytot"><span>Paid <b style="color:var(--olive)">'+usd0(paid)+'</b> of '+usd0(tot)+'</span><span class="amt">'+usd0(Math.max(0, tot - paid))+' to go</span></div>' +
-    '<div class="note" style="margin-top:4px">USD at today’s rate'+(variable ? ' · '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'.</div>';
+    '<div class="note" style="margin-top:4px">In dollars'+(variable ? ' · '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'.</div>';
 }
 
 /* ---- decisions ---- */
@@ -4208,8 +4501,7 @@ function vendorHubHtml(v){
     '</div>' +
     decisionsHtml(key) +
     '<div class="glab">Documents</div>' + (_schemaV2 ? docsHtml('vendor', v.id) : '') +
-    '<div class="glab">Payment schedule</div>' +
-    '<div class="vcard vhub-sub">' + renderVendorPayments(v).replace('<details class="vpay"', '<details class="vpay" open') + (_schemaV2 ? vendorCardExtras(v, true) : '') + '</div>' +
+    (_schemaV2 ? '<div class="glab">Budget &amp; quotes</div><div class="vcard vhub-sub">' + vendorCardExtras(v, true) + '</div>' : '') +
     '<div class="glab">Payments</div>' + paymentsBlockHtml(vPays, 'No Plan payments tagged to this vendor yet.') +
     '<div class="glab">To-dos</div>' +
     (vTasks.length ? vTasks.map(t => taskRowHtml(t, 'vendor')).join('') : '<div class="dempty">No to-dos tagged to this vendor yet.</div>') +
@@ -4426,24 +4718,25 @@ var _vOpen = new Set();
 function vendorCardExtras(v, moneyOnly){
   // money row (only once there is something to show), budget & quotes, documents
   const b = vendorBudgetNative(v), q = vendorQuoteNative(v), act = vendorActualUsd(v);
-  const showMoney = b && !b.calc || q || lineItems.some(i => effVid(i) === v.id) || v.status === 'booked' || v.budgeted_amount != null;
+  const showMoney = b && !b.calc || q || lineItems.some(i => effVid(i) === v.id) || v.status === 'booked';
   const quotes = (v.quotes || []);
   const id = esc(v.id);
   const bq = '<details class="vsec" data-vopen="bq:'+id+'"'+(_vOpen.has('bq:'+v.id)?' open':'')+'><summary>Budget &amp; quotes</summary>' +
-    '<div class="minirow"><span class="paynote">Budget</span>' +
-      '<select data-vb="budget_currency" data-vid="'+id+'"><option value="EUR"'+(v.budget_currency!=='USD'?' selected':'')+'>\u20ac</option><option value="USD"'+(v.budget_currency==='USD'?' selected':'')+'>$</option></select>' +
-      '<input type="number" step="1" data-vb="budgeted_amount" data-vid="'+id+'" value="'+(v.budgeted_amount != null ? v.budgeted_amount : '')+'" placeholder="'+(v.id === VENUE_ID ? 'calculator' : 'amount')+'"></div>' +
+    '<div class="minirow"><span class="paynote">Budget</span><span class="paynote">' +
+      (v.id === VENUE_ID ? 'from the Budget tab calculator' : vendorBudgetCat(v) ? usdFmt(Number((state.vendorBudgets || {})[vendorBudgetCat(v).id] || 0)) + ' for ' + esc(v.category) + ' \u2014 change it on the Budget tab' : 'no budget line for this category') +
+      '</span></div>' +
     (quotes.length ? '<div style="margin-top:8px">' + quotes.map((qq, i) => '<div class="qrow"><span class="q-d">'+(qq.date ? fmtYmd(qq.date) : 'undated')+(qq.note ? ' \u00b7 '+esc(qq.note) : '')+'</span>' +
         '<span class="q-a">'+fmtNative(Number(qq.amount||0), qq.currency || 'EUR')+'</span><button class="xbtn wo" data-qdel="'+i+'" data-vid="'+id+'">\u00d7</button></div>').join('') + '</div>' : '') +
     '<div class="minirow wo"><span class="paynote">New quote</span>' +
-      '<select data-qf="currency" data-vid="'+id+'"><option value="EUR">\u20ac</option><option value="USD">$</option></select>' +
+      '<input type="hidden" data-qf="currency" data-vid="'+id+'" value="USD"><span class="ccy-fixed">$</span>' +
       '<input type="number" step="1" data-qf="amount" data-vid="'+id+'" placeholder="amount">' +
       '<input type="date" class="tdate" data-qf="date" data-vid="'+id+'" value="'+todayStr()+'">' +
       '<input class="grow" data-qf="note" data-vid="'+id+'" placeholder="note">' +
       '<button class="btn ghost" data-qadd="'+id+'">+ Quote</button></div>' +
   '</details>';
-  if (moneyOnly) return (showMoney ? moneyRowHtml(b, q, act, b && b.calc ? 'calculator' : '') : '') + bq;
-  return (showMoney ? moneyRowHtml(b, q, act, b && b.calc ? 'calculator' : '') : '') +
+  const bsub = b && b.calc ? 'calculator' : b ? 'Budget tab' : '';
+  if (moneyOnly) return (showMoney ? moneyRowHtml(b, q, act, bsub) : '') + bq;
+  return (showMoney ? moneyRowHtml(b, q, act, bsub) : '') +
     bq +
     '<div class="vsec" style="border-top:1px dotted rgba(46,59,72,.1)">' +
       (documents.some(d => d.vendor_id === v.id) ? '<div class="vpay" style="border:none;margin:0;padding:0"><span class="paynote" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brass)">Documents</span></div>' : '') +
@@ -4458,18 +4751,18 @@ function latestQuote(v){
 function renderVendorVariance(){
   const el = document.getElementById('vvariance'); if (!el) return;
   if (!_schemaV2) { el.innerHTML = ''; return; }
-  let bud = 0, quo = 0, act = 0, varSum = 0, nb = 0;
+  let bud = 0, quo = 0, act = 0, varSum = 0, nb = 0; const seenCat = new Set();
   vendorsCatalog.forEach(v => {
     const b = vendorBudgetNative(v), q = vendorQuoteNative(v), a = vendorActualUsd(v);
     act += a;
     if (q) quo += toUsd(q.amt, q.cur);
-    if (b) { const bu = toUsd(b.amt, b.cur); bud += bu; varSum += a - bu; nb++; }
+    if (b && !(b.cat && seenCat.has(b.cat))) { if (b.cat) seenCat.add(b.cat); const bu = toUsd(b.amt, b.cur); bud += bu; varSum += a - bu; nb++; }
   });
   const untagged = sumUsdItems(lineItems.filter(i => !effVid(i)));
   el.innerHTML = '<div class="cmpcard" style="margin:0 0 12px"><div class="cmp-title">Vendors \u00b7 budget vs actuals</div><div class="money">' +
-    moneyCell('Budgeted', usd0(bud), nb+' vendor'+(nb===1?'':'s')) + moneyCell('Quoted', usd0(quo)) + moneyCell('Actual', usd0(act)) +
+    moneyCell('Budgeted', usd0(bud), nb+' booked') + moneyCell('Quoted', usd0(quo)) + moneyCell('Actual', usd0(act)) +
     varianceCell(act, act - varSum, 'Variance') + '</div>' +
-    '<div class="cmp-foot">All in USD at today\u2019s rate. Variance compares actual spend with budget for vendors that have one'+(untagged > 0 ? ' \u00b7 '+usdFmt(untagged)+' of expenses not tagged to a vendor' : '')+'.</div></div>';
+    '<div class="cmp-foot">Budgets come from the Budget tab, for booked vendors. Variance compares their actual spend with that budget'+(untagged > 0 ? ' \u00b7 '+usdFmt(untagged)+' of expenses not tagged to a vendor' : '')+'.</div></div>';
 }
 document.getElementById('pane-vendors').addEventListener('toggle', e => {
   const k = e.target.dataset && e.target.dataset.vopen; if (!k) return;
@@ -4524,8 +4817,8 @@ function renderBudgetCompare(){
   aEl.innerHTML = '<div class="cmpcard"><div class="cmp-title">All-in \u00b7 planned vs actual</div><div class="money">' +
     moneyCell('Planned', usd0(plannedUsd), 'venue + vendors') + moneyCell('Actual', usd0(actualUsd), 'all expenses') +
     varianceCell(actualUsd, plannedUsd) +
-    moneyCell('Per guest', usd0(actualUsd / hc.n), hc.real ? hc.n+' attending' : '70 until RSVPs') +
-  '</div><div class="cmp-foot">USD at today\u2019s rate. Per-guest uses the wedding-day attending count from RSVPs.</div></div>';
+    moneyCell('Per guest', usd0(plannedUsd / hc.n), 'planned \u00b7 '+hc.label) +
+  '</div><div class="cmp-foot">Per guest is the planned all-in cost divided by '+hc.label+' (wedding-day RSVPs take over once they pass the likely count).</div></div>';
 }
 
 /* ============ NOTES ============ */
@@ -4640,16 +4933,11 @@ function usdFmt(n){
   if (Math.abs(n - Math.round(n)) < 0.005) return '$' + Math.round(n).toLocaleString('en-US');
   return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
-function eurNativeFmt(n){
-  if (Math.abs(n - Math.round(n)) < 0.005) return '€' + Math.round(n).toLocaleString('en-US');
-  return '€' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-}
-function fmtNative(amt, currency){
-  return currency === 'USD' ? usdFmt(amt) : eurNativeFmt(amt);
-}
+function eurNativeFmt(n){ return usdFmt(n * fxR()); }
+function fmtNative(amt, currency){ return usdFmt(toUsd(amt, currency)); } // always shown in dollars
 function toUsd(amt, currency){
   if (currency === 'USD') return amt;
-  return amt * (_fxRate || 1.05); // fallback if rate not loaded yet
+  return amt * fxR();
 }
 
 function actualsCategories(){
@@ -4727,7 +5015,6 @@ function renderActuals(){
     ? Object.entries(others).map(([n,a]) => esc(n) + ' ' + usdFmt(a)).join(' &middot; ')
     : '';
 
-  const rateNote = _fxRate ? '1 € = ' + _fxRate.toFixed(3) + ' $' : 'FX rate loading…';
 
   document.getElementById('asummary').innerHTML =
     '<div class="asum-card">' +
@@ -4748,7 +5035,6 @@ function renderActuals(){
         '</div>' +
       '</div>' +
       (othersText ? '<div class="asum-others">Contributed: ' + othersText + '</div>' : '') +
-      '<div class="asum-fx">' + rateNote + ' &middot; EUR items converted at today\'s rate</div>' +
     '</div>';
 
   // Group by category
@@ -4775,16 +5061,14 @@ function renderActuals(){
     // Breakdown suffix: if both currencies present, show them
     let breakdown = '';
     if (eurSpent > 0 && usdSpentNative > 0) {
-      breakdown = ' <span class="acat-bd">(' + eurNativeFmt(eurSpent) + ' + ' + usdFmt(usdSpentNative) + ')</span>';
+      breakdown = '';
     } else if (eurSpent > 0) {
-      breakdown = ' <span class="acat-bd">(' + eurNativeFmt(eurSpent) + ')</span>';
+      breakdown = '';
     }
 
     const itemsHtml = items.map(i => {
       const native = fmtNative(Number(i.amount||0), i.currency);
-      const usdEquiv = i.currency === 'EUR'
-        ? '<div class="line-usd">≈ ' + usdFmt(toUsd(Number(i.amount||0), 'EUR')) + '</div>'
-        : '';
+      const usdEquiv = '';
       const soloTag = i.solo ? '<span class="line-solo">Personal</span>' : '';
       const tv = tagVendor(i);
       const te = i.event_id ? events.find(e => e.id === i.event_id) : null;
@@ -4826,11 +5110,7 @@ function openAddExpenseForm(){
       '<div class="vform-title">Add expense</div>' +
       '<input id="af-label" placeholder="What was it for?" autocomplete="off">' +
       '<div class="af-amount-row">' +
-        '<div class="af-curr-picker" role="radiogroup" aria-label="Currency">' +
-          '<label class="af-curr-opt"><input type="radio" name="af-curr" value="EUR" checked><span>€ EUR</span></label>' +
-          '<label class="af-curr-opt"><input type="radio" name="af-curr" value="USD"><span>$ USD</span></label>' +
-        '</div>' +
-        '<input id="af-amount" type="number" step="0.01" placeholder="Amount" autocomplete="off">' +
+        '<span class="ccy-fixed">$</span><input id="af-amount" type="number" step="0.01" placeholder="Amount in dollars" autocomplete="off">' +
       '</div>' +
       '<select id="af-cat">' + catOpts + '</select>' +
       (_schemaV2 ? '<select id="af-vendor">' + vendorOptions(null).replace('— none —', '— no vendor —') + '</select>' +
@@ -4854,8 +5134,7 @@ document.getElementById('aform-slot').addEventListener('click', async e => {
   if (e.target.id === 'af-save') {
     const label = document.getElementById('af-label').value.trim();
     const amount = Number(document.getElementById('af-amount').value);
-    const currEl = document.querySelector('input[name="af-curr"]:checked');
-    const currency = currEl ? currEl.value : 'EUR';
+    const currency = 'USD';
     const category = document.getElementById('af-cat').value;
     const paidByEl = document.querySelector('input[name="af-paidby"]:checked');
     const paid_by = paidByEl ? paidByEl.value : null;
@@ -4922,6 +5201,7 @@ document.getElementById('pane-actuals').addEventListener('click', e => {
 
 
 _booted=true;
+renderTravel();
 renderGuests();renderRooms();renderSeating();renderVendors();renderPlan();renderNotes();renderActuals();renderEvents();setGuestMode(_gMode);render();
 updateFxLabel();
 // Once the live EUR→USD rate arrives, repaint every money view so no tab keeps numbers from the fallback rate.

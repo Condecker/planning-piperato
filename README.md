@@ -138,3 +138,9 @@ Run `supabase-plan-tags.sql` once in the Supabase SQL editor. It adds `tasks.ven
 ### Hub pages migration (decisions + photos)
 
 Run `supabase-hubs.sql` once in the Supabase SQL editor. It creates the `decisions` and `photos` tables (anon can view, signed-in can edit), adds them to realtime, and creates the public `planning-photos` storage bucket with upload/delete limited to signed-in users. Until it is run, the Decisions and Photos sections on event and vendor pages say so and everything else keeps working.
+
+### Travel page + all dollars (`supabase-travel-dollars.sql`)
+
+Run `supabase-travel-dollars.sql` once. It creates `travel_sections` and `travel_items` (anon can view, signed-in can edit, realtime) and adds `line_items.payment_key`, which links an Actuals expense to the Plan payment it came from. The first signed-in visit seeds the Travel page from the old hardcoded guide; until the script is run, the old guide shows read-only.
+
+Everything is in dollars. The first signed-in visit after this change runs a one-time switch: it freezes the day's EUR→USD rate in settings (`usdRate`), converts every euro amount (payments, expenses, quotes, event money) to dollars, moves vendor-card deposit/balance amounts into Plan payments tagged to that vendor, and keeps any old vendor-card budget as a quote. Category budgets live only on the Budget tab. Amastuola's brochure prices in the calculator stay euro-based internally and show in dollars at the frozen rate.

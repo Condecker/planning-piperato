@@ -134,3 +134,7 @@ If the app loads before the migration has run, it shows a banner and keeps every
 ### Plan tags migration
 
 Run `supabase-plan-tags.sql` once in the Supabase SQL editor. It adds `tasks.vendor_id` and `payments.event_id` so Plan to-dos and payments can be tagged with an event and/or a vendor. Until it is run, the tag buttons stay hidden and everything else keeps working.
+
+### Hub pages migration (decisions + photos)
+
+Run `supabase-hubs.sql` once in the Supabase SQL editor. It creates the `decisions` and `photos` tables (anon can view, signed-in can edit), adds them to realtime, and creates the public `planning-photos` storage bucket with upload/delete limited to signed-in users. Until it is run, the Decisions and Photos sections on event and vendor pages say so and everything else keeps working.

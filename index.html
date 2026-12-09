@@ -510,10 +510,90 @@
   .tdate:focus{outline:1px solid var(--brass)}
   .owner{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);cursor:pointer}
   .owner.set{border-style:solid;border-color:var(--sky);color:var(--sky);background:var(--sky-pale)}
+  select.ownersel{width:auto;height:auto;padding:2px 20px 2px 7px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%23A4762F' stroke-width='1.5' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 5px center;background-size:9px auto}
+  body.view-only select.ownersel{background-image:none;padding-right:7px}
   .evtag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);background:var(--brass-pale);padding:2px 6px;border-radius:4px;cursor:pointer;border:none}
   .evtag.vtag{color:var(--sky);background:var(--sky-pale)}
   .tagfilter{width:auto;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 28px 6px 10px;border-radius:8px;background-position:right 9px center;color:var(--ink-soft)}
   body.view-only .tagfilter{pointer-events:auto;background-color:var(--surface);border-color:var(--line)}
+  /* ---- hub pages ---- */
+  .hubdate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 6px}
+  .hubsub{font-size:12.5px;color:var(--ink-soft);margin:-4px 0 8px}
+  .hub-k{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+  .hub-name{font-size:22px !important}
+  .vhub{margin-top:6px}
+  .vhub-sub{padding-top:4px}
+  .vhub-sub .vpay{margin-top:0;border-top:none;padding-top:0}
+  .vhub-sub .vpay>summary{display:none}
+  .pthumb.broken{display:flex;align-items:center;justify-content:center}
+  .pthumb.broken img{display:none}
+  .pthumb.broken::after{content:"Image unavailable";font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .vlink{background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(46,59,72,.25);text-underline-offset:3px}
+  .vlink:hover{text-decoration-color:var(--brass);color:var(--ink)}
+  .evline .vlink{font-weight:600}
+  body.view-only .vlink,body.view-only .pthumb{pointer-events:auto}
+  .hubpaytot{font-size:14px;padding-top:4px}
+  /* decisions */
+  .decrow{position:relative;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--olive);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+  .decrow.arming{border-color:var(--clay)}
+  .decrow.editing{align-items:center;gap:6px}
+  .decrow.editing .grow{flex:1 1 220px}
+  .dec-mark{color:var(--olive);font-weight:700;line-height:1.4}
+  .dec-b{flex:1;min-width:0}
+  .dec-t{font-size:14px;line-height:1.4;color:var(--ink)}
+  .dec-m{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .dec-act{display:flex;gap:4px;align-items:center}
+  .decrow .ndelconfirm{flex-basis:100%;margin-top:4px}
+  .decadd{flex-wrap:wrap}
+  .decadd .vsave{flex-basis:100%;text-align:left;margin:0}
+  .decprompt{margin-top:8px;padding:10px;border:1px solid var(--olive);border-radius:10px;background:var(--surface)}
+  .decprompt .dp-lab{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--olive);margin-bottom:6px}
+  .decprompt > input{width:100%;margin-bottom:6px}
+  .decprompt .minirow{flex-wrap:wrap;margin:0}
+  .decprompt select.need{border-color:var(--clay);outline:1px solid var(--clay)}
+
+  /* payment note, click to edit */
+  .inlinenote{border:1px solid transparent;background:transparent;padding:1px 4px;margin-left:-5px;font:inherit;color:inherit;border-radius:5px;width:auto;min-width:60px;max-width:100%;field-sizing:content}
+  .inlinenote:hover{border-color:var(--line)}
+  .inlinenote:focus{border-color:var(--brass);background:#fff;outline:none;min-width:200px}
+  .inlinenote::placeholder{color:var(--ink-soft);opacity:.55}
+  .paidon{margin-left:6px}
+  /* notes: click to edit */
+  .nbody.editable{cursor:text;border-radius:6px}
+  .nbody.editable:hover{background:rgba(46,59,72,.04)}
+  .nedit{width:100%;min-height:70px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--brass);border-radius:8px;background:#fff;color:var(--ink);resize:vertical;margin-top:2px}
+  .nedit-act{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+  .nedit-act .vsave{margin:0;flex:1}
+  /* photos */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+  .ptile{position:relative;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .ptile.arming{border-color:var(--clay)}
+  .pthumb{display:block;padding:0;border:none;background:#eee;cursor:zoom-in;aspect-ratio:1/1;width:100%}
+  .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pcap{border:none;border-top:1px solid var(--line);border-radius:0;font-size:12px;padding:6px 8px;background:transparent;width:100%}
+  .pcap:focus{outline:none;background:#fff}
+  .ptile figcaption{font-size:12px;padding:6px 8px;color:var(--ink-soft)}
+  .pdel{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+  .pconfirm{position:absolute;inset:0 0 auto 0;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(255,255,255,.94);font-size:12px;color:#7a3d26}
+  .pconfirm button{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:7px;padding:5px 9px;cursor:pointer}
+  .padd{flex-wrap:wrap}
+  .padd .vsave{flex-basis:100%;text-align:left;margin:0}
+  .pupload{position:relative;cursor:pointer}
+  .pupload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+  .lb{position:fixed;inset:0;z-index:300;background:rgba(20,24,28,.92);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+  .lb.show{display:flex}
+  .lb figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .lb img{max-width:min(1600px,100%);max-height:calc(100vh - 110px);object-fit:contain;border-radius:6px;cursor:default;background:#fff}
+  .lb figcaption{color:#f3efe6;font-size:14px;text-align:center;max-width:700px}
+  .lb-x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer}
+  body.lb-open{overflow:hidden}
+  /* in-page confirm + ok toast */
+  .askc{position:fixed;inset:0;z-index:320;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+  .askc-box{background:var(--surface,#fff);border-radius:14px;padding:18px 18px 14px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .askc-msg{font-size:14.5px;line-height:1.45;color:var(--ink);margin-bottom:14px;white-space:pre-wrap}
+  .askc-act{display:flex;gap:8px;justify-content:flex-end}
+  .askc-act button{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:8px;padding:8px 13px;cursor:pointer}
+  .dbtoast.ok{background:#3f5a35}
   .cu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
   .cu-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .cu-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .12s}
@@ -958,6 +1038,8 @@
   </div>
 
   <div class="tabpane" id="pane-vendors">
+    <div id="vendorhub"></div>
+    <div id="vlistview">
     <div class="glab" style="margin-top:8px">Vendors</div>
     <div class="psum" id="vsum"></div>
     <div id="vvariance"></div>
@@ -968,6 +1050,7 @@
     </div>
     <div id="vform-slot"></div>
     <div id="vendorbook"></div>
+    </div>
   </div>
 
   <div class="tabpane" id="pane-events">
@@ -1766,7 +1849,7 @@ function persist(){}
 async function hydrate(){
   if (_booted && _editing()) { _hydDeferred = true; return; }
   try {
-    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir] = await Promise.all([
+    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir, decr, phr] = await Promise.all([
       db.from('guests').select('*').order('position'),
       db.from('rooms').select('*').order('position'),
       db.from('vendors').select('*'),
@@ -1783,7 +1866,9 @@ async function hydrate(){
       db.from('event_vendors').select('*'),
       db.from('documents').select('*').order('position'),
       db.from('day_plans').select('*').order('date'),
-      db.from('day_items').select('*').order('position')
+      db.from('day_items').select('*').order('position'),
+      db.from('decisions').select('*'),
+      db.from('photos').select('*').order('created_at')
     ]);
     if (_booted && _editing()) { _hydDeferred = true; return; }
     _hydratedOnce = true;
@@ -1890,6 +1975,9 @@ async function hydrate(){
       }));
       if (rsr.data) rsvps = rsr.data.map(r => ({guest_id:r.guest_id, event_id:r.event_id, status:r.status}));
       if (evvr.data) eventVendors = evvr.data.map(x => ({event_id:x.event_id, vendor_id:x.vendor_id}));
+      _schemaHubs = !decr.error && !phr.error;
+      decisions = decr.data ? decr.data.map(d => ({id:d.id, event_id:d.event_id||null, vendor_id:d.vendor_id||null, text:d.text||'', decided_on:d.decided_on||'', created_at:d.created_at||'', author:d.author||null})) : [];
+      photos = phr.data ? phr.data.map(x => ({id:x.id, event_id:x.event_id||null, vendor_id:x.vendor_id||null, storage_path:x.storage_path||null, url:x.url||'', caption:x.caption||'', created_at:x.created_at||'', author:x.author||null})) : [];
       if (docr.data) documents = docr.data.map(d => ({id:d.id, vendor_id:d.vendor_id, event_id:d.event_id, label:d.label, url:d.url||'', kind:d.kind, signed:!!d.signed, position:d.position}));
       if (dpr.data) dayPlans = dpr.data.map(d => ({id:d.id, date:d.date, title:d.title||'', position:d.position}));
       if (dir.data) dayItems = dir.data.map(i => ({
@@ -1933,7 +2021,7 @@ let _channels = [];
 function subscribeRealtime() {
   unsubscribeRealtime();
   ['guests','rooms','vendors','tasks','timeline_days','timeline_items','payments','settings','notes','dinner_tables','line_items',
-   'events','rsvps','event_vendors','documents','day_plans','day_items'].forEach(t => {
+   'events','rsvps','event_vendors','documents','day_plans','day_items','decisions','photos'].forEach(t => {
     const ch = db.channel('rt-'+t)
       .on('postgres_changes', {event:'*', schema:'public', table:t}, () => scheduleHydrate())
       .subscribe();
@@ -2585,6 +2673,10 @@ function renderVendors(){
   renderHome();
   renderVendorVariance();
   renderBudgetCompare();
+  const hv = _vendorOpen && vendorsCatalog.find(v => v.id === _vendorOpen);
+  document.getElementById('vlistview').style.display = hv ? 'none' : '';
+  if (hv) { document.getElementById('vendorbook').innerHTML = ''; document.getElementById('vendorhub').innerHTML = vendorHubHtml(hv); return; }
+  _vendorOpen = null; document.getElementById('vendorhub').innerHTML = '';
   const total = vendorsCatalog.length;
   const booked = vendorsCatalog.filter(v => v.status === 'booked').length;
   const contacted = vendorsCatalog.filter(v => v.status === 'contacted').length;
@@ -2601,7 +2693,7 @@ function renderVendors(){
       const papered = documents.some(d => d.vendor_id === v.id && d.kind === 'contract' && d.signed);
       return '<div class="vcard" id="vc-' + esc(v.id) + '">' +
         '<button class="vcard-del" data-vdel="' + v.id + '" title="Remove vendor" aria-label="Remove">×</button>' +
-        '<div class="vname">' + esc(v.name) + (papered ? '<span class="vdocflag">contract ✓</span>' : '') + '</div>' +
+        '<div class="vname"><button class="vlink" data-govendor="' + esc(v.id) + '" title="Open this vendor\u2019s page">' + esc(v.name) + '</button>' + (papered ? '<span class="vdocflag">contract ✓</span>' : '') + '</div>' +
         '<div class="vcontact">' + esc(v.contact) + '</div>' +
         '<div class="vstatus">' +
           '<button class="mini' + (cur==='maybe'?' on-vmaybe':'') + '" data-vact="status" data-vid="' + v.id + '" data-val="maybe">Maybe</button>' +
@@ -2698,6 +2790,7 @@ document.getElementById('pane-vendors').addEventListener('click', e => {
   const del = e.target.closest('[data-vdel]');
   if (del) {
     const id = del.dataset.vdel;
+    removeOwnerMedia('v:'+id);
     vendorsCatalog = vendorsCatalog.filter(v => v.id !== id);
     deleteVendor(id);
     renderVendors();
@@ -2791,6 +2884,7 @@ let payState={deposit:true};
 
 /* ============ V2 · shared state ============ */
 var events = [], rsvps = [], eventVendors = [], documents = [], dayPlans = [], dayItems = [];
+var decisions = [], photos = [], _schemaHubs = true, _vendorOpen = null;
 var _booted = false;
 const VENUE_ID = 'venue-masseria-amastuola';
 const COUPLE = 'Claudia Ondecker & Brian Piperato';
@@ -2981,7 +3075,7 @@ document.addEventListener('click', e => {
   const to = e.target.closest('[data-tagopen]');
   if (to) { _tagOpen = _tagOpen === to.dataset.tagopen ? null : to.dataset.tagopen; refreshDeadlines(); return; }
   const gv = e.target.closest('[data-govendor]');
-  if (gv) { goTab('vendors'); setTimeout(() => { const el = document.getElementById('vc-'+gv.dataset.govendor); if (el) flashEl(el); }, 40); }
+  if (gv) { openVendor(gv.dataset.govendor); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -2995,15 +3089,17 @@ document.addEventListener('change', e => {
 
 function taskRowHtml(t, inEvent){
   const d = taskDate(t);
-  return '<div class="task'+(t.done?' done':'')+rowUrg(d, t.done)+'" id="ck-'+t.id+'">' +
+  return '<div class="task'+(t.done?' done':'')+rowUrg(d, t.done)+'" id="'+(inEvent ? 'hck-' : 'ck-')+t.id+'">' +
     '<button class="tcheck" data-ck="toggle" data-id="'+t.id+'">'+(t.done?'\u2713':'')+'</button>' +
     '<div class="tbody"><div class="ttext">'+esc(t.text)+'</div>' +
       '<div class="tmeta">' +
         '<input type="date" class="tdate" data-ck="date" data-id="'+t.id+'" value="'+esc(d)+'" title="Due date">' +
         dlChip(d, t.done) +
-        '<button class="owner'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">'+(t.owner ? esc(t.owner) : '+ owner')+'</button>' +
-        tagChipsHtml('task:'+t.id, inEvent ? null : t.event_id, t.vendor_id) +
-      '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id) + '</div>' +
+        '<select class="owner ownersel'+(t.owner?' set':'')+'" data-ck="owner" data-id="'+t.id+'" title="Who owns this">' +
+          OWNERS.map(o => '<option value="'+(o||'')+'"'+((t.owner||null)===o?' selected':'')+'>'+(o ? esc(o) : 'owner')+'</option>').join('') + '</select>' +
+        tagChipsHtml('task:'+t.id, inEvent === true || inEvent === 'event' ? null : t.event_id, inEvent === 'vendor' ? null : t.vendor_id) +
+        (_schemaHubs && !t.done ? '<button class="owner wo" data-ckdecide="'+t.id+'" title="Record the outcome as a decision and check this off">mark decided</button>' : '') +
+      '</div>' + tagEditorHtml('task:'+t.id, t.event_id, t.vendor_id) + (_decidingTask === t.id ? decidePromptHtml(t) : '') + '</div>' +
     '<button class="tdel" data-ck="del" data-id="'+t.id+'">\u00d7</button></div>';
 }
 function renderChecklist(){
@@ -3043,13 +3139,20 @@ function renderPayments(){
   const list = (_paySort === 'due' ? payRecs.slice().sort(byDateThen(p => p.due_date)) : payRecs.slice()).filter(planTagMatch);
   let sched = 0, paid = 0, variable = 0;
   const rows = list.map(p => {
+    const r = payRowHtml(p, calc, 'pay-');
+    if (r.usd != null) { sched += r.usd; if (p.paid) paid += r.usd; } else variable++;
+    return r.html;
+  }).join('');
+  renderHubs();
+  return renderPaymentsTotals(rows, sched, paid, variable, calc);
+}
+function payRowHtml(p, calc, idp){
     const a = payAmount(p, calc);
     const usdv = a ? toUsd(a.amt, a.cur) : null;
-    if (usdv != null) { sched += usdv; if (p.paid) paid += usdv; } else variable++;
-    const vend = p.vendor_id ? vendorsCatalog.find(v => v.id === p.vendor_id) : null;
     const k = esc(p.key);
-    const meta = [p.note].filter(Boolean).map(esc).join(' \u00b7 ') +
-      (p.paid && p.paid_date ? ' \u00b7 paid '+fmtYmd(p.paid_date) : '');
+    // The note is click-to-edit right on the row (an input styled as text).
+    const meta = (_schemaV2 && !_viewOnly ? '<input class="inlinenote" data-payf="note" data-key="'+k+'" value="'+esc(p.note||'')+'" placeholder="+ note" title="Click to edit the note">' : esc(p.note||'')) +
+      (p.paid && p.paid_date ? '<span class="paidon">paid '+fmtYmd(p.paid_date)+'</span>' : '');
     const edit = _schemaV2 ? '<div class="payedit">' +
         '<input type="date" class="tdate" data-payf="due_date" data-key="'+k+'" value="'+esc(p.due_date||'')+'" title="Due date">' +
         dlChip(p.due_date, p.paid) +
@@ -3057,13 +3160,14 @@ function renderPayments(){
         '<input type="number" step="0.01" class="vpay-amt" data-payf="amount" data-key="'+k+'" value="'+(p.amount!=null?p.amount:'')+'" placeholder="'+(a&&a.computed?'\u2248 '+Math.round(a.amt).toLocaleString('en-US'):'variable')+'" title="Amount (leave blank if variable)">' +
         (CORE_PAY.includes(p.key) ? '' : '<button class="xbtn wo" data-paydel="'+k+'" title="Remove payment">\u00d7</button>') +
       '</div>' : '';
-    return '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="pay-'+k+'">' +
+    return {usd: usdv, html: '<div class="payline'+(p.paid?' paid':'')+rowUrg(p.due_date, p.paid)+'" id="'+idp+k+'">' +
       '<button class="paychk" data-pay="'+k+'">'+(p.paid?'\u2713':'')+'</button>' +
       '<div class="payinfo"><div class="payname">'+esc(p.label)+'</div><div class="paywhen">'+meta+'</div>'+edit+'<div class="tmeta">'+tagChipsHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>'+tagEditorHtml('pay:'+p.key, p.event_id, p.vendor_id)+'</div>' +
       '<div class="payright"><div class="payamt">'+(a ? fmtNative(a.amt, a.cur) : 'variable')+'</div>' +
         (a && a.cur !== 'USD' ? '<div class="payusd">\u2248 '+usd0(usdv)+'</div>' : '') + '</div>' +
-    '</div>';
-  }).join('');
+    '</div>'};
+}
+function renderPaymentsTotals(rows, sched, paid, variable, calc){
   document.getElementById('payments').innerHTML = rows +
     '<div class="paytot"><span>Scheduled</span><span class="amt">'+usdFmt(sched)+'</span></div>' +
     '<div class="paytot" style="font-size:14px;padding-top:2px"><span style="color:var(--ink-soft)">Paid so far</span><span class="amt" style="color:var(--olive)">'+usdFmt(paid)+'</span></div>' +
@@ -3091,9 +3195,16 @@ function renderComingUp(){
       : '<div class="cu-empty">Nothing dated left to do \u2713</div>') + '</div>';
 }
 function flashEl(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-function goTab(tab){ const b = document.querySelector('.tab[data-tab="'+tab+'"]'); if (b && !b.classList.contains('active')) b.click(); }
+var _goTabInternal = false;
+function goTab(tab){ const b = document.querySelector('.tab[data-tab="'+tab+'"]'); if (b && !b.classList.contains('active')) { _goTabInternal = true; b.click(); _goTabInternal = false; } }
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('pointerdown', () => {
+  if (!t.classList.contains('active')) return;
+  if (t.dataset.tab === 'vendors' && _vendorOpen) { _vendorOpen = null; renderVendors(); }
+  if (t.dataset.tab === 'events' && _eventOpen) { _eventOpen = null; renderEvents(); }
+}));
 function jumpTo(kind, id){
-  goTab(kind === 'vpay' ? 'vendors' : 'plan');
+  if (kind === 'vpay') { openVendor(id); setTimeout(() => { const el = document.querySelector('#vendorhub .vpay'); if (el) { el.open = true; flashEl(el); } }, 60); return; }
+  goTab('plan');
   const elId = kind === 'task' ? 'ck-'+id : kind === 'pay' ? 'pay-'+id : 'vc-'+id;
   setTimeout(() => {
     const el = document.getElementById(elId); if (!el) return;
@@ -3169,8 +3280,12 @@ function dayDates(){
   events.forEach(e => { if (e.date) s.add(e.date); });
   return [...s].sort();
 }
+// Only officially booked vendors are offered by name. A record already pointing at
+// an unbooked vendor keeps it (shown as "not booked") so nothing is lost silently.
+function bookedVendors(){ return vendorsCatalog.filter(v => v.status === 'booked').sort((a,b) => a.name.localeCompare(b.name)); }
 function vendorOptions(sel){
-  const vs = vendorsCatalog.slice().sort((a,b) => (b.status==='booked') - (a.status==='booked') || a.name.localeCompare(b.name));
+  const keep = sel ? vendorsCatalog.find(v => v.id === sel && v.status !== 'booked') : null;
+  const vs = bookedVendors().concat(keep ? [Object.assign({}, keep, {category: keep.category + ' \u00b7 not booked'})] : []);
   return '<option value="">\u2014 none \u2014</option>' + vs.map(v => '<option value="'+esc(v.id)+'"'+(v.id===sel?' selected':'')+'>'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('');
 }
 function dayItemHtml(it){
@@ -3208,6 +3323,7 @@ function dayItemHtml(it){
   return h + '</div>';
 }
 function renderDayView(){
+  renderHubs();
   const el = document.getElementById('dayview'); if (!el) return;
   document.getElementById('tl-weekend').style.display = _tlMode === 'weekend' ? '' : 'none';
   document.getElementById('tl-day').style.display = _tlMode === 'day' ? '' : 'none';
@@ -3276,7 +3392,7 @@ function printDay(){
 
 function renderPlan(){ renderChecklist(); renderPayments(); renderTimeline(); renderHome(); }
 planHook = () => { renderChecklist(); renderPayments(); renderHome(); renderBudgetCompare(); };
-function refreshDeadlines(){ renderChecklist(); renderPayments(); if (_tlMode === 'day') renderDayView(); renderEvents(); }
+function refreshDeadlines(){ renderChecklist(); renderPayments(); if (_tlMode === 'day') renderDayView(); renderEvents(); if (_vendorOpen) renderVendors(); }
 
 /* ---- plan handlers ---- */
 document.getElementById('addtask').addEventListener('click', () => {
@@ -3310,7 +3426,7 @@ document.addEventListener('click', e => {
   if (ck && ck.tagName === 'BUTTON') {
     const id = Number(ck.dataset.id), t = tasks.find(x => x.id === id);
     if (ck.dataset.ck === 'toggle' && t) { t.done = !t.done; saveTask(t); }
-    else if (ck.dataset.ck === 'owner' && t) { t.owner = OWNERS[(OWNERS.indexOf(t.owner || null) + 1) % OWNERS.length]; saveTask(t); }
+    else if (ck.dataset.ck === 'owner') return;
     else if (ck.dataset.ck === 'del') {
       tasks = tasks.filter(x => x.id !== id); deleteTask(id);
       dayItems.forEach(i => { if (i.task_id === id) i.task_id = null; });
@@ -3331,6 +3447,10 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.ck === 'owner') {
+    const task = tasks.find(x => x.id === Number(t.dataset.id)); if (!task) return;
+    task.owner = t.value || null; saveTask(task); refreshDeadlines(); return;
+  }
   if (t.dataset.ck === 'date') {
     const task = tasks.find(x => x.id === Number(t.dataset.id)); if (!task) return;
     task.date = t.value || undefined; delete task.before;
@@ -3338,7 +3458,7 @@ document.addEventListener('change', e => {
   }
 });
 
-document.getElementById('pane-plan').addEventListener('click', e => {
+const _planClick = e => {
   const pb = e.target.closest('[data-pay]');
   if (pb) {
     const p = payRecs.find(x => x.key === pb.dataset.pay); if (!p) return;
@@ -3347,9 +3467,10 @@ document.getElementById('pane-plan').addEventListener('click', e => {
   }
   const pd = e.target.closest('[data-paydel]');
   if (pd) {
-    const p = payRecs.find(x => x.key === pd.dataset.paydel);
-    if (!p || !confirm('Remove the payment “'+p.label+'”?')) return;
-    payRecs = payRecs.filter(x => x !== p); deletePayment(p.key); renderPayments(); return;
+    const p = payRecs.find(x => x.key === pd.dataset.paydel); if (!p) return;
+    askConfirm('Remove the payment \u201c'+p.label+'\u201d?', 'Remove payment').then(ok => { if (!ok) return;
+      payRecs = payRecs.filter(x => x !== p); deletePayment(p.key); renderPayments(); });
+    return;
   }
   const tm = e.target.closest('[data-tlmode]');
   if (tm) { _tlMode = tm.dataset.tlmode; localStorage.setItem('pp_tlmode', _tlMode); renderDayView(); return; }
@@ -3364,8 +3485,8 @@ document.getElementById('pane-plan').addEventListener('click', e => {
   const dd = e.target.closest('[data-day]');
   if (dd) { _dayDate = dd.dataset.day; _dayEdit = null; renderDayView(); return; }
   const da = e.target.closest('[data-dadd]');
-  if (da) { const it = newDayItem(_dayDate, da.dataset.dadd); _dayEdit = it.id; saveDayItem(it); renderTimeline();
-            setTimeout(() => { const f = document.querySelector('#di-'+it.id+' [data-di="title"]'); if (f) f.focus(); }, 30); return; }
+  if (da) { const it = newDayItem(da.dataset.date || _dayDate, da.dataset.dadd); _dayEdit = it.id; saveDayItem(it); renderTimeline();
+            setTimeout(() => { const f = document.querySelector('.tabpane.show #di-'+it.id+' [data-di="title"]'); if (f) f.focus(); }, 30); return; }
   if (e.target.closest('[data-dprint]')) { printDay(); return; }
   const dt = e.target.closest('[data-ditoggle]');
   if (dt) {
@@ -3378,9 +3499,10 @@ document.getElementById('pane-plan').addEventListener('click', e => {
   const dm = e.target.closest('[data-dimirror]');
   if (dm) {
     const it = dayItems.find(i => i.id === dm.dataset.dimirror); if (!it) return;
-    const ev = events.find(x => x.date === _dayDate);
+    const pl = dayPlans.find(x => x.id === it.day_id), date = pl ? pl.date : _dayDate;
+    const ev = events.find(x => x.date === date);
     const id = newTaskId();
-    const nt = {id, text:it.title || 'Day-of task', date:_dayDate, done:!!it.done, owner:null, event_id:ev ? ev.id : null};
+    const nt = {id, text:it.title || 'Day-of task', date, done:!!it.done, owner:null, event_id:ev ? ev.id : null};
     tasks.push(nt); saveTask(nt); it.task_id = id; saveDayItem(it); refreshDeadlines(); return;
   }
   const del = e.target.closest('[data-didel]');
@@ -3396,8 +3518,9 @@ document.getElementById('pane-plan').addEventListener('click', e => {
     else return;
     renderTimeline();
   }
-});
-document.getElementById('pane-plan').addEventListener('input', e => {
+};
+['pane-plan','pane-events','pane-vendors'].forEach(id => document.getElementById(id).addEventListener('click', _planClick));
+const _planInput = e => {
   const t = e.target;
   if (t.dataset.wt === 'act') { const it = dayItems.find(i => i.id === t.dataset.iid); if (it) it.title = t.value; return; }
   if (t.dataset.di) {
@@ -3408,13 +3531,14 @@ document.getElementById('pane-plan').addEventListener('input', e => {
   }
   const tb = t.closest('[data-tl]');
   if (tb && !_schemaV2) { const di = Number(tb.dataset.d), a = tb.dataset.tl; if (a === 'day') timeline[di].day = t.value; else if (a === 'time') timeline[di].items[Number(tb.dataset.i)].time = t.value; else if (a === 'act') timeline[di].items[Number(tb.dataset.i)].act = t.value; }
-});
-document.getElementById('pane-plan').addEventListener('change', e => {
+};
+['pane-plan','pane-events','pane-vendors'].forEach(id => document.getElementById(id).addEventListener('input', _planInput));
+const _planChange = e => {
   const t = e.target;
   if (t.dataset.payf) {
     const p = payRecs.find(x => x.key === t.dataset.key); if (!p) return;
     const f = t.dataset.payf;
-    p[f] = f === 'amount' ? (t.value === '' ? null : Number(t.value)) : t.value;
+    p[f] = f === 'amount' ? (t.value === '' ? null : Number(t.value)) : f === 'note' ? t.value.trim() : t.value;
     savePayment(p); renderPayments(); return;
   }
   if (t.dataset.wt === 'title' || t.dataset.dp === 'title') {
@@ -3444,7 +3568,8 @@ document.getElementById('pane-plan').addEventListener('change', e => {
     if (a === 'day') saveTimelineDay(day.day_id ?? di, day.day, di);
     else if (a === 'time' || a === 'act') { const idx = Number(tb.dataset.i), item = day.items[idx]; if (item && item.row_id != null) saveTimelineItem(item, day.day_id ?? di, idx); }
   }
-});
+};
+['pane-plan','pane-events','pane-vendors'].forEach(id => document.getElementById(id).addEventListener('change', _planChange));
 
 /* ============ EVENTS (Feature 5) ============ */
 var _eventOpen = null, _evMinOpen = false, _evGuestsOpen = false;
@@ -3500,52 +3625,68 @@ function minimumsHtml(e){
   '</div>'+checks+'</div>';
 }
 function eventDetailHtml(e){
-  const eid = esc(e.id);
+  const eid = esc(e.id), key = 'e:'+e.id;
   const evTasks = tasks.filter(t => t.event_id === e.id).sort(byDateThen(taskDate));
-  const linked = eventVendors.filter(x => x.event_id === e.id).map(x => vendorsCatalog.find(v => v.id === x.vendor_id)).filter(Boolean);
-  const unlinked = vendorsCatalog.filter(v => !linked.includes(v)).sort((a,b) => (b.status==='booked') - (a.status==='booked') || a.name.localeCompare(b.name));
+  const evPays = payRecs.filter(p => p.event_id === e.id);
+  const vlist = eventVendorList(e);
+  const linkedIds = new Set(eventVendors.filter(x => x.event_id === e.id).map(x => x.vendor_id));
+  const linkable = bookedVendors().filter(v => !linkedIds.has(v.id));
   const inv = liveRsvps(e.id).map(r => ({r, g:guests.find(g => g.id === r.guest_id)})).sort((a,b) => RSVP_CYCLE.indexOf(b.r.status) - RSVP_CYCLE.indexOf(a.r.status) || a.g.name.localeCompare(b.g.name));
   const notInvited = guests.filter(g => !rsvpFor(g.id, e.id)).sort((a,b) => a.name.localeCompare(b.name));
   const cnt = s => inv.filter(x => x.r.status === s).length;
   const evNotes = notes.filter(n => n.event_id === e.id);
+  const pl = e.date ? planFor(e.date, false) : null;
   const f = (lab, inner) => '<label>'+lab+inner+'</label>';
-  return '<button class="evback" data-evback="1">\u2190 All events</button>' +
+  const WHY = {linked:'linked', 'to-do':'to-do', payment:'payment', 'day plan':'day plan'};
+  return '<button class="evback" data-evback="1">← All events</button>' +
+    // 1 · header
     '<input class="evtitle" data-ev="name" value="'+esc(e.name)+'">' +
-    '<div style="margin:-2px 0 10px">'+(e.date ? dlChip(e.date, false, 'event')+' <span class="paynote">'+fmtYmd(e.date)+'</span>' : '<span class="dl dl-neutral">date TBD</span>') +
-      (e.date ? ' \u00b7 <button class="linkbtn" data-openday="'+esc(e.date)+'">open day plan \u2192</button>' : '') + '</div>' +
+    '<div class="hubdate">'+(e.date ? '<span class="paynote">'+fmtYmd(e.date)+'</span> '+dlChip(e.date, false, 'event') : '<span class="dl dl-neutral">date not set</span>') + '</div>' +
+    // 2 · decisions
+    decisionsHtml(key) +
+    // 3 · to-dos
+    '<div class="glab">To-dos</div>' +
+    (evTasks.length ? evTasks.map(t => taskRowHtml(t, 'event')).join('') : '<div class="dempty">No to-dos for this event yet.</div>') +
+    '<div class="minirow wo"><input id="et-text" class="grow" placeholder="Add a to-do for this event…"><input id="et-date" type="date" class="tdate"><button class="btn" data-evtaskadd="1">+ Add</button></div>' +
+    // 4 · day plan
+    '<div class="glab">Day plan</div>' + hubDayPlanHtml(e, pl) +
+    // 5 · payments
+    '<div class="glab">Payments</div>' + paymentsBlockHtml(evPays, 'No payments tagged to this event. Tag one on the Plan tab.') +
+    // 6 · vendors
+    '<div class="glab">Vendors</div>' +
+    '<div class="evlist">' + (vlist.length ? vlist.map(({v, why}) => '<div class="evline"><button class="el-name vlink" data-govendor="'+esc(v.id)+'">'+esc(v.name)+'</button><span class="el-sub">'+esc(v.category)+(v.status?' · '+esc(v.status):'')+' · via '+[...why].map(w => WHY[w]).join(', ')+'</span>' +
+        (why.has('linked') ? '<button class="xbtn wo" data-evvdel="'+esc(v.id)+'" title="Unlink">×</button>' : '') + '</div>').join('') : '<div class="dempty">No vendors on this event yet.</div>') + '</div>' +
+    (linkable.length ? '<div class="minirow wo"><select data-evvadd="1"><option value="">+ Link a booked vendor…</option>'+linkable.map(v => '<option value="'+esc(v.id)+'">'+esc(v.name)+' · '+esc(v.category)+'</option>').join('')+'</select></div>' : '') +
+    // 7 · photos
+    photosHtml(key) +
+    // 8 · notes
+    '<div class="glab">Notes</div>' +
+    '<div class="ncompose wo"><textarea id="ev-note" rows="2" placeholder="Note for this event…"></textarea><button data-evnoteadd="'+eid+'">Log note</button></div>' +
+    (evNotes.length ? evNotes.map(noteCardHtml).join('') : '<div class="dempty">No notes for this event.</div>') +
+
+    // everything the event page had before, below the hub sections
+    '<div class="glab">Event details</div>' +
     '<div class="evgrid">' +
       f('Date', '<input type="date" data-ev="date" value="'+esc(e.date)+'">') +
       f('Starts', '<input type="time" data-ev="start_time" value="'+esc(e.start_time)+'">') +
       f('Ends', '<input type="time" data-ev="end_time" value="'+esc(e.end_time)+'">') +
       f('Place', '<input data-ev="venue_note" value="'+esc(e.venue_note)+'" placeholder="Where">') +
       f('Budget', '<input type="number" step="1" data-ev="budget_amount" value="'+(e.budget_amount != null ? e.budget_amount : '')+'" placeholder="amount">') +
-      f('Budget currency', '<select data-ev="budget_currency"><option value="EUR"'+(e.budget_currency!=='USD'?' selected':'')+'>\u20ac EUR</option><option value="USD"'+(e.budget_currency==='USD'?' selected':'')+'>$ USD</option></select>') +
+      f('Budget currency', '<select data-ev="budget_currency"><option value="EUR"'+(e.budget_currency!=='USD'?' selected':'')+'>€ EUR</option><option value="USD"'+(e.budget_currency==='USD'?' selected':'')+'>$ USD</option></select>') +
     '</div>' +
-    '<textarea class="evdesc" data-ev="description" placeholder="What\u2019s the plan?">'+esc(e.description)+'</textarea>' +
+    '<textarea class="evdesc" data-ev="description" placeholder="What’s the plan?">'+esc(e.description)+'</textarea>' +
     minimumsHtml(e) +
     '<div class="glab">Budget vs actual</div>' + eventMoneyHtml(e) +
     '<div class="note" style="margin-top:-4px">Actual = expenses tagged to this event, plus expenses tagged to its vendors. Tag expenses on the Actuals tab.</div>' +
 
-    '<div class="glab">Checklist</div>' +
-    (evTasks.length ? evTasks.map(t => taskRowHtml(t, true)).join('') : '<div class="dempty">No to-dos for this event yet.</div>') +
-    '<div class="minirow wo"><input id="et-text" class="grow" placeholder="Add a to-do for this event\u2026"><input id="et-date" type="date" class="tdate"><button class="btn" data-evtaskadd="1">+ Add</button></div>' +
-
-    '<div class="glab">Vendors</div>' +
-    '<div class="evlist">' + (linked.length ? linked.map(v => '<div class="evline"><span class="el-name">'+esc(v.name)+'</span><span class="el-sub">'+esc(v.category)+(v.status?' \u00b7 '+esc(v.status):'')+'</span><button class="xbtn wo" data-evvdel="'+esc(v.id)+'" title="Unlink">\u00d7</button></div>').join('') : '<div class="dempty">No vendors linked.</div>') + '</div>' +
-    '<div class="minirow wo"><select data-evvadd="1"><option value="">+ Link a vendor\u2026</option>'+unlinked.map(v => '<option value="'+esc(v.id)+'">'+esc(v.name)+' \u00b7 '+esc(v.category)+'</option>').join('')+'</select></div>' +
-
     '<div class="glab">Guests</div>' +
-    '<div class="psum">'+inv.length+' invited \u00b7 <b>'+cnt('attending')+'</b> attending \u00b7 '+cnt('declined')+' declined \u00b7 '+(cnt('invited')+cnt('no_reply'))+' awaiting</div>' +
+    '<div class="psum">'+inv.length+' invited · <b>'+cnt('attending')+'</b> attending · '+cnt('declined')+' declined · '+(cnt('invited')+cnt('no_reply'))+' awaiting</div>' +
     (inv.length > 12 ? '<details class="vsec" data-evglist="1"'+(_evGuestsOpen?' open':'')+' style="margin-top:0;border-top:none"><summary>Show all '+inv.length+' guests</summary>' : '') +
     '<div class="evlist">' + (inv.length ? inv.map(({r,g}) => '<div class="evline"><span class="el-name">'+esc(g.name)+'</span>' +
         '<button class="rchip st-'+r.status+'" data-rsvp="'+g.id+'|'+eid+'">'+RSVP_LABEL[r.status]+'</button>' +
-        '<button class="xbtn wo" data-uninvite="'+g.id+'|'+eid+'" title="Uninvite">\u00d7</button></div>').join('') : '<div class="dempty">Nobody invited yet.</div>') + '</div>' + (inv.length > 12 ? '</details>' : '') +
-    '<div class="minirow wo"><select data-evginvite="'+eid+'"><option value="">+ Invite a guest\u2026</option>'+notInvited.map(g => '<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select>' +
+        '<button class="xbtn wo" data-uninvite="'+g.id+'|'+eid+'" title="Uninvite">×</button></div>').join('') : '<div class="dempty">Nobody invited yet.</div>') + '</div>' + (inv.length > 12 ? '</details>' : '') +
+    '<div class="minirow wo"><select data-evginvite="'+eid+'"><option value="">+ Invite a guest…</option>'+notInvited.map(g => '<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select>' +
       (notInvited.some(g => g.status !== 'no') ? '<button class="btn ghost" data-evinviteall="'+eid+'">Invite all likely + maybe</button>' : '') + '</div>' +
-
-    '<div class="glab">Notes</div>' +
-    '<div class="ncompose wo"><textarea id="ev-note" rows="2" placeholder="Note for this event\u2026"></textarea><button data-evnoteadd="'+eid+'">Log note</button></div>' +
-    evNotes.map(n => '<div class="notecard'+(_noteArm===n.id?' arming':'')+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button><div class="nbody">'+esc(n.body)+'</div><div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email))+'</div>'+noteConfirmHtml(n)+'</div>').join('') +
 
     '<div class="glab">Documents</div>' + docsHtml('event', e.id) +
 
@@ -3597,7 +3738,8 @@ document.getElementById('pane-events').addEventListener('click', async e => {
   if (t.closest('[data-ndelno]')) { removeNote(null); return; }
   const dl = t.closest('[data-evdelete]');
   if (dl) {
-    if (!confirm('Delete “'+ev.name+'”? Its invitations and vendor links go with it; its to-dos, notes and expenses stay but lose the event tag.')) return;
+    if (!(await askConfirm('Delete \u201c'+ev.name+'\u201d? Its invitations, vendor links, decisions and photos go with it; its to-dos, notes and expenses stay but lose the event tag.', 'Delete event'))) return;
+    removeOwnerMedia('e:'+ev.id);
     events = events.filter(x => x !== ev); deleteEvent(ev.id);
     rsvps = rsvps.filter(r => r.event_id !== ev.id); eventVendors = eventVendors.filter(x => x.event_id !== ev.id);
     documents = documents.filter(d => d.event_id !== ev.id);
@@ -3630,6 +3772,430 @@ document.getElementById('pane-events').addEventListener('change', e => {
   }
   if (t.dataset.evvadd !== undefined && t.value) { eventVendors.push({event_id:ev.id, vendor_id:t.value}); saveEventVendor(ev.id, t.value); renderEvents(); return; }
   if (t.dataset.evginvite && t.value) { const r = {guest_id:Number(t.value), event_id:ev.id, status:'invited'}; rsvps.push(r); saveRsvp(r); afterRsvpChange(); return; }
+});
+
+/* ============ HUB PAGES: event + vendor hubs, decisions log, photos ============
+   Needs supabase-hubs.sql (decisions + photos tables, planning-photos bucket).
+   Without it the rest of each hub still works and these two sections say so. */
+const PHOTO_BUCKET = 'planning-photos';
+var _decEdit = null, _decArm = null, _decStatus = {}, _decidingTask = null;
+var _photoArm = null, _photoBusy = {};
+function ownerKey(o){ return o.event_id ? 'e:'+o.event_id : 'v:'+o.vendor_id; }
+function ownerFromKey(k){ return k[0] === 'e' ? {event_id:k.slice(2), vendor_id:null} : {event_id:null, vendor_id:k.slice(2)}; }
+function ownerName(k){ const o = ownerFromKey(k); const x = o.event_id ? events.find(e => e.id === o.event_id) : vendorsCatalog.find(v => v.id === o.vendor_id); return x ? x.name : ''; }
+function domKey(k){ return k.replace(/[^a-z0-9_-]/gi, '-'); }
+function renderHubs(){ if (!_booted) return; if (_eventOpen) renderEvents(); if (_vendorOpen) renderVendors(); }
+function openVendor(id){ _vendorOpen = id; goTab('vendors'); renderVendors(); window.scrollTo({top:0, behavior:'smooth'}); }
+function hubsMissingHtml(what){ return _viewOnly ? '' : '<div class="dempty">'+what+' need the <b>supabase-hubs.sql</b> migration. Run it in the Supabase SQL editor, then reload.</div>'; }
+
+/* ---- in-page confirm (native confirm() can be suppressed by the browser) ---- */
+function askConfirm(msg, okLabel){
+  return new Promise(resolve => {
+    const w = document.createElement('div'); w.className = 'askc';
+    w.innerHTML = '<div class="askc-box" role="dialog" aria-modal="true"><div class="askc-msg"></div><div class="askc-act"><button class="ndelno" data-ask="0">Cancel</button><button class="ndelyes" data-ask="1"></button></div></div>';
+    w.querySelector('.askc-msg').textContent = msg; w.querySelector('[data-ask="1"]').textContent = okLabel || 'OK';
+    const done = v => { w.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+    w.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) done(b.dataset.ask === '1'); else if (e.target === w) done(false); });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(w); w.querySelector('[data-ask="1"]').focus();
+  });
+}
+function showToast(msg){
+  let el = document.getElementById('oktoast');
+  if (!el) { el = document.createElement('div'); el.id = 'oktoast'; el.className = 'dbtoast ok'; el.setAttribute('role','status'); document.body.appendChild(el); el.addEventListener('click', () => el.classList.remove('show')); }
+  el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+/* ---- shared hub blocks ---- */
+function eventVendorList(e){
+  const m = new Map();
+  const add = (vid, why) => { const v = vendorsCatalog.find(x => x.id === vid); if (!v) return; if (!m.has(vid)) m.set(vid, {v, why:new Set()}); m.get(vid).why.add(why); };
+  eventVendors.filter(x => x.event_id === e.id).forEach(x => add(x.vendor_id, 'linked'));
+  tasks.filter(t => t.event_id === e.id && t.vendor_id).forEach(t => add(t.vendor_id, 'to-do'));
+  payRecs.filter(p => p.event_id === e.id && p.vendor_id).forEach(p => add(p.vendor_id, 'payment'));
+  const pl = e.date ? planFor(e.date, false) : null;
+  if (pl) itemsFor(pl.id).forEach(i => { if (i.vendor_id) add(i.vendor_id, 'day plan'); });
+  return [...m.values()].sort((a,b) => (b.v.status==='booked') - (a.v.status==='booked') || a.v.name.localeCompare(b.v.name));
+}
+function vendorEventList(v){
+  const s = new Map(), add = (eid, why) => { if (!s.has(eid)) s.set(eid, new Set()); s.get(eid).add(why); };
+  eventVendors.forEach(x => { if (x.vendor_id === v.id) add(x.event_id, 'linked'); });
+  tasks.forEach(t => { if (t.vendor_id === v.id && t.event_id) add(t.event_id, 'to-do'); });
+  payRecs.forEach(p => { if (p.vendor_id === v.id && p.event_id) add(p.event_id, 'payment'); });
+  dayItems.forEach(i => { if (i.vendor_id !== v.id) return; const pl = dayPlans.find(p => p.id === i.day_id); if (pl) events.filter(e => e.date === pl.date).forEach(e => add(e.id, 'day plan')); });
+  return events.filter(e => s.has(e.id)).sort(evSort).map(e => ({e, why:s.get(e.id)}));
+}
+function hubDayPlanHtml(e, pl){
+  if (!e.date) return '<div class="dempty">Set a date for this event (Event details, below) to plan its day.</div>';
+  const items = pl ? itemsFor(pl.id) : [];
+  const add = '<div class="addrow wo" style="flex-wrap:wrap;margin-top:8px">' +
+    '<button class="btn ghost" data-dadd="timeline" data-date="'+esc(e.date)+'">+ Schedule item</button>' +
+    '<button class="btn ghost" data-dadd="vendor_call" data-date="'+esc(e.date)+'">+ Vendor call</button>' +
+    '<button class="btn ghost" data-dadd="task" data-date="'+esc(e.date)+'">+ Task</button></div>';
+  return (pl ? '<div class="hubsub">'+esc(pl.title)+' · <button class="linkbtn" data-openday="'+esc(e.date)+'">open in Day view →</button></div>' : '') +
+    (items.length ? items.map(dayItemHtml).join('') : '<div class="dempty">'+(pl ? 'Nothing on this day plan yet.' : 'No day plan for this date yet.')+'</div>') + add;
+}
+function paymentsBlockHtml(list, empty){
+  if (!list.length) return '<div class="dempty">'+empty+'</div>';
+  const calc = calcPay(); let tot = 0, paid = 0, variable = 0;
+  const rows = list.slice().sort(byDateThen(p => p.due_date)).map(p => {
+    const r = payRowHtml(p, calc, 'hpay-');
+    if (r.usd != null) { tot += r.usd; if (p.paid) paid += r.usd; } else variable++;
+    return r.html;
+  }).join('');
+  return '<div id="payments-hub">'+rows+'</div>' +
+    '<div class="paytot hubpaytot"><span>Paid <b style="color:var(--olive)">'+usd0(paid)+'</b> of '+usd0(tot)+'</span><span class="amt">'+usd0(Math.max(0, tot - paid))+' to go</span></div>' +
+    '<div class="note" style="margin-top:4px">USD at today’s rate'+(variable ? ' · '+variable+' variable amount'+(variable===1?'':'s')+' not included' : '')+'.</div>';
+}
+
+/* ---- decisions ---- */
+const MON_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function decisionExact(d){ return d.decided_on && d.created_at && d.decided_on !== ymd(new Date(d.created_at)); }
+function fmtDecided(d){
+  if (!d.decided_on) return '';
+  if (decisionExact(d)) return fmtYmd(d.decided_on);
+  const x = parseYmd(d.decided_on); return MO[x.getMonth()]+' '+x.getFullYear();
+}
+function decisionsSorted(key){
+  return decisions.filter(d => ownerKey(d) === key).sort((a,b) => (b.decided_on||'').localeCompare(a.decided_on||'') || (b.created_at||'').localeCompare(a.created_at||''));
+}
+function decisionsHtml(key){
+  const head = '<div class="glab">Decisions</div>';
+  if (!_schemaHubs) return head + hubsMissingHtml('Decisions');
+  const rows = decisionsSorted(key).map(d => {
+    if (_decEdit === d.id && !_viewOnly) return '<div class="decrow editing" id="dec-'+d.id+'"><input class="grow" data-dectext="'+d.id+'" value="'+esc(d.text)+'">' +
+      '<input type="date" class="tdate" data-decdate="'+d.id+'" value="'+esc(d.decided_on)+'" title="Decided on">' +
+      '<button class="btn" data-decsave="'+d.id+'">Save</button><button class="linkbtn" data-deccancel="1">Cancel</button></div>';
+    return '<div class="decrow'+(_decArm===d.id?' arming':'')+'" id="dec-'+d.id+'"><span class="dec-mark">✓</span>' +
+      '<div class="dec-b"><div class="dec-t">'+esc(d.text)+'</div><div class="dec-m">Decided '+esc(fmtDecided(d))+(d.author ? ' · '+esc(noteAuthor(d.author)) : '')+'</div></div>' +
+      '<span class="dec-act wo"><button class="linkbtn" data-decopen="'+d.id+'">edit</button><button class="xbtn" data-decdel="'+d.id+'" title="Delete decision">×</button></span>' +
+      (_decArm === d.id ? '<div class="ndelconfirm"><span>Delete this decision?</span><button class="ndelyes" data-decdelyes="'+d.id+'">Delete decision</button><button class="ndelno" data-decdelno="1">Cancel</button></div>' : '') +
+    '</div>';
+  }).join('');
+  const st = _decStatus[key] || '';
+  return head + (rows || '<div class="dempty">Nothing decided yet.</div>') +
+    '<div class="minirow wo decadd"><input class="grow" data-decnew="'+esc(key)+'" placeholder="Decided: … (e.g. pizza party for Day 1)">' +
+      '<input type="date" class="tdate" data-decnewdate="'+esc(key)+'" title="When it was decided (optional)">' +
+      '<button class="btn" data-decadd="'+esc(key)+'">Add decision</button>' +
+      '<span class="vsave'+(/Saved/.test(st)?' ok':/Not/.test(st)?' bad':'')+'" id="decst-'+domKey(key)+'">'+esc(st)+'</span></div>';
+}
+function saveDecision(d){
+  if (_viewOnly) return Promise.resolve(false);
+  return db.from('decisions').upsert({ id:d.id, event_id:d.event_id||null, vendor_id:d.vendor_id||null, text:d.text,
+    decided_on:d.decided_on, created_at:d.created_at, author:d.author||null }).then(_dbErr('saveDecision'));
+}
+function deleteDecision(id){
+  if (_viewOnly) return Promise.resolve(false);
+  return db.from('decisions').delete().eq('id', id).select('id').then(r => {
+    if (!_dbErr('deleteDecision')(r)) return false;
+    if (Array.isArray(r.data) && !r.data.length) { dbToast('deleteDecision', 'the database did not remove it'); return false; }
+    return true;
+  });
+}
+function setDecStatus(key, txt){ _decStatus[key] = txt; const el = document.getElementById('decst-'+domKey(key)); if (el) { el.textContent = txt; el.className = 'vsave'+(/Saved/.test(txt)?' ok':/Not/.test(txt)?' bad':''); } }
+// Creates a decision; resolves true once the database has it.
+async function addDecision(key, text, date){
+  const d = Object.assign({id:uid(), text, decided_on:date || todayStr(), created_at:new Date().toISOString(), author:_me?.email || null}, ownerFromKey(key));
+  decisions.push(d); setDecStatus(key, 'Saving…'); renderHubs();
+  const ok = await saveDecision(d);
+  if (!ok) { decisions = decisions.filter(x => x !== d); }
+  _decStatus[key] = ok ? 'Saved ✓' : 'Not saved — try again'; renderHubs();
+  setTimeout(() => { if (_decStatus[key] === 'Saved ✓') setDecStatus(key, ''); }, 4000);
+  return ok;
+}
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const ad = t.closest('[data-decadd]');
+  if (ad) {
+    const key = ad.dataset.decadd;
+    const inp = document.querySelector('[data-decnew="'+key+'"]'), dt = document.querySelector('[data-decnewdate="'+key+'"]');
+    const text = inp.value.trim(); if (!text) { inp.focus(); return; }
+    const date = dt.value || '';
+    const ok = await addDecision(key, text, date);
+    if (!ok) { const i2 = document.querySelector('[data-decnew="'+key+'"]'), d2 = document.querySelector('[data-decnewdate="'+key+'"]'); if (i2) i2.value = text; if (d2) d2.value = date; }
+    return;
+  }
+  const op = t.closest('[data-decopen]');
+  if (op) { _decEdit = op.dataset.decopen; _decArm = null; renderHubs(); setTimeout(() => { const i = document.querySelector('[data-dectext="'+_decEdit+'"]'); if (i) i.focus(); }, 20); return; }
+  if (t.closest('[data-deccancel]')) { _decEdit = null; renderHubs(); return; }
+  const sv = t.closest('[data-decsave]');
+  if (sv) {
+    const d = decisions.find(x => x.id === sv.dataset.decsave); if (!d) return;
+    const text = document.querySelector('[data-dectext="'+d.id+'"]').value.trim(), date = document.querySelector('[data-decdate="'+d.id+'"]').value;
+    if (!text) return;
+    const old = {text:d.text, decided_on:d.decided_on};
+    d.text = text; if (date) d.decided_on = date; _decEdit = null;
+    const key = ownerKey(d); setDecStatus(key, 'Saving…'); renderHubs();
+    const ok = await saveDecision(d);
+    if (!ok) Object.assign(d, old);
+    _decStatus[key] = ok ? 'Saved ✓' : 'Not saved — try again'; renderHubs();
+    return;
+  }
+  // delete: × arms that row, "Delete decision" on the same row removes it by its own id
+  const dd = t.closest('[data-decdel]');
+  if (dd) { _decArm = _decArm === dd.dataset.decdel ? null : dd.dataset.decdel; _decEdit = null; renderHubs(); return; }
+  if (t.closest('[data-decdelno]')) { _decArm = null; renderHubs(); return; }
+  const dy = t.closest('[data-decdelyes]');
+  if (dy) {
+    const id = dy.dataset.decdelyes, d = decisions.find(x => x.id === id); _decArm = null;
+    if (!d) { renderHubs(); return; }
+    decisions = decisions.filter(x => x.id !== id); renderHubs();
+    if (!(await deleteDecision(id))) { decisions.push(d); renderHubs(); }
+    return;
+  }
+  // "mark decided" on a to-do
+  const md = t.closest('[data-ckdecide]');
+  if (md) { const id = Number(md.dataset.ckdecide); _decidingTask = _decidingTask === id ? null : id; refreshDeadlines();
+    setTimeout(() => { const i = document.querySelector('.tabpane.show [data-decptext="'+id+'"]'); if (i) { i.focus(); i.select(); } }, 20); return; }
+  if (t.closest('[data-decpcancel]')) { _decidingTask = null; refreshDeadlines(); return; }
+  const ps = t.closest('[data-decpsave]');
+  if (ps) {
+    const id = Number(ps.dataset.decpsave), task = tasks.find(x => x.id === id); if (!task) return;
+    const box = ps.closest('.decprompt');
+    const text = box.querySelector('[data-decptext]').value.trim(), own = box.querySelector('[data-decpowner]'), date = box.querySelector('[data-decpdate]').value;
+    if (!text) { box.querySelector('[data-decptext]').focus(); return; }
+    if (!own.value) { own.classList.add('need'); own.focus(); return; }
+    const key = own.value;
+    ps.disabled = true; ps.textContent = 'Saving…';
+    const ok = await addDecision(key, text, date);
+    if (!ok) { ps.disabled = false; ps.textContent = 'Save decision'; return; }
+    task.done = true; saveTask(task); _decidingTask = null; refreshDeadlines();
+    showToast('Decision saved on ' + ownerName(key) + ' · to-do checked off');
+    return;
+  }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.key !== 'Enter' || !t.dataset) return;
+  if (t.dataset.decnew) { e.preventDefault(); const b = document.querySelector('[data-decadd="'+t.dataset.decnew+'"]'); if (b) b.click(); }
+  else if (t.dataset.dectext) { e.preventDefault(); const b = document.querySelector('[data-decsave="'+t.dataset.dectext+'"]'); if (b) b.click(); }
+  else if (t.dataset.decptext) { e.preventDefault(); const b = t.closest('.decprompt').querySelector('[data-decpsave]'); if (b) b.click(); }
+  else if (t.dataset.photourl) { e.preventDefault(); const b = document.querySelector('[data-photourladd="'+t.dataset.photourl+'"]'); if (b) b.click(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.decpowner !== undefined) e.target.classList.remove('need'); });
+
+function stripDecide(s){
+  const out = String(s).replace(/^\s*(decide[sd]?|decision|choose|pick)\s*(on|about|whether|if)?\s*[:\-—]?\s*/i, '');
+  return out ? out[0].toUpperCase() + out.slice(1) : s;
+}
+// Best guess at which page a decision belongs on, from the to-do's wording.
+function guessOwner(text){
+  const low = ' ' + String(text).toLowerCase() + ' ';
+  const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let best = null;
+  const tryIt = (phrase, key) => {
+    phrase = String(phrase || '').toLowerCase().trim(); if (phrase.length < 4) return;
+    const m = new RegExp('(^|[^a-z0-9])' + escRe(phrase) + '(?![a-z0-9])').exec(low);
+    if (m && (!best || m.index < best.i || (m.index === best.i && phrase.length > best.len))) best = {i:m.index, len:phrase.length, key};
+  };
+  events.forEach(e => {
+    const k = 'e:'+e.id; e.name.split(' · ').forEach(part => tryIt(part, k)); tryIt(evShort(e), k);
+    if (e.date) { const d = parseYmd(e.date); tryIt(MON_LONG[d.getMonth()]+' '+d.getDate(), k); tryIt(MO[d.getMonth()]+' '+d.getDate(), k); }
+  });
+  bookedVendors().forEach(v => tryIt(v.name, 'v:'+v.id));
+  return best ? best.key : '';
+}
+function decidePromptHtml(t){
+  const def = t.event_id ? 'e:'+t.event_id : (t.vendor_id ? 'v:'+t.vendor_id : guessOwner(t.text));
+  const evOpts = events.slice().sort(evSort).map(e => '<option value="e:'+esc(e.id)+'"'+(def==='e:'+e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('');
+  const vs = bookedVendors(); const cur = def[0] === 'v' && !vs.some(v => 'v:'+v.id === def) ? vendorsCatalog.filter(v => 'v:'+v.id === def) : [];
+  const vOpts = vs.concat(cur).map(v => '<option value="v:'+esc(v.id)+'"'+(def==='v:'+v.id?' selected':'')+'>'+esc(v.name)+'</option>').join('');
+  return '<div class="decprompt"><div class="dp-lab">Record the decision — saving checks this to-do off</div>' +
+    '<input class="grow" data-decptext="'+t.id+'" value="'+esc(stripDecide(t.text))+'">' +
+    '<div class="minirow"><select data-decpowner="'+t.id+'"><option value="">Which page does it belong on?</option><optgroup label="Events">'+evOpts+'</optgroup>' +
+      (vOpts ? '<optgroup label="Booked vendors">'+vOpts+'</optgroup>' : '') + '</select>' +
+      '<input type="date" class="tdate" data-decpdate="'+t.id+'" title="When it was decided (optional)">' +
+      '<button class="btn" data-decpsave="'+t.id+'">Save decision</button><button class="linkbtn" data-decpcancel="1">Cancel</button></div></div>';
+}
+
+/* ---- photos ---- */
+function photosHtml(key){
+  const head = '<div class="glab">Photos</div>';
+  if (!_schemaHubs) return head + hubsMissingHtml('Photos');
+  const list = photos.filter(p => ownerKey(p) === key).sort((a,b) => (a.created_at||'').localeCompare(b.created_at||''));
+  return head +
+    (list.length ? '<div class="pgrid">' + list.map(p => '<figure class="ptile'+(_photoArm===p.id?' arming':'')+'" id="ph-'+p.id+'">' +
+        '<button class="pthumb" data-photoopen="'+p.id+'" title="Open full size"><img loading="lazy" src="'+esc(p.url)+'" alt="'+esc(p.caption||'')+'" onerror="this.parentNode.classList.add(\'broken\')"></button>' +
+        (_viewOnly ? (p.caption ? '<figcaption>'+esc(p.caption)+'</figcaption>' : '')
+                   : '<input class="pcap" data-photocap="'+p.id+'" value="'+esc(p.caption||'')+'" placeholder="Add a caption">') +
+        '<button class="pdel wo" data-photodel="'+p.id+'" title="Delete photo">×</button>' +
+        (_photoArm === p.id ? '<div class="pconfirm"><span>Delete?</span><button class="ndelyes" data-photodelyes="'+p.id+'">Delete</button><button class="ndelno" data-photodelno="1">Keep</button></div>' : '') +
+      '</figure>').join('') + '</div>' : '<div class="dempty">No photos yet.</div>') +
+    '<div class="minirow wo padd"><label class="btn ghost pupload">Upload photos<input type="file" accept="image/*" multiple data-photofiles="'+esc(key)+'"></label>' +
+      '<input class="grow" data-photourl="'+esc(key)+'" placeholder="…or paste an image link">' +
+      '<button class="btn ghost" data-photourladd="'+esc(key)+'">Add link</button>' +
+      '<span class="vsave" id="phst-'+domKey(key)+'">'+esc(_photoBusy[key] || '')+'</span></div>';
+}
+function savePhoto(p){
+  if (_viewOnly) return Promise.resolve(false);
+  return db.from('photos').upsert({ id:p.id, event_id:p.event_id||null, vendor_id:p.vendor_id||null, storage_path:p.storage_path||null,
+    url:p.url, caption:p.caption||null, created_at:p.created_at, author:p.author||null }).then(_dbErr('savePhoto'));
+}
+// Large images are scaled to 1600px on the long side and re-encoded as JPEG (~0.85).
+async function compressImage(file){
+  const keep = {blob:file, name:file.name || 'photo', type:file.type || 'application/octet-stream'};
+  if (!/^image\/(jpeg|png|webp|bmp)$/i.test(file.type)) return keep;   // gif/svg/heic: upload as-is
+  let src;
+  try { src = await createImageBitmap(file); } catch (_) { return keep; }
+  const w0 = src.width, h0 = src.height, max = Math.max(w0, h0);
+  if (max <= 1600 && file.size <= 700 * 1024) { if (src.close) src.close(); return keep; }
+  const sc = Math.min(1, 1600 / max), w = Math.round(w0 * sc), h = Math.round(h0 * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h); if (src.close) src.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob || blob.size >= file.size && max <= 1600) return keep;
+  return {blob, name:(file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', type:'image/jpeg'};
+}
+function setPhotoBusy(key, txt){ if (txt) _photoBusy[key] = txt; else delete _photoBusy[key]; const el = document.getElementById('phst-'+domKey(key)); if (el) el.textContent = txt || ''; }
+async function uploadPhotos(key, files){
+  if (_viewOnly || !files.length) return;
+  const own = ownerFromKey(key), folder = own.event_id || own.vendor_id;
+  let ok = 0, bad = 0;
+  for (let i = 0; i < files.length; i++) {
+    setPhotoBusy(key, 'Uploading ' + (i + 1) + ' of ' + files.length + '…');
+    try {
+      const c = await compressImage(files[i]);
+      const clean = c.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'photo.jpg';
+      const id = uid(), path = folder + '/' + id + '-' + clean;
+      const up = await db.storage.from(PHOTO_BUCKET).upload(path, c.blob, {contentType:c.type, upsert:false, cacheControl:'31536000'});
+      if (up.error) throw up.error;
+      const url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+      const p = Object.assign({id, storage_path:path, url, caption:'', created_at:new Date().toISOString(), author:_me?.email || null}, own);
+      if (!(await savePhoto(p))) { await db.storage.from(PHOTO_BUCKET).remove([path]); bad++; continue; }
+      photos.push(p); ok++; renderHubs();
+    } catch (err) { bad++; dbToast('uploadPhoto', (err && err.message) || String(err)); }
+  }
+  setPhotoBusy(key, bad ? ok + ' uploaded, ' + bad + ' failed' : (ok === 1 ? 'Photo added ✓' : ok + ' photos added ✓'));
+  renderHubs();
+  setTimeout(() => setPhotoBusy(key, ''), 5000);
+}
+async function deletePhoto(p){
+  const r = await db.from('photos').delete().eq('id', p.id).select('id');
+  if (!_dbErr('deletePhoto')(r)) return false;
+  if (Array.isArray(r.data) && !r.data.length) { dbToast('deletePhoto', 'the database did not remove it'); return false; }
+  if (p.storage_path) { const rm = await db.storage.from(PHOTO_BUCKET).remove([p.storage_path]); if (rm.error) dbToast('deletePhoto', 'the row is gone but the file stayed in storage: ' + rm.error.message); }
+  return true;
+}
+// Event or vendor removed: drop its decisions/photos locally and its uploaded files from storage (rows cascade in the DB).
+function removeOwnerMedia(key){
+  const mine = photos.filter(p => ownerKey(p) === key);
+  const paths = mine.map(p => p.storage_path).filter(Boolean);
+  if (paths.length && !_viewOnly) db.storage.from(PHOTO_BUCKET).remove(paths).then(r => { if (r.error) console.warn('[db] photo files', r.error.message); });
+  photos = photos.filter(p => ownerKey(p) !== key); decisions = decisions.filter(d => ownerKey(d) !== key);
+}
+function openLightbox(p){
+  let lb = document.getElementById('lightbox');
+  if (!lb) {
+    lb = document.createElement('div'); lb.id = 'lightbox'; lb.className = 'lb';
+    lb.innerHTML = '<button class="lb-x" aria-label="Close">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+    lb.addEventListener('click', e => { if (!e.target.closest('img')) closeLightbox(); });
+    document.body.appendChild(lb);
+  }
+  lb.querySelector('img').src = p.url; lb.querySelector('img').alt = p.caption || '';
+  lb.querySelector('figcaption').textContent = p.caption || '';
+  lb.classList.add('show'); document.body.classList.add('lb-open');
+}
+function closeLightbox(){ const lb = document.getElementById('lightbox'); if (lb) { lb.classList.remove('show'); lb.querySelector('img').src = ''; } document.body.classList.remove('lb-open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const po = t.closest('[data-photoopen]');
+  if (po) { const p = photos.find(x => x.id === po.dataset.photoopen); if (p) openLightbox(p); return; }
+  const pd = t.closest('[data-photodel]');
+  if (pd) { _photoArm = _photoArm === pd.dataset.photodel ? null : pd.dataset.photodel; renderHubs(); return; }
+  if (t.closest('[data-photodelno]')) { _photoArm = null; renderHubs(); return; }
+  const py = t.closest('[data-photodelyes]');
+  if (py) {
+    const p = photos.find(x => x.id === py.dataset.photodelyes); _photoArm = null;
+    if (!p) { renderHubs(); return; }
+    photos = photos.filter(x => x.id !== p.id); renderHubs();
+    if (!(await deletePhoto(p))) { photos.push(p); renderHubs(); }
+    return;
+  }
+  const pu = t.closest('[data-photourladd]');
+  if (pu) {
+    const key = pu.dataset.photourladd, inp = document.querySelector('[data-photourl="'+key+'"]');
+    const url = normUrl(inp.value);
+    if (!url) { setPhotoBusy(key, 'That doesn’t look like a web link'); inp.focus(); return; }
+    const p = Object.assign({id:uid(), storage_path:null, url, caption:'', created_at:new Date().toISOString(), author:_me?.email || null}, ownerFromKey(key));
+    photos.push(p); renderHubs(); setPhotoBusy(key, 'Saving…');
+    if (await savePhoto(p)) setPhotoBusy(key, 'Photo added ✓');
+    else { photos = photos.filter(x => x !== p); renderHubs(); const i2 = document.querySelector('[data-photourl="'+key+'"]'); if (i2) i2.value = url; setPhotoBusy(key, 'Not saved'); }
+    setTimeout(() => setPhotoBusy(key, ''), 4000);
+    return;
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t.dataset) return;
+  if (t.dataset.photofiles) { const files = [...t.files]; t.value = ''; uploadPhotos(t.dataset.photofiles, files); return; }
+  if (t.dataset.photocap) {
+    const p = photos.find(x => x.id === t.dataset.photocap); if (!p) return;
+    const old = p.caption; p.caption = t.value.trim();
+    if (!(await savePhoto(p))) { p.caption = old; renderHubs(); }
+  }
+});
+
+/* ---- vendor hub ---- */
+function vendorHubHtml(v){
+  const key = 'v:'+v.id, id = esc(v.id), cur = v.status || '';
+  const vTasks = tasks.filter(t => t.vendor_id === v.id).sort(byDateThen(taskDate));
+  const vPays = payRecs.filter(p => p.vendor_id === v.id);
+  const evs = vendorEventList(v);
+  const linked = new Set(eventVendors.filter(x => x.vendor_id === v.id).map(x => x.event_id));
+  const papered = documents.some(d => d.vendor_id === v.id && d.kind === 'contract' && d.signed);
+  const WHY = {linked:'linked', 'to-do':'to-do', payment:'payment', 'day plan':'day plan'};
+  return '<button class="evback" data-vback="1">← All vendors</button>' +
+    '<div class="vcard vhub" id="vc-'+id+'">' +
+      '<div class="hub-k">'+esc(v.category)+(cur ? ' · '+esc(cur) : '')+'</div>' +
+      '<div class="vname hub-name">'+esc(v.name)+(papered ? '<span class="vdocflag">contract ✓</span>' : '')+'</div>' +
+      (v.contact ? '<div class="vcontact">'+esc(v.contact)+'</div>' : '') +
+      '<div class="vstatus">' +
+        '<button class="mini'+(cur==='maybe'?' on-vmaybe':'')+'" data-vact="status" data-vid="'+id+'" data-val="maybe">Maybe</button>' +
+        '<button class="mini'+(cur==='contacted'?' on-vcontact':'')+'" data-vact="status" data-vid="'+id+'" data-val="contacted">Contacted</button>' +
+        '<button class="mini'+(cur==='booked'?' on-vbook':'')+'" data-vact="status" data-vid="'+id+'" data-val="booked">Booked</button>' +
+      '</div>' +
+      '<textarea class="vnotes" data-vid="'+id+'" placeholder="Notes — quote, availability, vibe…">'+esc(v.notes||'')+'</textarea>' +
+      '<div class="vsave wo" id="vsave-'+id+'">'+(_vnPending && _vnPending[v.id] ? 'Unsaved…' : '')+'</div>' +
+    '</div>' +
+    decisionsHtml(key) +
+    '<div class="glab">Documents</div>' + (_schemaV2 ? docsHtml('vendor', v.id) : '') +
+    '<div class="glab">Payment schedule</div>' +
+    '<div class="vcard vhub-sub">' + renderVendorPayments(v).replace('<details class="vpay"', '<details class="vpay" open') + (_schemaV2 ? vendorCardExtras(v, true) : '') + '</div>' +
+    '<div class="glab">Payments</div>' + paymentsBlockHtml(vPays, 'No Plan payments tagged to this vendor yet.') +
+    '<div class="glab">To-dos</div>' +
+    (vTasks.length ? vTasks.map(t => taskRowHtml(t, 'vendor')).join('') : '<div class="dempty">No to-dos tagged to this vendor yet.</div>') +
+    '<div class="minirow wo"><input id="vt-text" class="grow" placeholder="Add a to-do for this vendor…"><input id="vt-date" type="date" class="tdate"><button class="btn" data-vtaskadd="'+id+'">+ Add</button></div>' +
+    photosHtml(key) +
+    '<div class="glab">Events</div>' +
+    '<div class="evlist">' + (evs.length ? evs.map(({e, why}) => '<div class="evline"><button class="el-name vlink" data-goevent="'+esc(e.id)+'">'+esc(e.name)+'</button>' +
+        '<span class="el-sub">'+(e.date ? shortDate(e.date) : 'date TBD')+' · via '+[...why].map(w => WHY[w]).join(', ')+'</span>' +
+        (linked.has(e.id) ? '<button class="xbtn wo" data-vevdel="'+esc(e.id)+'" data-vid="'+id+'" title="Unlink">×</button>' : '') + '</div>').join('')
+      : '<div class="dempty">Not attached to any event yet.</div>') + '</div>' +
+    (events.some(e => !linked.has(e.id)) ? '<div class="minirow wo"><select data-vevadd="'+id+'"><option value="">+ Attach to an event…</option>' +
+      events.slice().sort(evSort).filter(e => !linked.has(e.id)).map(e => '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('') + '</select></div>' : '');
+}
+document.getElementById('pane-vendors').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-vback]')) { _vendorOpen = null; renderVendors(); return; }
+  const ta = t.closest('[data-vtaskadd]');
+  if (ta) {
+    const ti = document.getElementById('vt-text'), text = ti.value.trim();
+    if (!text) { ti.focus(); return; }
+    const v = vendorsCatalog.find(x => x.id === ta.dataset.vtaskadd); if (!v) return;
+    const nt = {id:newTaskId(), text, date:document.getElementById('vt-date').value || undefined, done:false, owner:null, event_id:null, vendor_id:v.id};
+    tasks.push(nt); saveTask(nt); refreshDeadlines();
+    const t2 = document.getElementById('vt-text'); if (t2) { t2.value = ''; t2.focus(); }
+    return;
+  }
+  const vd = t.closest('[data-vevdel]');
+  if (vd) { eventVendors = eventVendors.filter(x => !(x.event_id === vd.dataset.vevdel && x.vendor_id === vd.dataset.vid)); deleteEventVendor(vd.dataset.vevdel, vd.dataset.vid); renderVendors(); renderEvents(); return; }
+});
+document.getElementById('pane-vendors').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'vt-text') { e.preventDefault(); const b = document.querySelector('#pane-vendors [data-vtaskadd]'); if (b) b.click(); }
+});
+document.getElementById('pane-vendors').addEventListener('change', e => {
+  const t = e.target; if (!t.dataset.vevadd || !t.value) return;
+  eventVendors.push({event_id:t.value, vendor_id:t.dataset.vevadd}); saveEventVendor(t.value, t.dataset.vevadd); renderVendors(); renderEvents();
 });
 
 /* ============ RSVP (Feature 2) ============ */
@@ -3794,7 +4360,7 @@ document.addEventListener('click', e => {
   const sg = e.target.closest('[data-docsign]');
   if (sg) { const d = documents.find(x => x.id === sg.dataset.docsign); if (d) { d.signed = !d.signed; saveDocument(d); rerenderDocs(); } return; }
   const dl = e.target.closest('[data-docdel]');
-  if (dl) { const d = documents.find(x => x.id === dl.dataset.docdel); if (d && confirm('Remove the link “'+d.label+'”?')) { documents = documents.filter(x => x !== d); deleteDocument(d.id); rerenderDocs(); } return; }
+  if (dl) { const d = documents.find(x => x.id === dl.dataset.docdel); if (d) askConfirm('Remove the link \u201c'+d.label+'\u201d?', 'Remove link').then(ok => { if (ok) { documents = documents.filter(x => x !== d); deleteDocument(d.id); rerenderDocs(); } }); return; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -3808,7 +4374,7 @@ document.addEventListener('change', e => {
 
 /* ============ VENDORS · money + quotes (Feature 3) ============ */
 var _vOpen = new Set();
-function vendorCardExtras(v){
+function vendorCardExtras(v, moneyOnly){
   // money row (only once there is something to show), budget & quotes, documents
   const b = vendorBudgetNative(v), q = vendorQuoteNative(v), act = vendorActualUsd(v);
   const showMoney = b && !b.calc || q || lineItems.some(i => i.vendor_id === v.id) || v.status === 'booked' || v.budgeted_amount != null;
@@ -3827,6 +4393,7 @@ function vendorCardExtras(v){
       '<input class="grow" data-qf="note" data-vid="'+id+'" placeholder="note">' +
       '<button class="btn ghost" data-qadd="'+id+'">+ Quote</button></div>' +
   '</details>';
+  if (moneyOnly) return (showMoney ? moneyRowHtml(b, q, act, b && b.calc ? 'calculator' : '') : '') + bq;
   return (showMoney ? moneyRowHtml(b, q, act, b && b.calc ? 'calculator' : '') : '') +
     bq +
     '<div class="vsec" style="border-top:1px dotted rgba(46,59,72,.1)">' +
@@ -3929,13 +4496,7 @@ function renderNotes(){
   renderHome();
   const c=notes.length;
   document.getElementById('nsum').innerHTML='<b>'+c+'</b> note'+(c===1?'':'s');
-  document.getElementById('notelist').innerHTML=notes.map(n=>
-    '<div class="notecard'+(_noteArm===n.id?' arming':'')+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">×</button>'+
-    '<div class="nbody">'+esc(n.body)+'</div>'+
-    '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' · '+esc(noteAuthor(n.author_email))+
-      (n.event_id&&events.find(e=>e.id===n.event_id)?' · <button class="evtag" data-goevent="'+esc(n.event_id)+'">'+esc(evShort(events.find(e=>e.id===n.event_id)))+'</button>':'')+'</div>'+
-    noteConfirmHtml(n)+'</div>'
-  ).join('');
+  document.getElementById('notelist').innerHTML=notes.map(n => noteCardHtml(n, true)).join('');
 }
 async function submitNote(){
   const ta=document.getElementById('newnote'),btn=document.getElementById('addnote');
@@ -3958,6 +4519,48 @@ document.getElementById('pane-notes').addEventListener('click',e=>{
   const b=e.target.closest('.ndel'); if(b){ removeNote(Number(b.dataset.nid)); return; }
   const y=e.target.closest('[data-ndelyes]'); if(y){ confirmNoteDelete(Number(y.dataset.ndelyes)); return; }
   if(e.target.closest('[data-ndelno]')) removeNote(null);
+});
+/* Click a note's text to edit it in place (Notes tab and event pages). */
+var _noteEdit = null;
+function noteCardHtml(n, showEvent){
+  const ev = showEvent && n.event_id ? events.find(e => e.id === n.event_id) : null;
+  const editing = _noteEdit === n.id && !_viewOnly;
+  return '<div class="notecard'+(_noteArm===n.id?' arming':'')+'" id="note-'+n.id+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button>' +
+    (editing
+      ? '<textarea class="nedit" data-nedit="'+n.id+'" rows="3">'+esc(n.body)+'</textarea><div class="nedit-act"><button class="btn" data-nsave="'+n.id+'">Save</button><button class="linkbtn" data-ncancel="1">Cancel</button><span class="vsave">Ctrl/\u2318+Enter saves</span></div>'
+      : '<div class="nbody'+(_viewOnly?'':' editable')+'" data-nopen="'+n.id+'" title="'+(_viewOnly?'':'Click to edit')+'">'+esc(n.body)+'</div>') +
+    '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email)) +
+      (ev ? ' \u00b7 <button class="evtag" data-goevent="'+esc(ev.id)+'">'+esc(evShort(ev))+'</button>' : '')+'</div>' +
+    noteConfirmHtml(n)+'</div>';
+}
+async function updateNote(n, body){
+  if (_viewOnly) return false;
+  const r = await db.from('notes').update({ body }).eq('id', n.id).select('id');
+  if (!_dbErr('updateNote')(r)) return false;
+  if (Array.isArray(r.data) && !r.data.length) { dbToast('updateNote', 'the database did not change it'); return false; }
+  return true;
+}
+async function saveNoteEdit(id){
+  const n = notes.find(x => x.id === id); const ta = document.querySelector('.tabpane.show [data-nedit="'+id+'"]') || document.querySelector('[data-nedit="'+id+'"]');
+  if (!n || !ta) return;
+  const body = ta.value.trim();
+  if (!body) { ta.focus(); return; }
+  if (body === n.body) { _noteEdit = null; renderNotes(); renderEvents(); return; }
+  const old = n.body; n.body = body; _noteEdit = null; renderNotes(); renderEvents();
+  if (!(await updateNote(n, body))) { n.body = old; _noteEdit = id; renderNotes(); renderEvents(); const t2 = document.querySelector('[data-nedit="'+id+'"]'); if (t2) t2.value = body; }
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-nopen]');
+  if (o && !_viewOnly && !window.getSelection().toString()) { _noteEdit = Number(o.dataset.nopen); renderNotes(); renderEvents();
+    setTimeout(() => { const t = document.querySelector('.tabpane.show [data-nedit="'+_noteEdit+'"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); return; }
+  const sv = e.target.closest('[data-nsave]'); if (sv) { saveNoteEdit(Number(sv.dataset.nsave)); return; }
+  if (e.target.closest('[data-ncancel]')) { _noteEdit = null; renderNotes(); renderEvents(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.dataset && e.target.dataset.nedit) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); saveNoteEdit(Number(e.target.dataset.nedit)); }
+    else if (e.key === 'Escape') { _noteEdit = null; renderNotes(); renderEvents(); }
+  }
 });
 /* Note delete is two steps, both in the page: × arms the card, "Delete note" on that
    same card removes it by id. No native confirm() — some browsers suppress it. */

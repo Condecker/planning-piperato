@@ -1666,17 +1666,17 @@ function renderHome(){
   const cards=[
     {tab:'budget',label:'Budget',primary:eur(r.total+vsEur),meta:eur(r.total)+' venue &middot; '+usd(vs)+' outside'},
     {tab:'actuals',label:'Actuals',primary:_usd(aTotalUsd)+' <em>spent</em>',meta:lineItems.length?'B '+_usd(aBrianUsd)+' &middot; C '+_usd(aClaudiaUsd)+(aOtherUsd?' &middot; Other '+_usd(aOtherUsd):''):'log your first expense'},
-    {tab:'guests',label:'Guests',primary:(wAtt?wAtt+' <em>attending</em>':gLikely+' <em>likely</em>'),meta:guests.length+' total &middot; '+(wAtt?gLikely+' likely &middot; ':'')+guests.filter(g=>g.rsvp_received).length+' RSVPs in &middot; '+guests.filter(g=>g.invite_sent).length+' invites sent'},
-    {tab:'rooms',label:'Rooms',primary:gRoom+' / '+roomBeds+' <em>placed</em>',meta:rooms.length+' rooms &middot; '+Math.max(0,roomBeds-gRoom)+' beds open'},
-    {tab:'seating',label:'Seating',primary:gSeat+' / '+totalSeats+' <em>seated</em>',meta:dinnerTables.length+' tables &middot; '+Math.max(0,totalSeats-gSeat)+' seats open'},
-    {tab:'vendors',label:'Vendors',primary:vBook+' / '+vTot+' <em>booked</em>',meta:'across '+new Set(vendorsCatalog.map(v=>v.category)).size+' categories'},
-    ...(_schemaV2&&events.length?[{tab:'events',label:'Events',primary:events.length+' <em>events</em>',meta:nextEv?'next: '+esc(nextEv.name)+' &middot; '+relLabel(daysUntil(nextEv.date),'event'):'add the pre-wedding parties'}]:[]),
     {tab:'plan',label:'Payments',primary:usdFmt(paidUsd)+' <em>paid</em>',meta:usdFmt(Math.max(0,schedUsd-paidUsd))+' still due'+(nextPay?' &middot; next '+relLabel(daysUntil(nextPay.due_date)):'')},
     {tab:'actuals',label:'Left to pay',primary:_usd(Math.round(leftUsd))+' <em>to go</em>',meta:
       _usd(Math.round(budgetUsd))+' budget &minus; '+_usd(Math.round(aTotalUsd))+' spent<br>'+
       'Paid so far '+_usd(Math.round(owe.paid))+' (Claudia '+_usd(Math.round(owe.cPaid))+' &middot; Brian '+_usd(Math.round(owe.bPaid))+')<br>'+
       'Still to pay: Brian '+_usd(Math.round(owe.brian))+' &middot; Claudia '+_usd(Math.round(owe.claudia))+
       (owe.even>=1?'<br><span class="hc-sub">includes '+owe.evenWho+' '+_usd(Math.round(owe.even))+' to even out what\u2019s been paid</span>':'')},
+    {tab:'guests',label:'Guests',primary:(wAtt?wAtt+' <em>attending</em>':gLikely+' <em>likely</em>'),meta:guests.length+' total &middot; '+(wAtt?gLikely+' likely &middot; ':'')+guests.filter(g=>g.rsvp_received).length+' RSVPs in &middot; '+guests.filter(g=>g.invite_sent).length+' invites sent'},
+    {tab:'rooms',label:'Rooms',primary:gRoom+' / '+roomBeds+' <em>placed</em>',meta:rooms.length+' rooms &middot; '+Math.max(0,roomBeds-gRoom)+' beds open'},
+    {tab:'seating',label:'Seating',primary:gSeat+' / '+totalSeats+' <em>seated</em>',meta:dinnerTables.length+' tables &middot; '+Math.max(0,totalSeats-gSeat)+' seats open'},
+    {tab:'vendors',label:'Vendors',primary:vBook+' / '+vTot+' <em>booked</em>',meta:'across '+new Set(vendorsCatalog.map(v=>v.category)).size+' categories'},
+    ...(_schemaV2&&events.length?[{tab:'events',label:'Events',primary:events.length+' <em>events</em>',meta:nextEv?'next: '+esc(nextEv.name)+' &middot; '+relLabel(daysUntil(nextEv.date),'event'):'add the pre-wedding parties'}]:[]),
     {tab:'plan',label:'To-do',primary:doneCount+' / '+tasks.length+' <em>done</em>',meta:nextTask?'next: '+esc(nextTask.text)+(taskDate(nextTask)?' &middot; '+relLabel(daysUntil(taskDate(nextTask))):''):'all done ✓'},
     {tab:'notes',label:'Notes',primary:noteCount+' <em>entr'+(noteCount===1?'y':'ies')+'</em>',meta:lastNote?'last: '+esc(lastNote.body.slice(0,54))+(lastNote.body.length>54?'…':''):'log a thought when it comes to you'}
   ];

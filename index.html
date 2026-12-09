@@ -1643,6 +1643,18 @@ function renderHome(){
   const aClaudiaUsd = lineItems.filter(i=>i.paid_by==='claudia').reduce((s,i)=>s+_toU(Number(i.amount||0), i.currency), 0);
   const _usd = n => (Math.abs(n - Math.round(n)) < 0.005 ? '$' + Math.round(n).toLocaleString('en-US') : '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
 
+  // Left to pay = scheduled Plan payments not yet paid. Who covers it follows the
+  // Actuals rule: shared costs split 50/50 (personal items and others' gifts excluded),
+  // so each person's half of (shared spend so far + still due), minus what they've paid.
+  const leftUsd=Math.max(0,schedUsd-paidUsd);
+  const owe=(()=>{
+    const st=actualsSettlement();
+    const half=(st.netCost+leftUsd)/2;
+    let b=half-st.brianPaidUsd, c=half-st.claudiaPaidUsd, note='';
+    if(b<0){c+=b;note='Claudia owes Brian '+_usd(Math.round(-b));b=0;}
+    if(c<0){b+=c;note='Brian owes Claudia '+_usd(Math.round(-c));c=0;}
+    return {brian:Math.max(0,b),claudia:Math.max(0,c),note};
+  })();
   const cards=[
     {tab:'budget',label:'Budget',primary:eur(r.total+vsEur),meta:eur(r.total)+' venue &middot; '+usd(vs)+' outside'},
     {tab:'actuals',label:'Actuals',primary:_usd(aTotalUsd)+' <em>spent</em>',meta:lineItems.length?'B '+_usd(aBrianUsd)+' &middot; C '+_usd(aClaudiaUsd)+(aOtherUsd?' &middot; Other '+_usd(aOtherUsd):''):'log your first expense'},
@@ -1652,6 +1664,7 @@ function renderHome(){
     {tab:'vendors',label:'Vendors',primary:vBook+' / '+vTot+' <em>booked</em>',meta:'across '+new Set(vendorsCatalog.map(v=>v.category)).size+' categories'},
     ...(_schemaV2&&events.length?[{tab:'events',label:'Events',primary:events.length+' <em>events</em>',meta:nextEv?'next: '+esc(nextEv.name)+' &middot; '+relLabel(daysUntil(nextEv.date),'event'):'add the pre-wedding parties'}]:[]),
     {tab:'plan',label:'Payments',primary:usdFmt(paidUsd)+' <em>paid</em>',meta:usdFmt(Math.max(0,schedUsd-paidUsd))+' still due'+(nextPay?' &middot; next '+relLabel(daysUntil(nextPay.due_date)):'')},
+    {tab:'plan',label:'Left to pay',primary:_usd(Math.round(leftUsd))+' <em>to go</em>',meta:'Brian '+_usd(Math.round(owe.brian))+' &middot; Claudia '+_usd(Math.round(owe.claudia))+(owe.note?' &middot; '+owe.note:'')},
     {tab:'plan',label:'To-do',primary:doneCount+' / '+tasks.length+' <em>done</em>',meta:nextTask?'next: '+esc(nextTask.text)+(taskDate(nextTask)?' &middot; '+relLabel(daysUntil(taskDate(nextTask))):''):'all done ✓'},
     {tab:'notes',label:'Notes',primary:noteCount+' <em>entr'+(noteCount===1?'y':'ies')+'</em>',meta:lastNote?'last: '+esc(lastNote.body.slice(0,54))+(lastNote.body.length>54?'…':''):'log a thought when it comes to you'}
   ];

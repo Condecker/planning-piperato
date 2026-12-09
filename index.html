@@ -2020,7 +2020,7 @@ async function hydrate(){
   // the dollars-first switch. Idempotent via the vendorBudgetsInUsd flag.
   if (state.vendorBudgetsInUsd !== true) {
     if (!_fxRate) await loadFxRate();
-    const rate = _fxRate || 1.08;
+    const rate = _fxRate || 1.05;
     const converted = {};
     const src = state.vendorBudgets || {};
     Object.keys(src).forEach(k => { converted[k] = Math.round(Number(src[k]||0) * rate); });
@@ -4924,7 +4924,8 @@ document.getElementById('pane-actuals').addEventListener('click', e => {
 _booted=true;
 renderGuests();renderRooms();renderSeating();renderVendors();renderPlan();renderNotes();renderActuals();renderEvents();setGuestMode(_gMode);render();
 updateFxLabel();
-loadFxRate().then(()=>{ if(state.currency==='USD'){render();renderRooms();renderPlan();} });
+// Once the live EUR→USD rate arrives, repaint every money view so no tab keeps numbers from the fallback rate.
+loadFxRate().then(()=>{ if(!_fxRate)return; updateFxLabel(); render();renderRooms();renderVendors();renderPlan();renderActuals();renderEvents();if(typeof renderHubs==='function')renderHubs(); });
 initAuth();
 
 </script>

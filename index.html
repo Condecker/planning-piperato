@@ -1666,8 +1666,9 @@ function renderHome(){
   const cards=[
     {tab:'budget',label:'Budget',primary:eur(r.total+vsEur),meta:eur(r.total)+' venue &middot; '+usd(vs)+' outside'},
     {tab:'actuals',label:'Actuals',primary:_usd(aTotalUsd)+' <em>spent</em>',meta:lineItems.length?'B '+_usd(aBrianUsd)+' &middot; C '+_usd(aClaudiaUsd)+(aOtherUsd?' &middot; Other '+_usd(aOtherUsd):''):'log your first expense'},
-    {tab:'plan',label:'Payments',primary:usdFmt(paidUsd)+' <em>paid</em>',meta:usdFmt(Math.max(0,schedUsd-paidUsd))+' still due'+(nextPay?' &middot; next '+relLabel(daysUntil(nextPay.due_date)):'')},
-    {tab:'actuals',label:'Left to pay',primary:_usd(Math.round(leftUsd))+' <em>to go</em>',meta:
+    // Spent money lives on Actuals; this tile is only the Plan's schedule of payments still to make, so the two never double-count.
+    {tab:'plan',label:'Payments due',go:'payments',primary:usdFmt(Math.max(0,schedUsd-paidUsd))+' <em>scheduled</em>',meta:(()=>{const left=payRecs.filter(p=>!p.paid&&payAmount(p,_calc)).length;return nextPay?'next: '+esc(nextPay.label||'payment')+' &middot; '+relLabel(daysUntil(nextPay.due_date))+'<br>'+left+' payment'+(left===1?'':'s')+' on the Plan':(left?left+' payment'+(left===1?'':'s')+' on the Plan':'nothing scheduled');})()},
+    {tab:'actuals',label:'Left to pay',go:'actuals',primary:_usd(Math.round(leftUsd))+' <em>to go</em>',meta:
       _usd(Math.round(budgetUsd))+' budget &minus; '+_usd(Math.round(aTotalUsd))+' spent<br>'+
       'Paid so far '+_usd(Math.round(owe.paid))+' (Claudia '+_usd(Math.round(owe.cPaid))+' &middot; Brian '+_usd(Math.round(owe.bPaid))+')<br>'+
       'Still to pay: Brian '+_usd(Math.round(owe.brian))+' &middot; Claudia '+_usd(Math.round(owe.claudia))+
@@ -1686,7 +1687,7 @@ function renderHome(){
       '<div class="hc-label">'+c.label+'</div>'+
       '<div class="hc-primary">'+c.primary+'</div>'+
       '<div class="hc-meta">'+c.meta+'</div>'+
-      '<div class="hc-arrow">open '+c.label.toLowerCase()+' →</div>'+
+      '<div class="hc-arrow">open '+(c.go||c.label.toLowerCase())+' →</div>'+
     '</div>'
   ).join('');
 }

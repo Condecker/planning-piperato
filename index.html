@@ -2474,7 +2474,7 @@ document.getElementById('pane-guests').addEventListener('click',e=>{const b=e.ta
   if(a==='status'&&g){g.status=b.dataset.val;saveGuest(g);}
   else if(a==='family'&&g){g.family=!g.family;saveGuest(g);}
   else if(a==='bridal'&&g){g.bridal=!g.bridal;saveGuest(g);}
-  else if(a==='remove'){guests=guests.filter(x=>x.id!==id);rsvps=rsvps.filter(r=>r.guest_id!==id);deleteGuest(id);renderEvents();}
+  else if(a==='remove'){sure('Remove \u201c'+(g?g.name:'this guest')+'\u201d from the guest list? Their invitations, room and seat go too.','Remove guest',()=>{guests=guests.filter(x=>x.id!==id);rsvps=rsvps.filter(r=>r.guest_id!==id);deleteGuest(id);renderEvents();renderGuests();renderRooms();renderSeating();render();});return;}
   else return;
   renderGuests();renderRooms();});
 document.getElementById('pane-guests').addEventListener('input',e=>{
@@ -2660,11 +2660,13 @@ document.getElementById('pane-seating').addEventListener('click',e=>{
   // Table remove button
   const rm=e.target.closest('[data-sact="table-remove"]');
   if(rm){
-    const tid=Number(rm.dataset.tid);
-    guests.forEach(g=>{if(g.dinnerTable===tid){g.dinnerTable=null;g.dinnerSeat=null;saveGuest(g);}});
-    dinnerTables=dinnerTables.filter(x=>x.id!==tid);
-    deleteDinnerTable(tid);
-    _selectedGuestId=null;renderSeating();return;
+    const tid=Number(rm.dataset.tid),tb=dinnerTables.find(x=>x.id===tid),n=guests.filter(g=>g.dinnerTable===tid).length;
+    sure('Delete the table \u201c'+(tb&&tb.name||'table')+'\u201d?'+(n?' Its '+n+' seated guest'+(n===1?'':'s')+' go back to the unseated list.':''),'Delete table',()=>{
+      guests.forEach(g=>{if(g.dinnerTable===tid){g.dinnerTable=null;g.dinnerSeat=null;saveGuest(g);}});
+      dinnerTables=dinnerTables.filter(x=>x.id!==tid);
+      deleteDinnerTable(tid);
+      _selectedGuestId=null;renderSeating();});
+    return;
   }
   // Pool chip: select/deselect
   const chip=e.target.closest('.up-chip');
@@ -3026,19 +3028,23 @@ document.getElementById('vform-slot').addEventListener('keydown', e => {
 document.getElementById('pane-vendors').addEventListener('click', e => {
   const del = e.target.closest('[data-vdel]');
   if (del) {
-    const id = del.dataset.vdel;
-    removeOwnerMedia('v:'+id);
-    vendorsCatalog = vendorsCatalog.filter(v => v.id !== id);
-    deleteVendor(id);
-    renderVendors();
+    const id = del.dataset.vdel, vv = vendorsCatalog.find(v => v.id === id);
+    sure('Delete the vendor \u201c'+(vv ? vv.name : 'vendor')+'\u201d? Its documents, decisions and photos go with it.', 'Delete vendor', () => {
+      removeOwnerMedia('v:'+id);
+      vendorsCatalog = vendorsCatalog.filter(v => v.id !== id);
+      deleteVendor(id);
+      renderVendors();
+    });
     return;
   }
   const catdel = e.target.closest('[data-catdel]');
   if (catdel) {
     const cat = catdel.dataset.catdel;
-    state.customCategories = (state.customCategories || []).filter(c => c !== cat);
-    saveSettings();
-    renderVendors();
+    sure('Remove the category \u201c'+cat+'\u201d?', 'Remove category', () => {
+      state.customCategories = (state.customCategories || []).filter(c => c !== cat);
+      saveSettings();
+      renderVendors();
+    });
     return;
   }
   const b = e.target.closest('[data-vact]');
@@ -3698,8 +3704,12 @@ document.addEventListener('click', e => {
     if (ck.dataset.ck === 'toggle' && t) { t.done = !t.done; saveTask(t); }
     else if (ck.dataset.ck === 'owner') return;
     else if (ck.dataset.ck === 'del') {
-      tasks = tasks.filter(x => x.id !== id); deleteTask(id);
-      dayItems.forEach(i => { if (i.task_id === id) i.task_id = null; });
+      sure('Delete the to-do \u201c'+(t ? t.text : 'to-do')+'\u201d?', 'Delete to-do', () => {
+        tasks = tasks.filter(x => x.id !== id); deleteTask(id);
+        dayItems.forEach(i => { if (i.task_id === id) i.task_id = null; });
+        refreshDeadlines();
+      });
+      return;
     }
     refreshDeadlines(); return;
   }
@@ -3817,7 +3827,8 @@ const _planClick = e => {
   const wt = e.target.closest('[data-wt]');
   if (wt && wt.tagName === 'BUTTON') {
     if (wt.dataset.wt === 'add') { const it = newDayItem(wt.dataset.date, 'timeline'); saveDayItem(it); }
-    else if (wt.dataset.wt === 'del') { const id = wt.dataset.iid; dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); }
+    else if (wt.dataset.wt === 'del') { const id = wt.dataset.iid, di = dayItems.find(i => i.id === id);
+      sure('Delete \u201c'+(di && di.title || 'this item')+'\u201d from the day plan?', 'Delete item', () => { dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); renderTimeline(); }); return; }
     renderTimeline(); return;
   }
   // day view
@@ -3845,7 +3856,8 @@ const _planClick = e => {
     tasks.push(nt); saveTask(nt); it.task_id = id; saveDayItem(it); refreshDeadlines(); return;
   }
   const del = e.target.closest('[data-didel]');
-  if (del) { const id = del.dataset.didel; dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); _dayEdit = null; renderTimeline(); return; }
+  if (del) { const id = del.dataset.didel, di = dayItems.find(i => i.id === id);
+    sure('Delete \u201c'+(di && di.title || 'this item')+'\u201d from the day plan?', 'Delete item', () => { dayItems = dayItems.filter(i => i.id !== id); deleteDayItem(id); _dayEdit = null; renderTimeline(); }); return; }
   const op = e.target.closest('[data-diopen]');
   if (op && !e.target.closest('input,select,textarea')) { _dayEdit = _dayEdit === op.dataset.diopen ? null : op.dataset.diopen; renderDayView(); return; }
   // legacy timeline (pre-migration only)
@@ -3853,7 +3865,8 @@ const _planClick = e => {
   if (tb && !_schemaV2) {
     const di = Number(tb.dataset.d), a = tb.dataset.tl, day = timeline[di];
     if (a === 'add') { const item = {time:'', act:''}; day.items.push(item); const pos = day.items.length-1; insertTimelineItem(day.day_id ?? di, item, pos).then(id => { if (id != null) item.row_id = id; }); }
-    else if (a === 'del') { const idx = Number(tb.dataset.i), removed = day.items.splice(idx,1)[0]; if (removed && removed.row_id != null) deleteTimelineItem(removed.row_id); }
+    else if (a === 'del') { const idx = Number(tb.dataset.i);
+      sure('Delete this timeline item?', 'Delete item', () => { const removed = day.items.splice(idx,1)[0]; if (removed && removed.row_id != null) deleteTimelineItem(removed.row_id); renderTimeline(); }); return; }
     else return;
     renderTimeline();
   }
@@ -4056,9 +4069,11 @@ document.getElementById('pane-events').addEventListener('click', async e => {
     return;
   }
   const vd = t.closest('[data-evvdel]');
-  if (vd) { eventVendors = eventVendors.filter(x => !(x.event_id === ev.id && x.vendor_id === vd.dataset.evvdel)); deleteEventVendor(ev.id, vd.dataset.evvdel); renderEvents(); return; }
+  if (vd) { const vv = vendorsCatalog.find(x => x.id === vd.dataset.evvdel);
+    sure('Remove \u201c'+(vv ? vv.name : 'this vendor')+'\u201d from \u201c'+ev.name+'\u201d?', 'Remove', () => { eventVendors = eventVendors.filter(x => !(x.event_id === ev.id && x.vendor_id === vd.dataset.evvdel)); deleteEventVendor(ev.id, vd.dataset.evvdel); renderEvents(); renderVendors(); }); return; }
   const ui = t.closest('[data-uninvite]');
-  if (ui) { const [gid, eid] = ui.dataset.uninvite.split('|'); rsvps = rsvps.filter(r => !(r.guest_id === Number(gid) && r.event_id === eid)); deleteRsvp(Number(gid), eid); afterRsvpChange(); return; }
+  if (ui) { const [gid, eid] = ui.dataset.uninvite.split('|'), gg = guests.find(x => x.id === Number(gid));
+    sure('Take \u201c'+(gg ? gg.name : 'this guest')+'\u201d off the invite list for \u201c'+ev.name+'\u201d?', 'Uninvite', () => { rsvps = rsvps.filter(r => !(r.guest_id === Number(gid) && r.event_id === eid)); deleteRsvp(Number(gid), eid); afterRsvpChange(); }); return; }
   const ia = t.closest('[data-evinviteall]');
   if (ia) {
     guests.filter(g => g.status !== 'no' && !rsvpFor(g.id, ev.id)).forEach(g => { const r = {guest_id:g.id, event_id:ev.id, status:'invited'}; rsvps.push(r); saveRsvp(r); });
@@ -4131,6 +4146,8 @@ function openVendor(id){ _vendorOpen = id; goTab('vendors'); renderVendors(); wi
 function hubsMissingHtml(what){ return _viewOnly ? '' : '<div class="dempty">'+what+' need the <b>supabase-hubs.sql</b> migration. Run it in the Supabase SQL editor, then reload.</div>'; }
 
 /* ---- in-page confirm (native confirm() can be suppressed by the browser) ---- */
+// Every delete asks first: sure('Delete “x”?', 'Delete', () => { ...do it... })
+function sure(msg, okLabel, fn){ return askConfirm(msg, okLabel).then(ok => { if (ok) fn(); return ok; }); }
 function askConfirm(msg, okLabel){
   return new Promise(resolve => {
     const w = document.createElement('div'); w.className = 'askc';
@@ -4276,7 +4293,14 @@ document.addEventListener('click', async e => {
   }
   // delete: × arms that row, "Delete decision" on the same row removes it by its own id
   const dd = t.closest('[data-decdel]');
-  if (dd) { _decArm = _decArm === dd.dataset.decdel ? null : dd.dataset.decdel; _decEdit = null; renderHubs(); return; }
+  if (dd) {
+    const id = dd.dataset.decdel, d0 = decisions.find(x => x.id === id); _decArm = null; _decEdit = null; if (!d0) return;
+    if (!(await askConfirm('Delete the decision \u201c'+d0.text+'\u201d?', 'Delete decision'))) return;
+    const d = decisions.find(x => x.id === id); if (!d) { renderHubs(); return; }
+    decisions = decisions.filter(x => x.id !== id); renderHubs();
+    if (!(await deleteDecision(id))) { decisions.push(d); renderHubs(); }
+    return;
+  }
   if (t.closest('[data-decdelno]')) { _decArm = null; renderHubs(); return; }
   const dy = t.closest('[data-decdelyes]');
   if (dy) {
@@ -4444,7 +4468,14 @@ document.addEventListener('click', async e => {
   const po = t.closest('[data-photoopen]');
   if (po) { const p = photos.find(x => x.id === po.dataset.photoopen); if (p) openLightbox(p); return; }
   const pd = t.closest('[data-photodel]');
-  if (pd) { _photoArm = _photoArm === pd.dataset.photodel ? null : pd.dataset.photodel; renderHubs(); return; }
+  if (pd) {
+    _photoArm = null; const p0 = photos.find(x => x.id === pd.dataset.photodel); if (!p0) return;
+    if (!(await askConfirm('Delete this photo'+(p0.caption ? ' (\u201c'+p0.caption+'\u201d)' : '')+'?', 'Delete photo'))) return;
+    const p = photos.find(x => x.id === p0.id); if (!p) { renderHubs(); return; }
+    photos = photos.filter(x => x.id !== p.id); renderHubs();
+    if (!(await deletePhoto(p))) { photos.push(p); renderHubs(); }
+    return;
+  }
   if (t.closest('[data-photodelno]')) { _photoArm = null; renderHubs(); return; }
   const py = t.closest('[data-photodelyes]');
   if (py) {
@@ -4529,7 +4560,8 @@ document.getElementById('pane-vendors').addEventListener('click', e => {
     return;
   }
   const vd = t.closest('[data-vevdel]');
-  if (vd) { eventVendors = eventVendors.filter(x => !(x.event_id === vd.dataset.vevdel && x.vendor_id === vd.dataset.vid)); deleteEventVendor(vd.dataset.vevdel, vd.dataset.vid); renderVendors(); renderEvents(); return; }
+  if (vd) { const ee = events.find(x => x.id === vd.dataset.vevdel), vv = vendorsCatalog.find(x => x.id === vd.dataset.vid);
+    sure('Remove \u201c'+(vv ? vv.name : 'this vendor')+'\u201d from \u201c'+(ee ? ee.name : 'the event')+'\u201d?', 'Remove', () => { eventVendors = eventVendors.filter(x => !(x.event_id === vd.dataset.vevdel && x.vendor_id === vd.dataset.vid)); deleteEventVendor(vd.dataset.vevdel, vd.dataset.vid); renderVendors(); renderEvents(); }); return; }
 });
 document.getElementById('pane-vendors').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'vt-text') { e.preventDefault(); const b = document.querySelector('#pane-vendors [data-vtaskadd]'); if (b) b.click(); }
@@ -4786,8 +4818,12 @@ document.getElementById('pane-vendors').addEventListener('click', e => {
   const qd = e.target.closest('[data-qdel]');
   if (qd) {
     const v = vendorsCatalog.find(x => x.id === qd.dataset.vid); if (!v) return;
-    v.quotes = (v.quotes || []).filter((_, i) => i !== Number(qd.dataset.qdel));
-    latestQuote(v); saveVendor(v); renderVendors(); return;
+    const qi = Number(qd.dataset.qdel), qq = (v.quotes || [])[qi];
+    sure('Delete the '+(qq ? usdFmt(toUsd(Number(qq.amount||0), qq.currency || 'USD'))+' ' : '')+'quote from '+v.name+'?', 'Delete quote', () => {
+      v.quotes = (v.quotes || []).filter((_, i) => i !== qi);
+      latestQuote(v); saveVendor(v); renderVendors(); renderBudgetCompare && renderBudgetCompare();
+    });
+    return;
   }
 });
 
@@ -4913,7 +4949,9 @@ function noteConfirmHtml(n){
     '<button class="ndelyes" data-ndelyes="'+n.id+'">Delete note</button><button class="ndelno" data-ndelno="1">Cancel</button></div>';
 }
 function removeNote(id){
-  _noteArm = (id != null && _noteArm !== id && notes.some(x => x.id === id)) ? id : null;
+  _noteArm = null;
+  const n = id != null && notes.find(x => x.id === id);
+  if (n) sure('Delete this note?\n\n\u201c' + (n.body.length > 120 ? n.body.slice(0, 120) + '\u2026' : n.body) + '\u201d', 'Delete note', () => { confirmNoteDelete(id); renderNotes(); renderEvents(); });
   renderNotes(); renderEvents();
 }
 function confirmNoteDelete(id){
@@ -5192,10 +5230,12 @@ document.getElementById('pane-actuals').addEventListener('click', e => {
   if (tg) { const id = Number(tg.dataset.litag); _liTagOpen = _liTagOpen === id ? null : id; renderActuals(); return; }
   const del = e.target.closest('[data-lidel]');
   if (del) {
-    const id = Number(del.dataset.lidel);
-    lineItems = lineItems.filter(i => i.id !== id);
-    deleteLineItem(id);
-    renderActuals();
+    const id = Number(del.dataset.lidel), li = lineItems.find(i => i.id === id);
+    sure('Delete the expense \u201c'+(li ? li.label : 'expense')+'\u201d'+(li ? ' ('+usdFmt(toUsd(Number(li.amount||0), li.currency))+')' : '')+' from Actuals?', 'Delete expense', () => {
+      lineItems = lineItems.filter(i => i.id !== id);
+      deleteLineItem(id);
+      renderActuals(); renderVendors(); renderEvents();
+    });
   }
 });
 

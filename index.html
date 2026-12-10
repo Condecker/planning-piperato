@@ -158,6 +158,11 @@
   .mini.on-vmaybe{background:#b0aa9a;border-color:#b0aa9a;color:#fff}
   .mini.on-vcontact{background:var(--brass);border-color:var(--brass);color:#fff}
   .mini.on-vbook{background:var(--olive);border-color:var(--olive);color:#fff}
+  .vnlist{margin-top:8px}
+  .vnlist .notecard{margin-bottom:6px}
+  .vncompose{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}
+  .vnadd{flex:1;font-family:var(--body);font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);resize:none;min-height:20px}
+  .vnadd:focus{outline:1px solid var(--brass)}
   .vnotes{width:100%;min-height:50px;font-family:var(--body);font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);resize:vertical}
   .vnotes:focus{outline:1px solid var(--brass)}
   .gextra{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -1319,11 +1324,11 @@ function deletePayment(key) {
   if (_viewOnly) return;
   db.from('payments').delete().eq('key', key).then(_dbErr('deletePayment'));
 }
-async function saveNote(body, event_id) {
+async function saveNote(body, event_id, vendor_id) {
   if (_viewOnly) return null;
   const { data, error } = await db.from('notes').insert(v2({
     body, author_email: _me?.email ?? null, author_id: _me?.id ?? null
-  }, { event_id: event_id || null })).select().single();
+  }, Object.assign({ event_id: event_id || null }, vendor_id ? { vendor_id } : {}))).select().single();
   if (error) { console.warn('[db] saveNote', error.message); dbToast('saveNote', error.message); return null; }
   return data;
 }
@@ -1664,8 +1669,9 @@ function renderHome(){
   vendorsCatalog.forEach(v=>{vTot++;if(v.status==='booked')vBook++;});
 
   // notes
-  const noteCount=notes.length;
-  const lastNote=notes[0];
+  const _gNotes=notes.filter(n=>!n.vendor_id);
+  const noteCount=_gNotes.length;
+  const lastNote=_gNotes[0];
 
   // vendor budgets (USD-native)
   const vs=vendorSum();
@@ -1900,7 +1906,7 @@ function persist(){}
 async function hydrate(){
   if (_booted && _editing()) { _hydDeferred = true; return; }
   try {
-    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir, decr, phr, trs, tri] = await Promise.all([
+    const [gr, rr, vr, tr, td, ti, pr, sr, nr, dtr, lir, evr, rsr, evvr, docr, dpr, dir, decr, phr, trs, tri, nvp] = await Promise.all([
       db.from('guests').select('*').order('position'),
       db.from('rooms').select('*').order('position'),
       db.from('vendors').select('*'),
@@ -1921,11 +1927,13 @@ async function hydrate(){
       db.from('decisions').select('*'),
       db.from('photos').select('*').order('created_at'),
       db.from('travel_sections').select('*').order('position'),
-      db.from('travel_items').select('*').order('position')
+      db.from('travel_items').select('*').order('position'),
+      db.from('notes').select('vendor_id').limit(1)
     ]);
     if (_booted && _editing()) { _hydDeferred = true; return; }
     _hydratedOnce = true;
     _schemaTravel = !trs.error && !tri.error;
+    _schemaVnotes = !nvp.error; // notes.vendor_id exists (supabase-vendor-notes.sql)
     if (_schemaTravel) {
       travelSections = (trs.data || []).map(x => ({id:x.id, title:x.title || '', intro:x.intro || '', position:x.position ?? 0}));
       travelItems = (tri.data || []).map(x => ({id:x.id, section_id:x.section_id, title:x.title || '', meta:x.meta || '', detail:x.detail || '', url:x.url || '', position:x.position ?? 0}));
@@ -2011,7 +2019,7 @@ async function hydrate(){
     }
     if (nr.data) {
       notes = nr.data.map(n => ({
-        id:n.id, body:n.body, event_id:n.event_id||null,
+        id:n.id, body:n.body, event_id:n.event_id||null, vendor_id:n.vendor_id||null,
         author_email:n.author_email, created_at:n.created_at
       }));
     }
@@ -2204,6 +2212,40 @@ document.querySelector('.tab[data-tab="travel"]').addEventListener('click', () =
   });
   pane.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tv-newsec') document.getElementById('tv-addsec').click(); });
 })();
+
+/* ============ VENDOR NOTES · dated entries ============
+   Each vendor keeps a list of notes (rows in `notes` with vendor_id), newest first, the same rows on
+   the vendor card and the vendor page. Until supabase-vendor-notes.sql adds notes.vendor_id, the
+   old single text box (vendors.notes) stays. */
+var _schemaVnotes = false;
+function vendorNotesHtml(v){
+  if (!_schemaVnotes) return '<textarea class="vnotes" data-vid="' + esc(v.id) + '" placeholder="Notes: quote, availability, vibe…">' + esc(v.notes||'') + '</textarea>' +
+    '<div class="vsave wo" id="vsave-' + esc(v.id) + '">' + (_vnPending && _vnPending[v.id] ? 'Unsaved…' : '') + '</div>';
+  const mine = notes.filter(n => n.vendor_id === v.id).sort((a,b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.id - a.id));
+  return '<div class="vnlist">' +
+    '<div class="vncompose wo"><textarea class="vnadd" data-vid="' + esc(v.id) + '" rows="1" placeholder="Add a note: quote, availability, vibe…"></textarea>' +
+      '<button class="btn" data-vnoteadd="' + esc(v.id) + '">Add</button></div>' +
+    (mine.length ? mine.map(n => noteCardHtml(n, false, true)).join('') : '<div class="dempty">No notes yet.</div>') +
+  '</div>';
+}
+async function addVendorNote(btn){
+  const vid = btn.dataset.vnoteadd, ta = btn.closest('.vncompose').querySelector('.vnadd'), body = ta.value.trim();
+  if (!body) { ta.focus(); return; }
+  btn.disabled = true; const saved = await saveNote(body, null, vid); btn.disabled = false;
+  if (!saved) return;
+  ta.value = '';
+  notes.unshift({id:saved.id, body:saved.body, event_id:null, vendor_id:vid, author_email:saved.author_email, created_at:saved.created_at});
+  renderVendors(); renderNotes();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-vnoteadd]'); if (b) addVendorNote(b); });
+// × on a vendor note: the pop-up names that entry, and only that row is removed
+document.getElementById('pane-vendors').addEventListener('click', e => { const d = e.target.closest('.vnlist .ndel'); if (d) removeNote(Number(d.dataset.nid)); });
+document.addEventListener('keydown', e => {
+  if (e.target.classList && e.target.classList.contains('vnadd') && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault(); const b = e.target.closest('.vncompose').querySelector('[data-vnoteadd]'); if (b) addVendorNote(b);
+  }
+});
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('vnadd')) { e.target.style.height = 'auto'; e.target.style.height = (e.target.scrollHeight + 2) + 'px'; } });
 
 /* ============ One-time move to "everything in dollars" ============
    Runs once, signed in. Freezes today's EUR→USD rate in settings (usdRate), then:
@@ -2939,8 +2981,7 @@ function renderVendors(){
           '<button class="mini' + (cur==='contacted'?' on-vcontact':'') + '" data-vact="status" data-vid="' + v.id + '" data-val="contacted">Contacted</button>' +
           '<button class="mini' + (cur==='booked'?' on-vbook':'') + '" data-vact="status" data-vid="' + v.id + '" data-val="booked">Booked</button>' +
         '</div>' +
-        '<textarea class="vnotes" data-vid="' + v.id + '" placeholder="Notes — quote, availability, vibe…">' + esc(v.notes||'') + '</textarea>' +
-        '<div class="vsave wo" id="vsave-' + esc(v.id) + '">' + (_vnPending && _vnPending[v.id] ? 'Unsaved\u2026' : '') + '</div>' +
+        vendorNotesHtml(v) +
         renderVendorPayments(v) +
         (_schemaV2 ? vendorCardExtras(v) : '') +
       '</div>';
@@ -3029,7 +3070,8 @@ document.getElementById('pane-vendors').addEventListener('click', e => {
   const del = e.target.closest('[data-vdel]');
   if (del) {
     const id = del.dataset.vdel, vv = vendorsCatalog.find(v => v.id === id);
-    sure('Delete the vendor \u201c'+(vv ? vv.name : 'vendor')+'\u201d? Its documents, decisions and photos go with it.', 'Delete vendor', () => {
+    sure('Delete the vendor \u201c'+(vv ? vv.name : 'vendor')+'\u201d? Its notes, documents, decisions and photos go with it.', 'Delete vendor', () => {
+      notes = notes.filter(n => n.vendor_id !== id);
       removeOwnerMedia('v:'+id);
       vendorsCatalog = vendorsCatalog.filter(v => v.id !== id);
       deleteVendor(id);
@@ -4015,7 +4057,7 @@ function eventDetailHtml(e){
     // 8 · notes
     '<div class="glab">Notes</div>' +
     '<div class="ncompose wo"><textarea id="ev-note" rows="2" placeholder="Note for this event…"></textarea><button data-evnoteadd="'+eid+'">Log note</button></div>' +
-    (evNotes.length ? evNotes.map(noteCardHtml).join('') : '<div class="dempty">No notes for this event.</div>') +
+    (evNotes.length ? evNotes.map(n => noteCardHtml(n, false, true)).join('') : '<div class="dempty">No notes for this event.</div>') +
 
     // everything the event page had before, below the hub sections
     '<div class="glab">Event details</div>' +
@@ -4083,7 +4125,7 @@ document.getElementById('pane-events').addEventListener('click', async e => {
   if (na) {
     const ta = document.getElementById('ev-note'); const body = ta.value.trim(); if (!body) return;
     na.disabled = true; const saved = await saveNote(body, ev.id); na.disabled = false;
-    if (saved) { notes.unshift({id:saved.id, body:saved.body, event_id:ev.id, author_email:saved.author_email, created_at:saved.created_at}); renderNotes(); renderEvents(); }
+    if (saved) { notes.unshift({id:saved.id, body:saved.body, event_id:ev.id, author_email:saved.author_email, created_at:saved.created_at}); renderNotes(); renderEvents(); renderVendors(); }
     return;
   }
   const nd = t.closest('.ndel');
@@ -4527,8 +4569,7 @@ function vendorHubHtml(v){
         '<button class="mini'+(cur==='contacted'?' on-vcontact':'')+'" data-vact="status" data-vid="'+id+'" data-val="contacted">Contacted</button>' +
         '<button class="mini'+(cur==='booked'?' on-vbook':'')+'" data-vact="status" data-vid="'+id+'" data-val="booked">Booked</button>' +
       '</div>' +
-      '<textarea class="vnotes" data-vid="'+id+'" placeholder="Notes — quote, availability, vibe…">'+esc(v.notes||'')+'</textarea>' +
-      '<div class="vsave wo" id="vsave-'+id+'">'+(_vnPending && _vnPending[v.id] ? 'Unsaved…' : '')+'</div>' +
+      vendorNotesHtml(v) +
     '</div>' +
     decisionsHtml(key) +
     '<div class="glab">Documents</div>' + (_schemaV2 ? docsHtml('vendor', v.id) : '') +
@@ -4872,9 +4913,9 @@ function fmtNoteWhen(iso){
 function noteAuthor(email){return email?email.split('@')[0]:'someone';}
 function renderNotes(){
   renderHome();
-  const c=notes.length;
+  const list=notes.filter(n=>!n.vendor_id),c=list.length;
   document.getElementById('nsum').innerHTML='<b>'+c+'</b> note'+(c===1?'':'s');
-  document.getElementById('notelist').innerHTML=notes.map(n => noteCardHtml(n, true)).join('');
+  document.getElementById('notelist').innerHTML=list.map(n => noteCardHtml(n, true)).join('');
 }
 async function submitNote(){
   const ta=document.getElementById('newnote'),btn=document.getElementById('addnote');
@@ -4900,14 +4941,16 @@ document.getElementById('pane-notes').addEventListener('click',e=>{
 });
 /* Click a note's text to edit it in place (Notes tab and event pages). */
 var _noteEdit = null;
-function noteCardHtml(n, showEvent){
+// "Dec 9, 2026" for the per-vendor and per-event lists
+function fmtNoteDate(iso){ const d = new Date(iso); return MO[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
+function noteCardHtml(n, showEvent, fullDate){
   const ev = showEvent && n.event_id ? events.find(e => e.id === n.event_id) : null;
   const editing = _noteEdit === n.id && !_viewOnly;
   return '<div class="notecard'+(_noteArm===n.id?' arming':'')+'" id="note-'+n.id+'"><button class="ndel" data-nid="'+n.id+'" title="Delete">\u00d7</button>' +
     (editing
       ? '<textarea class="nedit" data-nedit="'+n.id+'" rows="3">'+esc(n.body)+'</textarea><div class="nedit-act"><button class="btn" data-nsave="'+n.id+'">Save</button><button class="linkbtn" data-ncancel="1">Cancel</button><span class="vsave">Ctrl/\u2318+Enter saves</span></div>'
       : '<div class="nbody'+(_viewOnly?'':' editable')+'" data-nopen="'+n.id+'" title="'+(_viewOnly?'':'Click to edit')+'">'+esc(n.body)+'</div>') +
-    '<div class="nmeta">'+esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email)) +
+    '<div class="nmeta">'+(fullDate ? esc(fmtNoteDate(n.created_at)) : esc(fmtNoteWhen(n.created_at))+' \u00b7 '+esc(noteAuthor(n.author_email))) +
       (ev ? ' \u00b7 <button class="evtag" data-goevent="'+esc(ev.id)+'">'+esc(evShort(ev))+'</button>' : '')+'</div>' +
     noteConfirmHtml(n)+'</div>';
 }
@@ -4923,21 +4966,21 @@ async function saveNoteEdit(id){
   if (!n || !ta) return;
   const body = ta.value.trim();
   if (!body) { ta.focus(); return; }
-  if (body === n.body) { _noteEdit = null; renderNotes(); renderEvents(); return; }
-  const old = n.body; n.body = body; _noteEdit = null; renderNotes(); renderEvents();
-  if (!(await updateNote(n, body))) { n.body = old; _noteEdit = id; renderNotes(); renderEvents(); const t2 = document.querySelector('[data-nedit="'+id+'"]'); if (t2) t2.value = body; }
+  if (body === n.body) { _noteEdit = null; renderNotes(); renderEvents(); renderVendors(); return; }
+  const old = n.body; n.body = body; _noteEdit = null; renderNotes(); renderEvents(); renderVendors();
+  if (!(await updateNote(n, body))) { n.body = old; _noteEdit = id; renderNotes(); renderEvents(); renderVendors(); const t2 = document.querySelector('[data-nedit="'+id+'"]'); if (t2) t2.value = body; }
 }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-nopen]');
-  if (o && !_viewOnly && !window.getSelection().toString()) { _noteEdit = Number(o.dataset.nopen); renderNotes(); renderEvents();
+  if (o && !_viewOnly && !window.getSelection().toString()) { _noteEdit = Number(o.dataset.nopen); renderNotes(); renderEvents(); renderVendors();
     setTimeout(() => { const t = document.querySelector('.tabpane.show [data-nedit="'+_noteEdit+'"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); return; }
   const sv = e.target.closest('[data-nsave]'); if (sv) { saveNoteEdit(Number(sv.dataset.nsave)); return; }
-  if (e.target.closest('[data-ncancel]')) { _noteEdit = null; renderNotes(); renderEvents(); }
+  if (e.target.closest('[data-ncancel]')) { _noteEdit = null; renderNotes(); renderEvents(); renderVendors(); }
 });
 document.addEventListener('keydown', e => {
   if (e.target.dataset && e.target.dataset.nedit) {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); saveNoteEdit(Number(e.target.dataset.nedit)); }
-    else if (e.key === 'Escape') { _noteEdit = null; renderNotes(); renderEvents(); }
+    else if (e.key === 'Escape') { _noteEdit = null; renderNotes(); renderEvents(); renderVendors(); }
   }
 });
 /* Note delete is two steps, both in the page: × arms the card, "Delete note" on that
@@ -4951,13 +4994,13 @@ function noteConfirmHtml(n){
 function removeNote(id){
   _noteArm = null;
   const n = id != null && notes.find(x => x.id === id);
-  if (n) sure('Delete this note?\n\n\u201c' + (n.body.length > 120 ? n.body.slice(0, 120) + '\u2026' : n.body) + '\u201d', 'Delete note', () => { confirmNoteDelete(id); renderNotes(); renderEvents(); });
-  renderNotes(); renderEvents();
+  if (n) sure('Delete this note?\n\n\u201c' + (n.body.length > 120 ? n.body.slice(0, 120) + '\u2026' : n.body) + '\u201d', 'Delete note', () => { confirmNoteDelete(id); renderNotes(); renderEvents(); renderVendors(); });
+  renderNotes(); renderEvents(); renderVendors();
 }
 function confirmNoteDelete(id){
   _noteArm = null;
   if (notes.some(x => x.id === id)) { notes = notes.filter(x => x.id !== id); deleteNote(id); }
-  renderNotes(); renderEvents();
+  renderNotes(); renderEvents(); renderVendors();
 }
 
 

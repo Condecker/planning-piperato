@@ -139,6 +139,10 @@ Run `supabase-plan-tags.sql` once in the Supabase SQL editor. It adds `tasks.ven
 
 Run `supabase-hubs.sql` once in the Supabase SQL editor. It creates the `decisions` and `photos` tables (anon can view, signed-in can edit), adds them to realtime, and creates the public `planning-photos` storage bucket with upload/delete limited to signed-in users. Until it is run, the Decisions and Photos sections on event and vendor pages say so and everything else keeps working.
 
+### Vendor notes as dated entries (`supabase-vendor-notes.sql`)
+
+Run `supabase-vendor-notes.sql` once. It adds `notes.vendor_id` and copies each vendor's old `vendors.notes` text into ONE `notes` row for that vendor, word for word (re-running adds nothing). Vendor cards and vendor pages then show a list of dated entries (newest first) with an add box, click-to-edit and per-entry delete; event pages use the same list via `event_id`. The Notes tab shows general and event notes as before, not vendor notes. `vendors.notes` stays in the database but the site stops reading it once the column exists; until then the old text box remains.
+
 ### Travel page + all dollars (`supabase-travel-dollars.sql`)
 
 Run `supabase-travel-dollars.sql` once. It creates `travel_sections` and `travel_items` (anon can view, signed-in can edit, realtime) and adds `line_items.payment_key`, which links an Actuals expense to the Plan payment it came from. The first signed-in visit seeds the Travel page from the old hardcoded guide; until the script is run, the old guide shows read-only.

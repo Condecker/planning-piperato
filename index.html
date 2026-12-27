@@ -1435,6 +1435,30 @@ function deleteDayItem(id) {
   db.from('day_items').delete().eq('id', id).then(_dbErr('deleteDayItem'));
 }
 
+/* Daybook (Claudia's daily dashboard) shows the wedding fund goal as this app's
+   "Left to pay": the whole budget minus Actuals. Home works that number out, so
+   it is saved here, in one small row, whenever it changes. Needs
+   supabase-daybook.sql. Until that has been run the save fails quietly, with no
+   toast, and nothing else in the app is affected. */
+let _daybookT = null, _daybookSent = null, _daybookOff = false;
+function shareWithDaybook(budgetUsd, spentUsd, leftUsd) {
+  // Only a signed-in person, with the real data and the real exchange rate loaded.
+  if (_viewOnly || !_me || !_hydratedOnce || !_fxRate || _daybookOff) return;
+  const cents = n => Math.round(n * 100) / 100;
+  const row = { id: 1, budget_usd: cents(budgetUsd), spent_usd: cents(spentUsd), left_to_pay_usd: cents(leftUsd) };
+  if (![row.budget_usd, row.spent_usd, row.left_to_pay_usd].every(Number.isFinite)) return;
+  const sig = JSON.stringify(row);
+  if (sig === _daybookSent) return;
+  clearTimeout(_daybookT);
+  _daybookT = setTimeout(() => {
+    db.from('daybook_summary').upsert(Object.assign({ updated_at: new Date().toISOString() }, row)).then(({ error }) => {
+      if (!error) { _daybookSent = sig; return; }
+      console.warn('[db] shareWithDaybook', error.message || error);
+      _daybookOff = true; // most likely the SQL has not been run yet: stop trying until the next visit
+    }, e => { console.warn('[db] shareWithDaybook', e); });
+  }, 1500);
+}
+
 let _saveSettingsT = null;
 function saveSettings() {
   if (_viewOnly) return;
@@ -1685,6 +1709,7 @@ function renderHome(){
   // Left to pay = the whole budget (venue + outside vendors, as on the Budget tile) minus everything spent so far (Actuals).
   const budgetUsd=toUsd(r.total,'EUR')+vs;
   const leftUsd=Math.max(0,budgetUsd-aTotalUsd);
+  shareWithDaybook(budgetUsd, aTotalUsd, leftUsd);
   const owe=(()=>{
     const st=actualsSettlement();
     const half=(st.netCost+leftUsd)/2;

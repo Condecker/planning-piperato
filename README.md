@@ -144,3 +144,7 @@ Run `supabase-hubs.sql` once in the Supabase SQL editor. It creates the `decisio
 Run `supabase-travel-dollars.sql` once. It creates `travel_sections` and `travel_items` (anon can view, signed-in can edit, realtime) and adds `line_items.payment_key`, which links an Actuals expense to the Plan payment it came from. The first signed-in visit seeds the Travel page from the old hardcoded guide; until the script is run, the old guide shows read-only.
 
 Everything is in dollars. The first signed-in visit after this change runs a one-time switch: it freezes the day's EUR→USD rate in settings (`usdRate`), converts every euro amount (payments, expenses, quotes, event money) to dollars, moves vendor-card deposit/balance amounts into Plan payments tagged to that vendor, and keeps any old vendor-card budget as a quote. Category budgets live only on the Budget tab. Amastuola's brochure prices in the calculator stay euro-based internally and show in dollars at the frozen rate.
+
+### Daybook link (`supabase-daybook.sql`)
+
+Run `supabase-daybook.sql` once. It creates `daybook_summary`, a single row (anon can view, signed-in can edit) holding the Home tab's "Left to pay" number, with the budget and the spend it came from. The app saves the row whenever that number changes for a signed-in person. Daybook, Claudia's daily dashboard, reads it to set the wedding fund goal. Until the script is run the save fails quietly and nothing else is affected.
